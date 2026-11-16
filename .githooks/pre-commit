@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Pre-commit gate: typecheck, full test suite, no debug artifacts in staged
+# files, no private terms in staged lines (.private-terms), valid feature registry. Wired via `git config core.hooksPath .githooks`
+# (init.sh does this automatically).
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+echo "pre-commit ▸ typecheck"
+npm run --silent typecheck
+
+echo "pre-commit ▸ full test suite"
+npx vitest run --reporter=dot
+
+echo "pre-commit ▸ debug artifacts in staged files"
+STAGED="$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ts|tsx)$' | grep -v '^scripts/' || true)"
+if [ -n "${STAGED}" ]; then
+  # shellcheck disable=SC2086
+  FOUND="$(grep -n -E 'console\.(log|debug)|(^|[^.[:alnum:]_])debugger([^[:alnum:]_]|$)' ${STAGED} || true)"
+  if [ -n "${FOUND}" ]; then
+    echo "❌ remove console.log/debugger from staged files:"
+    echo "${FOUND}"
+    exit 1
+  fi
+fi
+
+echo "pre-commit ▸ personal data in staged lines"
+node scripts/privateTerms.mjs --staged
+
+echo "pre-commit ▸ feature_list.json"
+node scripts/validate-features.mjs
+
+echo "pre-commit ✅ all gates passed"

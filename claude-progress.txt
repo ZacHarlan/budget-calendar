@@ -1,0 +1,6 @@
+Budget Calendar — session log (append, never rewrite)
+======================================================
+
+Each working session appends what it did, what it verified and what is next,
+so the next session (human or AI agent) can pick up from here. Start with
+AGENTS.md.

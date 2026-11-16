@@ -1,0 +1,28 @@
+# Local infrastructure only — the app itself runs via init.sh (Vite dev server).
+# One postgres:16-alpine container for the app,
+# its own port (clear of a default 5432), a named volume, a healthcheck.
+name: budget-calendar
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: budget-calendar-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: budget_calendar
+      # This database will hold real bank data: no default password. It comes from
+      # BUDGET_DB_PASSWORD in the gitignored .env (see .env.example).
+      POSTGRES_PASSWORD: ${BUDGET_DB_PASSWORD:?Set BUDGET_DB_PASSWORD in .env (see .env.example)}
+      POSTGRES_DB: budget_calendar
+    ports:
+      - '127.0.0.1:${BUDGET_DB_PORT:-5439}:5432' # loopback only — never exposed to the LAN
+    volumes:
+      - budget-calendar-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U budget_calendar -d budget_calendar']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  budget-calendar-postgres-data:

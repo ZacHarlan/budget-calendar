@@ -1,0 +1,5 @@
+# Dead-export allowlist — one "path:name" per line. Keep this SHORT.
+# Any entry surviving after feature_list.json is fully green is masking
+# real dead code; trim as features ship.
+#
+# (empty — nothing is currently allowlisted)

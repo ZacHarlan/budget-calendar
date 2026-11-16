@@ -1,0 +1,29 @@
+node_modules/
+dist/
+dist-server/
+dist-desktop/
+# The desktop installers (npm run desktop:dist).
+/release/
+.vite/
+*.log
+.DS_Store
+.dev-server.pid
+coverage/
+
+# The built-in database (BUDGET_DATA_DIR defaults to data/ beside .env): the user's own data — never commit.
+/data/
+# Automatic backups of it (beside .env in a checkout).
+/backups/
+# The server's log (logs/ beside .env): may name the user's folders — never commit.
+/logs/
+
+# Secrets (SimpleFIN access URL, Bedrock token, Gmail grant, DB password) — never commit.
+# .env.tmp is the atomic-rewrite temp file: it holds the same secrets for a moment.
+.env
+.env.local
+.env.tmp
+.env.*.tmp
+.api-server.pid
+
+# Personal-data guard list (scripts/privateTerms.mjs) — private by definition.
+.private-terms

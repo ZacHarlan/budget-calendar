@@ -1,0 +1,586 @@
+[
+  {
+    "id": "calendar-month-grid",
+    "category": "visual",
+    "description": "Outlook-style full-month grid: weeks as rows, weekday headers, leading/trailing days from adjacent months dimmed, today highlighted.",
+    "verification": "On desktop width the month renders as a 7-column grid; July 2026 shows dimmed Jun 28-30 and Aug 1 cells. Automated: tests/ui/calendarGrid.test.tsx renders 35 gridcells including adjacent-month days.",
+    "priority": 6,
+    "passes": true
+  },
+  {
+    "id": "calendar-navigation",
+    "category": "functional",
+    "description": "Prev/next/today buttons and a month-year picker change the displayed month.",
+    "verification": "Click ‹ / › to move months, Today returns to the current month, clicking the month title opens a year-stepping month picker that jumps to the chosen month.",
+    "priority": 7,
+    "passes": true
+  },
+  {
+    "id": "calendar-day-chips",
+    "category": "visual",
+    "description": "Each day lists transactions as compact chips (truncated description + amount) using the four-tone color scheme (see entry-color-tones); more than 4 entries collapses to '+N more' which opens the day-detail panel.",
+    "verification": "A day with 6 entries shows 4 chips and '+2 more'; clicking it opens the day panel listing all 6. Automated: tests/ui/calendarGrid.test.tsx overflow test.",
+    "priority": 8,
+    "passes": true
+  },
+  {
+    "id": "calendar-running-balance",
+    "category": "functional",
+    "description": "Each day-cell footer shows the day's net and the running projected balance (starting balance + all actual and scheduled transactions through that date); negative renders red with a warning icon, below-threshold renders red (danger state, see low-balance-danger-cascade).",
+    "verification": "Automated: src/services/__tests__/balance.test.ts (accumulation, back-computation before as-of date, occurrences) and tests/ui/calendarGrid.test.tsx (overdraft icon, amber threshold). Manual: with a synced or hand-entered account, confirm each day's right-hand balance equals the previous day's balance plus that day's net.",
+    "priority": 9,
+    "passes": true
+  },
+  {
+    "id": "calendar-account-filter",
+    "category": "functional",
+    "description": "Header account filter shows one account or 'All combined'; chips and running balance respect the filter.",
+    "verification": "With two imported accounts, switching the filter changes which transactions appear and the balance sums only the selected account(s). Automated: balance.test.ts 'transactions for accounts outside the filter are ignored' + 'all combined sums starting balances'.",
+    "priority": 10,
+    "passes": true
+  },
+  {
+    "id": "transaction-add",
+    "category": "functional",
+    "description": "Clicking a day opens an add-transaction form with the date pre-filled; fields: date, description, amount, type (debit/credit), account, optional category.",
+    "verification": "Click empty space on a day cell: modal opens with that date; saving a $45.50 debit stores -4550 cents. Automated: tests/ui/transactionModal.test.tsx add tests.",
+    "priority": 11,
+    "passes": true
+  },
+  {
+    "id": "transaction-edit-delete",
+    "category": "functional",
+    "description": "Clicking a transaction chip opens edit; delete requires confirmation.",
+    "verification": "Click an existing chip, change the description, save; reopen and click Delete… — a confirm dialog appears before the row is removed. Automated: tests/ui/transactionModal.test.tsx edit/delete tests.",
+    "priority": 12,
+    "passes": true
+  },
+  {
+    "id": "transaction-category-autocomplete",
+    "category": "functional",
+    "description": "Category is free text with autocomplete suggestions drawn from existing transaction categories.",
+    "verification": "Add a transaction with category 'Utilities'; on the next add, the category field's datalist offers 'Utilities'. Automated: tests/db/repos.test.ts listCategories dedupe/sort test.",
+    "priority": 13,
+    "passes": true
+  },
+  {
+    "id": "recurring-rule-creation",
+    "category": "functional",
+    "description": "Recurring rules support weekly, every-2-weeks, semi-monthly on two chosen days, monthly on day N, and monthly on the Nth weekday (incl. 'last'), with start and optional end date.",
+    "verification": "Create a biweekly payday and a 'monthly on day 31' bill via Recurring → New; both appear in the manager list with readable frequency labels. Automated: src/services/__tests__/recurrence.test.ts covers every frequency kind.",
+    "priority": 14,
+    "passes": true
+  },
+  {
+    "id": "recurring-day-clamping",
+    "category": "functional",
+    "description": "Monthly 'day N' rules where N exceeds the month's length fall on the month's last day.",
+    "verification": "Automated: recurrence.test.ts — day 31 yields Jan 31, Feb 28 (2026), Mar 31, Apr 30, and Feb 29 in 2024. Manual: a day-31 rule shows on Apr 30 in the calendar.",
+    "priority": 15,
+    "passes": true
+  },
+  {
+    "id": "recurring-projection-display",
+    "category": "visual",
+    "description": "Future occurrences are generated on the fly for the displayed month (24+ months forward), render with a dashed border and recurrence icon, and only project strictly after today (never double-counting posted transactions).",
+    "verification": "Create a monthly rule; navigate 24 months forward — occurrences appear in every month with dashed chips. Automated: recurrence.test.ts 'projects at least 24 months' and 'only projects strictly after today'; calendarGrid.test.tsx scheduled-marker test.",
+    "priority": 16,
+    "passes": true
+  },
+  {
+    "id": "recurring-exceptions",
+    "category": "functional",
+    "description": "Editing or deleting a recurring occurrence asks 'this occurrence only' vs 'entire series'; occurrence-level changes are stored as exceptions (override/skip) and history is never silently mutated.",
+    "verification": "Click a projected occurrence: dialog offers occurrence vs series for both edit and delete. Editing one occurrence changes only that date. Automated: recurrence.test.ts exception tests + tests/db/repos.test.ts putException upsert.",
+    "priority": 17,
+    "passes": true
+  },
+  {
+    "id": "responsive-agenda-view",
+    "category": "visual",
+    "description": "Below tablet width the month grid collapses to a scrollable agenda-style day list with the same chips, net, and running-balance info.",
+    "verification": "Narrow the window under 768px (or open on a phone): the month renders as stacked day cards with Net and balance per day. Automated: tests/ui/app.test.tsx renders the agenda in jsdom (no matchMedia ⇒ narrow).",
+    "priority": 18,
+    "passes": true
+  },
+  {
+    "id": "keyboard-accessibility",
+    "category": "functional",
+    "description": "The month grid is keyboard navigable: arrow keys move the focused day (crossing month edges changes months), Enter/Space opens the day detail; dialogs close on Escape; semantic grid/dialog roles throughout.",
+    "verification": "Automated: tests/ui/calendarGrid.test.tsx arrow-key and Enter tests, month-edge navigation test. Manual: Tab into the grid, arrow around, press Enter.",
+    "priority": 19,
+    "passes": true
+  },
+  {
+    "id": "money-integer-cents",
+    "category": "architecture",
+    "description": "Money is integer cents everywhere internally; dollars appear only at the display edge (money.ts formatters).",
+    "verification": "Automated: src/services/__tests__/money.test.ts round-trip tests; amountParse.test.ts string-based cents conversion (no float multiplication). grep for '* 100' float parsing outside money/amountParse finds nothing.",
+    "priority": 20,
+    "passes": true
+  },
+  {
+    "id": "architecture-layer-enforcement",
+    "category": "architecture",
+    "description": "Layer rules (components → hooks → services → db; exactly one fetch() in src/db/http.ts, same-origin /api only; Dexie only in the legacy IndexedDB reader; src/ never imports server/, and server/ reuses only src/types plus allowlisted pure helpers; canonical types module) are enforced by executable tests with actionable failure messages.",
+    "verification": "npm run test:arch passes; temporarily importing src/db from a component fails the suite with a WHY/FIX message. Automated: tests/architecture/layers.test.ts.",
+    "priority": 21,
+    "passes": true
+  },
+  {
+    "id": "local-first-persistence",
+    "category": "functional",
+    "description": "All data persists in Postgres (Docker, loopback-only) behind the local API server; nothing is stored in the browser and nothing leaves the machine except explicit SimpleFIN / Bedrock calls made by the server.",
+    "verification": "Add a transaction, then open the app in a different browser: it is there. `npm run db:psql -- -c 'select count(*) from transactions'` reflects it. Automated: tests/db/repos.test.ts round-trips every table through the real API on PGlite; architecture tests assert the single same-origin fetch in src/db/http.ts.",
+    "priority": 22,
+    "passes": true
+  },
+  {
+    "id": "accounts-from-bank-only",
+    "category": "functional",
+    "description": "Accounts come only from bank sync; there is no creating one by hand (removed 2026-09-24 at the user's request). The Accounts dialog renames an account, sets its type, or deletes it; a bank-linked account's balance is the bank's and is not editable there.",
+    "verification": "Click Accounts in the header: no New account; Add from bank opens Sync bank. Edit a synced account: only name and type are offered, and saving sends only what changed. Automated: tests/ui/accountsModal.test.tsx, tests/ui/app.test.tsx (Add from bank), tests/ui/bankSyncModal.test.tsx (new bank accounts marked New).",
+    "priority": 23,
+    "passes": true
+  },
+  {
+    "id": "account-edit-delete",
+    "category": "functional",
+    "description": "Existing accounts can be renamed / have starting balance & as-of date corrected, and deleted with a cascade warning (transactions, recurring rules, exceptions removed).",
+    "verification": "Accounts → Edit changes persist and the calendar balance recomputes; Delete shows a confirmation naming the cascade and removes the account plus its data. Automated: tests/ui/accountsModal.test.tsx edit/delete tests + tests/db/repos.test.ts updateAccount/deleteAccount.",
+    "priority": 24,
+    "passes": true
+  },
+  {
+    "id": "entry-color-tones",
+    "category": "visual",
+    "description": "Four-tone chip color coding: recurring expenses purple, deposits (actual or projected) green, future non-recurring withdrawals red, posted withdrawals blue. Recurring chips keep the dashed border + icon.",
+    "verification": "On the calendar: a projected recurring bill renders purple/dashed, a payroll credit renders green, a manually scheduled future debit renders red, an imported past debit renders blue. Automated: tests/ui/entryTones.test.tsx asserts data-tone and classes for all four cases across grid, agenda, and day panel.",
+    "priority": 25,
+    "passes": true
+  },
+  {
+    "id": "low-balance-danger-cascade",
+    "category": "visual",
+    "description": "When the running balance ends a day below the low-balance threshold, that day total renders red while its entries keep their normal tones; entries render red only on days that both BEGIN AND END below the threshold, so the recovery day renders fully normal. Deposits are exempt and stay green even on danger days. Below zero additionally keeps the warning icon.",
+    "verification": "Set threshold to $100; drop the projected balance under $100: dip day = red total with normal entry colors; fully-below days = red entries; recovery day = normal entries and total. Automated: tests/ui/entryTones.test.tsx dip/cascade/recovery tests; balance.test.ts startBalanceCents test.",
+    "priority": 26,
+    "passes": true
+  },
+  {
+    "id": "simplefin-bank-sync",
+    "category": "functional",
+    "description": "Bank sync via SimpleFIN, server-side: the API server claims the one-time setup token from .env, stores the access URL back into .env, and talks to SimpleFIN so credentials never reach browser code. The Sync bank modal maps each bank account to a new/existing account (or skips it); posted transactions import with id-based + (date, amount) dedup; the account balance re-anchors to the bank's reported balance.",
+    "verification": "Put a setup token in .env (SIMPLEFIN_SETUP_TOKEN), click Sync bank → Fetch from bank: bank accounts list with a target dropdown each; Sync shows per-account imported/duplicate/pending counts and .env now holds SIMPLEFIN_ACCESS_URL with the token cleared. Sync again: 0 imported. Automated: tests/server/simplefin.test.ts, tests/server/simplefinSync.test.ts, tests/server/bankSyncAndJobs.test.ts, tests/ui/bankSyncModal.test.tsx.",
+    "priority": 28,
+    "passes": true
+  },
+  {
+    "id": "postgres-backend",
+    "category": "architecture",
+    "description": "Postgres is the single source of truth. A local API server (Hono, loopback-only, Host/Sec-Fetch-Site guarded) exposes the RepoApi contract over POST /api/rpc/<method> with zod validation enforcing the date/cents invariants; src/db is an HTTP client with unchanged repository signatures; schema managed by forward-only SQL migrations; init.sh boots Postgres + API + web.",
+    "verification": "bash init.sh → agent-status shows API ✅ and POSTGRES ✅ with row counts. Create an account in the UI, then `npm run db:psql -- -c 'select * from accounts'` shows it; reload the browser (or use another browser) and it is still there. Automated: tests/server/api.test.ts (guards, validation, round-trip exactness, migrations), tests/db/*, all tests/ui on PGlite, arch tests (single fetch, server/src boundaries).",
+    "priority": 29,
+    "passes": true
+  },
+  {
+    "id": "legacy-indexeddb-migration",
+    "category": "functional",
+    "description": "One-time move of pre-Postgres browser data: when the old IndexedDB database holds accounts, a banner offers to copy accounts, transactions, recurring rules, exceptions, and settings into Postgres atomically (ids preserved on an empty database, remapped otherwise; second import refused). The browser copy is never modified.",
+    "verification": "In the browser that holds old data, open the app: banner shows the counts; click Move to database → success message and the calendar fills in; reload → no banner. Automated: tests/ui/legacyMigration.test.tsx, tests/server/api.test.ts (importLegacyData).",
+    "priority": 30,
+    "passes": true
+  },
+  {
+    "id": "scheduled-bank-sync",
+    "category": "functional",
+    "description": "The API server re-syncs already-linked bank accounts every SIMPLEFIN_AUTO_SYNC_HOURS (default 12). Due-ness is derived from simplefin_sync_runs in Postgres so restarts cannot burst SimpleFIN's ~24/day budget; the job never spends the setup token, never creates or re-links accounts, and records every run (shown in the Sync bank modal).",
+    "verification": "After linking an account, `select * from simplefin_sync_runs` gains a 'scheduled' row within the interval; the Sync bank modal shows 'Last scheduled sync'. Automated: tests/server/bankSyncAndJobs.test.ts.",
+    "priority": 31,
+    "passes": true
+  },
+  {
+    "id": "account-filter-remembered",
+    "category": "functional",
+    "description": "The header account filter remembers the last pick: choosing an account (or 'All combined') saves it in the server-side settings, and the app opens on it next time, in any browser. A remembered account that has since been deleted falls back to 'All combined'.",
+    "verification": "Pick an account in the header filter, reload the page: the same account is still selected and the calendar shows its balance. Pick 'All combined', reload: 'All combined'. Delete the remembered account: the filter shows 'All combined'. Automated: tests/ui/app.test.tsx (account filter remembers the last pick), tests/server/api.test.ts (settings round-trip + validation).",
+    "priority": 32,
+    "passes": true
+  },
+  {
+    "id": "ai-spending-reports",
+    "category": "functional",
+    "description": "Reports tab: Claude on Amazon Bedrock (official SDK Mantle client, bearer token from .env) categorizes transactions and writes an analysis. Description shapes (digits masked, holder name stripped) are classified once and cached in Postgres; every figure (income/spending/net, by category, by month, top merchants, recurring charges, largest purchases) is computed in code; the model interprets aggregates only. Runs in the background with progress, reports are stored, own-account transfers are excluded, the user's categories always win, and 'Apply categories' fills only uncategorized rows above a confidence floor.",
+    "verification": "With AWS_BEARER_TOKEN_BEDROCK set in .env: Reports → Run analysis shows progress then a report (stat tiles, category bars, monthly table, summary, insights, subscriptions, suggestions); reload keeps it without calling the model; a second run reports far fewer tokens (only the write-up). Apply categories → open a synced transaction, its category is filled; one you categorized yourself is unchanged. Without a token the page explains what to add and Run is disabled. Automated: tests/server/aiClient.test.ts, tests/server/aiReports.test.ts (incl. PRIVACY), tests/server/aiApi.test.ts, tests/ui/reportsPage.test.tsx.",
+    "priority": 33,
+    "passes": true
+  },
+  {
+    "id": "transaction-search",
+    "category": "functional",
+    "description": "Header search finds transactions across all history on the server: bank description, AI-learned merchant name, effective category (the user's wins over the AI's), or an exact amount; punctuation/spacing/case-insensitive, multi-word AND, scoped to the active account filter. Results show count, signed total and date range, grouped by month, newest first (latest 200; totals cover all). Picking a result jumps the calendar to that day and opens it; matching chips are ringed while the search is active.",
+    "verification": "Type 'sunrise' in Search charges: a panel lists every Sunrise payment across months with a total; click an older one → calendar moves to that month, the day opens, and the Sunrise entry is ringed. 'hyvee' and 'hy vee' give the same results; '45.99' finds charges of exactly that amount; Esc closes the list, Esc again clears. Automated: tests/server/search.test.ts (incl. SQL/TS descriptionKey parity, LIKE-wildcard safety), tests/ui/transactionSearch.test.tsx.",
+    "priority": 34,
+    "passes": true
+  },
+  {
+    "id": "readable-descriptions",
+    "category": "functional",
+    "description": "Bank statement descriptions are parsed for display into a readable name plus meaning (method, ACH type/refund/loan advance, city+state): channel prefixes, terminal/store numbers, phones, URLs, street addresses, processor tags and corporate suffixes are stripped; transfers resolve to the user's own account names; cities are learned from the user's data. Display-only — stored text is never rewritten, hand-typed text is untouched, and the original is in the chip tooltip and the edit modal.",
+    "verification": "With synced/imported bank rows: month-grid chips read e.g. 'Hy-Vee'; agenda/day-detail rows add 'Maple Groves, KS' or 'Payroll'; hovering a chip shows 'Bank text: <original>'; opening the entry shows the original in the Description field with a 'Shown on the calendar as …' hint; a manual entry typed in ALL CAPS is shown as typed. Automated: src/services/__tests__/descriptionParser.test.ts (70 fixtures), tests/ui/descriptionDisplay.test.tsx, tests/ui/entryTones.test.tsx (EntryChip — parsed bank descriptions).",
+    "priority": 35,
+    "passes": true
+  },
+  {
+    "id": "report-months-and-drilldown",
+    "category": "functional",
+    "description": "The report page filters by calendar month (this month so far + the previous eleven) as well as trailing windows, with figures computed live from the database — instant, free, never calling the model. Clicking a spending category opens the actual transactions behind it (newest first, count + spent/refunded totals, bank text on hover); picking one jumps to that day on the calendar. The AI write-up is a separate explicit action per period and is shown only for the period it was written for.",
+    "verification": "Reports → Period → 'August 2026': tiles, categories and month table update immediately with no progress note. Click 'Groceries': a dialog lists every grocery transaction in August whose amounts add up to the bar's figure; click one → the calendar opens on that day. Switch to a month with no write-up: the page says none has been written and offers Run AI analysis. Automated: src/services/__tests__/reportPeriods.test.ts, tests/server/aiReports.test.ts (live figures and drill-down), tests/server/aiApi.test.ts (summary), tests/ui/reportsPage.test.tsx (month filter never calls the model; drill-down + jump).",
+    "priority": 36,
+    "passes": true
+  },
+  {
+    "id": "ai-category-corrections",
+    "category": "functional",
+    "description": "When the AI mislabels a kind of transaction, the user can Recategorize it from the category drill-down: set the merchant name and category once and it applies to every transaction with that description shape, past and future. Corrections are stored as the user's word (never overwritten by later AI runs), update live figures, drill-down and search immediately, carry along rows that had the old AI category applied (never a category the user chose), and the page flags a stored AI write-up that predates a correction.",
+    "verification": "Reports → click a category → Recategorize on a row → change merchant/category → Save: a confirmation names how many transactions it covers, the rows leave that category, the bars update, and search finds them under the new name. Run the AI analysis again: the correction is unchanged. If a write-up existed, an amber note says it may be out of date. Automated: tests/server/aiReports.test.ts (correct — …), tests/server/aiApi.test.ts (corrections validation/404), tests/ui/reportsPage.test.tsx (Recategorize …).",
+    "priority": 37,
+    "passes": true
+  },
+  {
+    "id": "category-merchant-breakdown",
+    "category": "functional",
+    "description": "Opening a report category shows what each store cost before the transaction list: merchant totals ranked by net spend (refunds netted out and reported), with counts and a magnitude bar. Clicking a store narrows the list to it; the breakdown is hidden when a category has only one store. Names come from the AI's learned merchant, falling back to the parsed bank text so stores are named even before any AI run.",
+    "verification": "Reports → click Shopping: a 'By store' section lists Amazon, Target, Walmart… biggest first, whose net amounts add up to the category's figure; click Walmart → only its transactions remain; 'Show all' restores them. Click Groceries in a period with one store: no breakdown. Automated: src/services/__tests__/merchantTotals.test.ts, tests/ui/reportsPage.test.tsx ('category drill-down — what each store cost').",
+    "priority": 38,
+    "passes": true
+  },
+  {
+    "id": "transaction-category-visibility",
+    "category": "functional",
+    "description": "Every transaction shows the category it counts under — on the calendar chips and in the edit modal — not just on the reports page: the user's own category, else the AI's, marked as the AI's when it is. The modal's Category field is a dropdown of the canonical list shared with the model (plus any category already in use) instead of free text, with an explicit none option; saving adopts the shown category for that one transaction.",
+    "verification": "Click a Hy-Vee entry on the calendar: the chip shows 'Groceries' (the same category the report counts it under) and the modal's Category dropdown has Groceries selected with a note that the AI put it there. Pick Healthcare and save: only that transaction changes. A transaction you categorized yourself shows no note. Automated: tests/ui/transactionCategory.test.tsx, src/services/__tests__/categories.test.ts, tests/ui/transactionModal.test.tsx.",
+    "priority": 39,
+    "passes": true
+  },
+  {
+    "id": "forecast",
+    "category": "functional",
+    "description": "A Forecast tab laying out expected income and expenses month by month. Repeating pay and bills are detected from real history and mapped onto the app's recurring frequencies (weekly, fortnightly, twice-monthly, monthly); each is a proposal the user ticks, and saving turns them into recurring rules the calendar then projects. Totals also include averaged irregular income and everyday spending so the surplus is realistic, own-account moves are shown separately from income and spending, and the projected low point warns of an overdraft before it happens. Projection reuses the recurrence and running-balance engines, so the forecast and the calendar always agree.",
+    "verification": "Forecast tab: Expected income lists paycheques with their cadence, Expected expenses lists bills; untick one and the month table and tiles change at once. The low-point tile names a date, and a warning appears when it falls below the low-balance threshold. 'Add N to the calendar' creates recurring entries; they vanish from the proposals and appear on the calendar with its running balance. Automated: src/services/__tests__/recurringDetection.test.ts, src/services/__tests__/forecast.test.ts, tests/ui/forecastPage.test.tsx.",
+    "priority": 40,
+    "passes": true
+  },
+  {
+    "id": "per-account-forecast",
+    "category": "functional",
+    "description": "Accounts are either deposit accounts or debts (kind, inferred from a negative opening balance and editable). The forecast follows the header account filter, and the overdraft warning only appears for views that include a deposit account, so a card's permanently negative balance never raises a false alarm.",
+    "verification": "Pick a single card in the header filter: the Forecast shows its plan with no overdraft warning. Pick Checking: the low-point warning appears when it dips below the threshold. Automated: src/services/__tests__/planForecast.test.ts, tests/architecture/layers.test.ts.",
+    "priority": 41,
+    "passes": true
+  },
+  {
+    "id": "sharper-predictions",
+    "category": "functional",
+    "description": "Detection understands quarterly, twice-yearly and yearly bills (as everyNMonths rules), twice-monthly pay with early payments, and calendar-monthly bills paid on drifting days. Proposals are anchored on the slot the last payment covered, and a bill paid a few days early is not projected again. Everyday spending is broken out by category with a typical range, and a Needs attention card lists expected bills or pay that have not shown up.",
+    "verification": "Forecast tab: the mortgage appears as monthly; an insurance premium paid once a year appears as yearly; Needs attention lists a bill whose due date passed by more than three days with no matching payment. Automated: src/services/__tests__/recurringDetection.test.ts, overdue.test.ts, paymentMatch.test.ts, tests/ui/forecastPage.test.tsx.",
+    "priority": 42,
+    "passes": true
+  },
+  {
+    "id": "safe-to-spend",
+    "category": "functional",
+    "description": "The calendar header shows how much can be spent today without any deposit account dipping below the low-balance threshold before the next paycheck, counting only committed bills (saved recurring rules and dated entries).",
+    "verification": "Calendar view: the Safe to spend chip shows an amount and the date of the next paycheck; adding a large future bill before that date lowers it. Automated: src/services/__tests__/safeToSpend.test.ts, tests/ui/calendarHeader.test.tsx.",
+    "priority": 43,
+    "passes": true
+  },
+  {
+    "id": "debt-payoff-planner",
+    "category": "functional",
+    "description": "A Debt tab that lists each debt with its estimated interest rate and minimum payment (both editable), and plans the payoff with avalanche or snowball for a chosen monthly budget: debt-free date, total interest, and the order debts close. It also lists money borrowed as a float (line-of-credit advances), and lenders seen in payments but not yet connected.",
+    "verification": "Debt tab: enter a monthly budget; switching avalanche/snowball changes the order and total interest; a budget below the minimums reports the shortfall. Automated: src/services/__tests__/payoff.test.ts, tests/ui/debtPage.test.tsx.",
+    "priority": 44,
+    "passes": true
+  },
+  {
+    "id": "categorize-on-sync",
+    "category": "functional",
+    "description": "After a bank sync that imports anything, description shapes the AI has never seen are categorized — the sync's own new shapes first, bounded per sync, each batch saved as it arrives. From the Sync dialog this runs in the background (the sync never waits for the model); the scheduled sync waits for it so the morning email sees the categories. After a failure, syncs leave the model alone for an hour. On by default; can be turned off in Settings. Failures never fail the sync.",
+    "verification": "Sync from the bank with Settings > Categorize new transactions on: the sync finishes at once, the dialog says categorizing is running in the background, then shows how many kinds were categorized, and the calendar shows their categories. Automated: tests/server/autoCategorize.test.ts, tests/ui/settingsModal.test.tsx, tests/ui/bankSyncModal.test.tsx.",
+    "priority": 45,
+    "passes": true
+  },
+  {
+    "id": "email-alerts",
+    "category": "functional",
+    "description": "The app emails the user through their own Gmail (OAuth, send-only scope, no password): at most one email a day from a chosen hour — the day is claimed before sending, so a second run or a restart mid-send never sends twice — and only when something needs attention: a watched account (each judged on its own) heading below the threshold within two weeks, bills due tomorrow, overdue bills or pay; plus a Monday summary. A low balance may be repeated after a week; anything else is said once. Connect/disconnect, choices and a test send (from the unsaved settings on screen) live in Settings.",
+    "verification": "Follow README > Email alerts: two .env lines (app password), Settings > Check again shows the address (or the optional OAuth route: Connect Gmail returns with a 'Gmail is connected' banner). Send to takes several comma-separated addresses; all share one email. Send test email arrives with the Monday summary and saves nothing (Cancel discards the changes). Disconnect clears the grant from .env. Automated: tests/server/gmail.test.ts, tests/server/alerts.test.ts, tests/server/migration007.test.ts, src/services/__tests__/alerts.test.ts, tests/ui/settingsModal.test.tsx.",
+    "priority": 46,
+    "passes": true
+  },
+  {
+    "id": "demo-mode",
+    "category": "functional",
+    "description": "A Demo toggle in the header hides every amount on every page — balances, entries, totals, report and forecast figures, percentages, figures quoted inside the AI write-up, and amounts written inside descriptions and bank text — while payees, dates, categories and colours stay and the app keeps working. Amount and description inputs blur until focused. It lives in the address (?demo), so a reload keeps it, a demo link never flashes a real figure, and connecting Gmail returns to demo mode.",
+    "verification": "Click Demo: every amount on the calendar, Reports, Forecast and Debt pages reads $•••.•• (percentages ••%, figures inside bank text •••) while store names stay; search results the same; the address gains ?demo; reload stays in demo; Demo on turns it off. Automated: tests/ui/demoMode.test.tsx, src/services/__tests__/money.test.ts, tests/architecture/layers.test.ts.",
+    "priority": 47,
+    "passes": true
+  },
+  {
+    "id": "ai-model-picker",
+    "category": "functional",
+    "description": "Settings → AI model picks the Claude model for reports, categorizing and chat from the models Bedrock offers the account (free listing, newest first); Default uses BEDROCK_MODEL_ID from .env. Applies from the next request, no restart.",
+    "verification": "Open Settings: AI model lists Claude models by name (e.g. Claude Opus 5.5); pick one, Save; Reports' footer names it and the next run's report records it. Without a token the picker explains what to add and Bedrock is not contacted. Automated: tests/server/aiModels.test.ts, src/services/__tests__/aiModels.test.ts, tests/ui/settingsModal.test.tsx (AI model).",
+    "priority": 48,
+    "passes": true
+  },
+  {
+    "id": "finance-chat",
+    "category": "functional",
+    "description": "A Chat tab: ask about your own finances and the app in a rolling, saved conversation. Claude answers from read-only lookups the server computes (transactions, period summaries, balances, forecast, debts, repeating bills/pay, a calculator) — never guessing figures — with the user's own system prompt added after the app's built-in instructions.",
+    "verification": "Open Chat: ask a starter question; progress shows while it looks things up; the answer lists what it looked up and the model; a follow-up keeps the context; New chat / reopen / Delete work; System prompt saves and applies from the next question. Numbers match the Reports/Forecast/Debt pages. Automated: tests/server/chat.test.ts (incl. PRIVACY and bounds), tests/server/chatTools.test.ts, tests/server/chatHistory.test.ts, tests/ui/chatPage.test.tsx.",
+    "priority": 49,
+    "passes": true
+  },
+  {
+    "id": "occasions",
+    "category": "functional",
+    "description": "Occasions (birthdays, anniversaries) with a budget each: projected on their day in the calendar, forecast and safe to spend; the Forecast tab's Occasions card lists them and says when to set their money aside (each budget in one month before its occasion, spread back up to six months when several fall close together); never treated as bills (no payee matching, never overdue, no bill-due email) and counted once (taken out of the everyday-spending average).",
+    "verification": "Forecast tab → Occasions → Add an occasion (name, month, day, budget, spent from): it appears with its next date and the card's title gives this month's set-aside (or the next one) and a schedule lists each month's amount and what it is for; the calendar shows it on its day; Recurring does not list it and points to the card; Edit/Remove work. Automated: src/services/__tests__/occasions.test.ts, src/services/__tests__/occasionsInForecast.test.ts, tests/ui/occasions.test.tsx, tests/server/api.test.ts (occasions), tests/server/chatTools.test.ts (recurring).",
+    "priority": 50,
+    "passes": true
+  },
+  {
+    "id": "weekly-ai-checkin",
+    "category": "functional",
+    "description": "An optional AI check-in in the Monday email: week over week, month to date, month over month and year over year (when the history allows), plus cash and debt movement — every figure computed by the app, the model only interprets totals. One model call a week, cached; never blocks the email.",
+    "verification": "Settings → Email alerts → Monday summary → tick 'With an AI check-in', Save, Send test email: a 'How you're doing' section appears with a headline, summary and points, noting the model. A second test email the same week reuses it (no second model call). Automated: tests/server/weeklyAssessment.test.ts (figures, unavailable comparisons, PRIVACY, cache, failure, preview), tests/ui/settingsModal.test.tsx.",
+    "priority": 51,
+    "passes": true
+  },
+  {
+    "id": "receipts",
+    "category": "functional",
+    "description": "Receipts saved from the phone to iCloud Drive/Receipts are read automatically: converted (HEIC/PDF → JPEG), transcribed once by the AI (store, date, items with categories, tax, total), matched to the bank charge, and shown on a Receipts tab with spending by item category and top items; the chat can look up receipt items.",
+    "verification": "Make iCloud Drive/Receipts and grant Full Disk Access to the app that starts the server. Save a receipt photo there; within 5 minutes (or Check now) it appears on the Receipts tab with store, total, items and the matched charge; Items/Match…/Retry/Remove work; the same picture saved again is not re-read. Automated: tests/server/receipts.test.ts, src/services/__tests__/receipts.test.ts, tests/ui/receiptsPage.test.tsx, tests/server/chatTools.test.ts (receipt_items).",
+    "priority": 52,
+    "passes": true
+  },
+  {
+    "id": "ofx-history-import",
+    "category": "functional",
+    "description": "Accounts → Import history (OFX): older transactions from a bank's OFX/QFX/QBO export are previewed (account suggested, new vs already there) and imported into existing accounts, never double-counted (FITID, and same amount within 3 days of synced rows).",
+    "verification": "Accounts → Import history (OFX) → pick an export: each statement shows its last four digits, date range and the suggested account with new/already-there counts; Import adds only the new rows; importing the same file again adds nothing. Automated: tests/server/ofxImport.test.ts, tests/ui/ofxImport.test.tsx.",
+    "priority": 53,
+    "passes": true
+  },
+  {
+    "id": "subscription-watch",
+    "category": "functional",
+    "description": "Subscriptions tab + email alerts: steady fixed-price charges are found from history and followed through price changes; a rise is flagged on its first dearer charge (emailed once), and paying for one service twice (or several services of one kind) is called out. Findings can be dismissed.",
+    "verification": "Subscriptions tab: running subscriptions with price history; 'Price went up' lists a recent rise with its yearly cost; 'Paying more than once?' lists overlaps; Dismiss / These are fine hides them here and in the email. Settings → Email alerts has the switch. Automated: src/services/__tests__/subscriptions.test.ts, src/services/__tests__/alerts.test.ts, tests/server/alerts.test.ts, tests/ui/subscriptionsPage.test.tsx.",
+    "priority": 54,
+    "passes": true
+  },
+  {
+    "id": "budgets",
+    "category": "functional",
+    "description": "Reports → Budgets: monthly limits for one kind of spending (categories, stores, weekdays only, most per purchase), with progress, pace, purchases and past months; each budget can have its own email (Mondays, at 80%, when over) to its own recipients. Daily alert email is a bulleted list.",
+    "verification": "Reports → Budgets → New budget: name, limit, a category, optional rule parts, email on; the card shows spent of limit, left, pace, this month's purchases and five past months; Edit and Delete work; Send email now sends it (or says Gmail isn't connected). Automated: src/services/__tests__/budgets.test.ts, src/services/__tests__/alerts.test.ts (bullets), tests/server/alerts.test.ts (budget emails), tests/ui/budgetsReport.test.tsx.",
+    "priority": 55,
+    "passes": true
+  },
+  {
+    "id": "debt-burn-down",
+    "category": "functional",
+    "description": "Reports → Debt burn-down: an interactive chart of what is owed over time — actual month-end balances, then the payoff plan to debt-free — with a monthly payment slider, strategy switch, total or per-debt lines, hover/keyboard readouts and a table view.",
+    "verification": "Reports → Debt burn-down: stat tiles (owed now, debt-free, interest, paid down); the chart shows history solid and the plan dashed to zero; dragging the payment moves the debt-free month; By debt shows a line per debt with a legend; hovering or arrow keys show each month's figures; Show as a table lists them. Automated: src/services/__tests__/debtBurnDown.test.ts, tests/ui/debtBurnDown.test.tsx.",
+    "priority": 56,
+    "passes": true
+  },
+  {
+    "id": "portable-data-folder",
+    "category": "architecture",
+    "description": "Runs without Docker: the database is PGlite in a data folder (BUDGET_DATA_DIR) by default; DATABASE_URL (or the Docker setup's BUDGET_DB_PASSWORD) still selects real Postgres. A lock file stops two processes opening one folder. init.sh, agent-status.sh and the db:* scripts work either way.",
+    "verification": "With no DATABASE_URL/BUDGET_DB_PASSWORD, bash init.sh starts the API and web app with no Docker step; data written survives a restart; starting a second API on the same folder is refused with a plain message. Every db.transaction body uses its own handle (no db.query inside, which would wait forever on PGlite). Automated: tests/server/pglite.test.ts, tests/server/env.test.ts; full suite green.",
+    "priority": 57,
+    "passes": true
+  },
+  {
+    "id": "move-from-docker",
+    "category": "architecture",
+    "description": "npm run move-data copies the Docker Postgres data into a new data folder: migrates the empty folder, copies every table in foreign-key order, resets sequences, verifies row counts and per-account cent sums table by table; refuses a non-empty target; leaves the Docker volume alone.",
+    "verification": "Automated: a PGlite-to-PGlite copy keeps every table, sequences continue after the copy, receipt pictures (bytea) are byte-identical, a non-empty target is refused. Run on the real data only after the user approves; the app is switched over only after they approve.",
+    "priority": 58,
+    "passes": true
+  },
+  {
+    "id": "single-program",
+    "category": "architecture",
+    "description": "One program, one address: the API serves the built app (dist/) with an index.html fallback and a page CSP; startServer({ dataDir, envPath, port }) → { url, close } for the CLI and the desktop app; a fixed default port with a fallback; APP_URL defaults to the server's own address; npm start; an esbuild bundle of server/ with its migrations beside it; init.sh only stops its own processes.",
+    "verification": "npm run build && npm start serves the app at one address; reloading an app route serves index.html; /api guards (Host, Sec-Fetch-Site) unchanged and the OAuth callback still the only cross-site route; the bundled server finds its migrations. Automated: tests/server/staticServe.test.ts, tests/server/api.test.ts.",
+    "priority": 59,
+    "passes": true
+  },
+  {
+    "id": "per-user-folder",
+    "category": "architecture",
+    "description": "One per-user folder for .env, database, logs and backups: ~/Library/Application Support/Budget Calendar (Mac) or %APPDATA%\\Budget Calendar (Windows), with a development override. Windows: receipts folder support turns off when sips/brctl are missing; .env writes retry when antivirus briefly locks the file; shutdown is callable on quit.",
+    "verification": "Automated: folder resolution per platform (platform and home injected), the .env write retry, receipts disabled without the tools; full suite green on macOS.",
+    "priority": 60,
+    "passes": true
+  },
+  {
+    "id": "bank-connection-settings",
+    "category": "functional",
+    "description": "Settings › Bank: link to SimpleFIN Bridge, paste a setup token and Connect (claimed right away, one request), connected status and last sync, Disconnect (clears the access URL, says to revoke at SimpleFIN). The auto-sync interval is a setting read each scheduler tick. The token and access URL are never returned; the demo refuses.",
+    "verification": "Settings › Bank connects with a token and shows the status; a bad token is not saved; the access URL never appears in any response; Disconnect clears it; changing the interval changes when the next scheduled sync runs; the Sync bank dialog no longer mentions .env. Automated: tests/server/bankConnection.test.ts, tests/ui/bankSettings.test.tsx.",
+    "priority": 61,
+    "passes": true
+  },
+  {
+    "id": "ofx-new-account",
+    "category": "functional",
+    "description": "An OFX file can create its own account: each statement in the preview offers New account, named from the file (bank + last four digits), typed from the file, anchored on its ledger balance and date. With no accounts, Accounts offers Import history. A later bank sync can be linked to it without double-counting.",
+    "verification": "Import a bank file into New account: the account appears with the file's name and type, and its running balance equals the file's ledger balance on that date; importing the same file again adds nothing; linking a sync to it adds no duplicates. Automated: tests/server/ofxImport.test.ts, tests/ui/ofxImport.test.tsx.",
+    "priority": 62,
+    "passes": true
+  },
+  {
+    "id": "backup-restore",
+    "category": "functional",
+    "description": "Settings › Your data: Back up now (one file) and Restore (confirm; the database is closed, swapped and reopened behind the same handle). Automatic backups daily (keeping 7) and before an update runs new migrations. A backup from a newer version is refused; an older one gets its missing migrations. Nothing from .env is in a backup. With DATABASE_URL it points to pg_dump instead.",
+    "verification": "Back up, change data, restore: the data is back; a newer-version backup is refused; an older one is migrated; the daily job keeps 7; the demo refuses. Automated: tests/server/backup.test.ts, tests/ui/dataSection.test.tsx.",
+    "priority": 63,
+    "passes": true
+  },
+  {
+    "id": "receipts-upload",
+    "category": "functional",
+    "description": "Receipts on Windows and without iCloud: Add receipts (button and drag-and-drop) on the Receipts page; pictures are shrunk to JPEG in the page (HEIC decoded by a WebAssembly decoder), so the server needs no Mac tools. The iCloud folder stays an option on Mac with its path in Settings. Uploads share the content hash: a duplicate is never read or paid for twice.",
+    "verification": "Drop a JPEG and a HEIC on Reports › Receipts: each is stored and read once; dropping it again reads nothing; a non-image or an oversized file is refused; at most the per-check cap is read; card and phone numbers are still masked. Automated: tests/server/receiptsUpload.test.ts, tests/ui/receiptsPage.test.tsx.",
+    "priority": 64,
+    "passes": true
+  },
+  {
+    "id": "first-run",
+    "category": "functional",
+    "description": "First-run screen on a fresh install (no accounts, setup not done): Try the demo / Connect your bank / Import a bank file, then optional AI (cost and what it sees), then optional email; each step skippable; costs stated (SimpleFIN about $15/year, AI pay-as-you-go, Gmail app password free with 2-Step Verification).",
+    "verification": "A fresh data folder opens on the welcome; skipping every step reaches the empty calendar and it doesn't return; with accounts, after setup, or in the demo it never shows; Try the demo switches to the demo. Automated: tests/ui/welcome.test.tsx.",
+    "priority": 65,
+    "passes": true
+  },
+  {
+    "id": "multi-account-filter",
+    "category": "functional",
+    "description": "The header's account selector picks All combined, one account (\"Only\"), or any set of accounts (tick boxes). Everything that followed one account follows the set: calendar balances and the low-balance rule, safe to spend, search, Forecast, Subscriptions, and Reports › Spending (figures, category drill-down, write-ups). An AI write-up is stored for the exact set it was written for (ai_reports.account_ids, migration 019) and goes when one of its accounts is deleted. The last pick is remembered (a single id saved before becomes a set of one); a deleted account drops out of the set, and ticking every account — or none left — is All combined.",
+    "verification": "Pick two of three accounts: the calendar balance is their sum, search and the spending report cover only them; a write-up for that set is shown for it in any order and not for another set; reopening the app restores the set; a deleted account drops out. Automated: tests/ui/accountFilter.test.tsx, tests/ui/app.test.tsx, tests/ui/appHeader.test.tsx, tests/server/aiReports.test.ts, tests/server/migration019.test.ts, src/services/__tests__/accountFilter.test.ts.",
+    "priority": 66,
+    "passes": true
+  },
+  {
+    "id": "shop-local-products",
+    "category": "functional",
+    "description": "Shop Local 1 — products from receipts. Receipt reading also captures, per line: a normalized product name, brand, size and pack count, unit price, discounts, and identifiers (UPC/GTIN/SKU) only when printed — never invented. Lines are stored as purchase lines linked to canonical product records (code first, else brand + name + size), so repeat purchases across receipts are recognized. The user can correct a product (rename, merge, split); a correction outranks the model permanently. Existing receipts gain products only on an explicit Read again (a model call each).",
+    "verification": "A receipt line like an abbreviated pet-food line becomes a product with brand and size only when the receipt supports it; the same product on two receipts is one product with two purchases; a correction survives a re-read. Automated: tests/server/receiptProducts.test.ts, src/services/__tests__/productKey.test.ts.",
+    "priority": 67,
+    "passes": true
+  },
+  {
+    "id": "amazon-order-import",
+    "category": "functional",
+    "description": "Shop Local 2 — Amazon order history. The CSV from Amazon's 'Request your data' download imports every item (product name, ASIN, quantity, unit price, order date) as purchase lines and products, parsed exactly, never sent anywhere. Re-imports add nothing (order id + item). Orders are matched to their card charges only when the amounts line up within a few days; otherwise left unmatched. An import can be undone, like a bank file.",
+    "verification": "An invented export imports its items once; importing it again adds nothing; an order whose total equals a card charge two days later is matched, a split charge is not guessed; undo removes it; addresses and the card in the file are never read or stored; the demo refuses. Automated: src/services/__tests__/amazonOrders.test.ts, tests/server/amazonImport.test.ts, tests/ui/amazonImport.test.tsx.",
+    "priority": 68,
+    "passes": true
+  },
+  {
+    "id": "shop-local-settings-research",
+    "category": "architecture",
+    "description": "Shop Local 3 — settings and the research pipeline. Settings › Shop Local, off by default: shopping location (a town or ZIP, looked up once through OpenStreetMap; only an approximate point is kept), radius (25 miles), price tolerance (cheaper / within 5, 10, 20% / any), exact products only or equivalents too, include national chains, favorite and excluded stores, automatic research on/off, a monthly search budget. Research runs in the background through a provider layer (store directory: OpenStreetMap; product search: Claude's web search with the user's Anthropic API key — Bedrock has no web search), serialized, deduplicated, cached with expiry, throttled, with timeouts and retries, capped by the budget, its status and spend visible. Only product name, brand, size, code and the approximate area leave the machine (server/shopLocal/privacy.ts, covered by a PRIVACY test) — never receipts, prices paid, dates, stores used or account data.",
+    "verification": "With Shop Local off or no area nothing is looked up (no map, no search); Find asks OpenStreetMap only when clicked; stores are looked up once per area/radius; lookups go most-spent first, ≤ 3 a run and within the month's cap, fresh results are not looked up again; without an Anthropic key nothing is searched; a failure counts toward the cap and waits a day; the PRIVACY test sees only the product and the town; settings are checked; the demo refuses; a web-search key never switches the AI service. Automated: tests/server/shopLocal.test.ts, tests/server/shopLocalProviders.test.ts (Nominatim, Overpass, Claude web search with pause_turn and usage), tests/server/aiConnection.test.ts, tests/ui/shopLocalSettings.test.tsx.",
+    "priority": 69,
+    "passes": true
+  },
+  {
+    "id": "shop-local-matching",
+    "category": "functional",
+    "description": "Shop Local 4 — stores, matches and verification. Nearby shops come from OpenStreetMap; a brand tag is evidence of a national or regional chain. 'Locally owned' needs evidence: a statement on a cited page, or the user's say-so. Otherwise ownership is unknown. Product search returns candidate listings with their pages. The server fetches each page itself (public web addresses only, size and time limits) and checks the code, brand, size and price in code. Tiers: exact (same code, or same brand + size + variant), strong, equivalent alternative, possible alternative. Availability: in stock (stated by the page), listed online, possibly carried, out of stock, unknown. Each match keeps its evidence, source and verification time; a price older than its limit is stale and leaves the savings figures.",
+    "verification": "Same UPC on the page → exact; same name with a different size or flavour → equivalent, never exact; a page that can't be read → possible and possibly carried, with no price; stock only as the page states; a price only when the page shows it; a chain is never called local (its page's claim doesn't count); a local claim not found on its page stays unknown; a cooperative's page claim counts; the user's say-so wins and survives map refreshes; a price checked > 14 days ago is stale; a home-network address is refused and never fetched; robots.txt followed; the demo refuses. Automated: src/services/__tests__/productMatch.test.ts, src/services/__tests__/storeOwnership.test.ts, tests/server/pageCheck.test.ts, tests/server/shopLocalMatching.test.ts.",
+    "priority": 70,
+    "passes": true
+  },
+  {
+    "id": "shop-local-math",
+    "category": "functional",
+    "description": "Shop Local 5 — the figures (pure service, every number computed in code). Spending that can be compared: product lines in shopping categories; never rent, utilities, transfers or fees, and receipt-less charges are counted apart. Potential local spending: a purchase counts once when it has at least one verified local match, however many stores carry it. Coverage % = that ÷ the comparable spending (never above 100). Savings or extra cost come only from exact or strong matches with fresh prices, compared per unit. Yearly estimates need at least 3 purchases spread over 60+ days, otherwise 'limited history'. A documented 0–100 Opportunity Score combines coverage, match confidence, store count, price fit, distance and repeat purchases. Actual local spending comes from transactions at stores with local evidence, kept apart from opportunities.",
+    "verification": "Three stores selling one product don't inflate totals; a 30 lb bag against a 15 lb bag sold locally is the same product compared per pound; savings only from fresh page-shown prices for the same amount; one purchase gives no yearly estimate, three over 60+ days do; actual local spending is kept apart; only eligible categories are analyzed; chains count only when included; the score is the same for the same input and its parts add up; every tile's total equals its detail list; the summary route reads only and never looks anything up. Automated: src/services/__tests__/shopLocal.test.ts, tests/server/shopLocalSummary.test.ts.",
+    "priority": 71,
+    "passes": true
+  },
+  {
+    "id": "shop-local-dashboard",
+    "category": "functional",
+    "description": "Shop Local 6 — the Local Shopping Opportunities page (a Plan page). Summary tiles: spending analyzed, potential local spending, products available locally, local businesses, savings / extra cost / net, Opportunity Score next to actual local share. A coverage bar and a breakdown by Amazon, Walmart, Target, other national, regional, local and unknown, each opening its transactions. Products: searchable, filtered and sorted, each with a detail view (history, matches, evidence, directions, website). Repeat purchases, a businesses directory (favorite, hide, map links) and progress over time. Each receipt shows 'Local alternatives found'. Every view has empty, loading, failed, partial and stale states, with no made-up figures (the demo gets an invented household's).",
+    "verification": "With research done for an invented household the tiles, bar, product cards, repeat purchases and businesses agree (UI test through the real API); each product's Stores shows every listing as its page was checked; the score's parts open; the user's say-so about a store is saved; a stale price is labelled; off says so and opens Settings; the demo's made-up stores and matches show, saying nothing is looked up; it's under Plan in the header. Seen in a real browser at desktop and phone width (demo). Automated: tests/ui/shopLocalPage.test.tsx, tests/server/shopLocalSummary.test.ts, tests/server/demo.test.ts.",
+    "priority": 72,
+    "passes": true
+  },
+  {
+    "id": "shop-local-list-feedback",
+    "category": "functional",
+    "description": "Shop Local 7 — shopping list and feedback. Add products to a local shopping list, grouped by store with a subtotal against what was paid before, using the fewest stores that cover the list; directions per store; mark items bought. Save, dismiss or flag a recommendation. An opportunity counts as acted on only when a later transaction at that store lines up, or the user confirms it; a click on a link never does.",
+    "verification": "Four items one store carries group under it with one subtotal beside what they cost before; the fewest stores cover a list; an item no local store carries is listed apart; marking bought keeps the item in history; a later charge at the planned store asks to confirm, then counts as acted on; a 'no' is never asked again; save/dismiss show on the opportunities; a flagged listing stops counting (figures, list) until unflagged; requests checked. Automated: src/services/__tests__/shoppingList.test.ts, tests/server/shoppingList.test.ts, tests/ui/shoppingList.test.tsx.",
+    "priority": 73,
+    "passes": true
+  },
+  {
+    "id": "shop-local-proactive",
+    "category": "functional",
+    "description": "Shop Local 8 — ahead of a repeat purchase. When a product bought regularly is due within the next week, its local prices are checked again (within the budget). A strong or exact match that is fresher and cheaper than the last purchase becomes a recommendation on the page and one line in the daily email (stable alert key, said once), linked to a matching recurring entry where there is one. It never claims stock unless the page said so.",
+    "verification": "A product bought every six weeks, last bought five weeks ago, gets one refresh and one email line; the next day says nothing new; a page without stock wording is never called in stock. Automated: tests/server/shopLocalProactive.test.ts, src/services/__tests__/shopLocal.test.ts (coming up), tests/ui/shopLocalComingUp.test.tsx, tests/ui/shopLocalSettings.test.tsx.",
+    "priority": 74,
+    "passes": true
+  },
+  {
+    "id": "cal-chat",
+    "category": "functional",
+    "description": "Cal version 1 — a living portrait in the chat (the owner's design, 2026-10-17, revised the same day: \"i want cal to look like me, not a stupid cartoon\"). Cal is the owner's own photo plus short video clips per state, uploaded in Settings › AI › Chat and kept out of the repo — no drawn character. Cal's picture: a photo (JPEG/PNG/WebP ≤ 10 MB, cropped square and shrunk to about 512 px in the page with a canvas) and optional clips per slot — idle (blinks, glances), thinking (also while lookups run), nod (neutral and calm moods, and when a reply finishes), pleased (smile and nod), concerned (calm, not dramatic): MP4 (H.264) or WebM, ≤ 10 s and ≤ 15 MB each, type checked by magic bytes (MP4 'ftyp', WebM 1A45DFA3) not the extension, duration checked in the page from the video's metadata; Replace and Remove per slot, and Remove all. No photo: a simple calendar-page icon in the same circle (ask the owner whether they'd like something else there); an empty clip slot falls back to the still photo. Storage: migration adds cal_media (kind photo|clip, slot, mime, bytes bytea as a plain Uint8Array, sha256, created_at; one row per slot) — never in AppSettings, never in the repo, included in backups because it's in the database. GET /api/cal/media/:slot serves it with the stored type, nosniff and the receipt image route's run-nothing CSP; POST /api/cal/media/:slot and its remove route have size limits; all refuse with 403 in the demo. Privacy and cost: the photo and clips never reach any model; the app makes no outside calls for them — the owner makes the clips with an image-to-video service of their choice, and Settings explains how, with text to copy per slot (\"2–4 second loop of the person in this photo, head and shoulders, camera still, plain background, no talking, small natural movement only, ends where it starts\" + blinks and glances / thoughtful look / small nod / warm smile and nod / gentle concerned look). Never commit the owner's photo or clips, not even as a test fixture. In the chat: a round portrait (~120 px) in the header plays the current state's clip, two stacked muted, looping, inline videos cross-fading so a change never jumps; the faces beside replies are the still photo (~32 px); one video plays at a time; badges show the running lookup (magnifier find_transactions, coins spending_summary, calendar forecast, calculator calculate, receipt receipt_items) and a ring shows the mood (warm glow pleased, steady amber concerned). Reduced motion, or Motion set to still/off: the still photo and badges only; the aria-live caption still announces each step. Kept from the first brief: structured progress (chat replies store the step and lookup names — migration + types — beside the text, which stays as the aria-live caption); a mood per answer from a hidden tag the server strips (missing/unknown = neutral), with code turning 'pleased' into 'calm' when that reply's lookups found an overdraft ahead, an overdue bill or a budget over — no extra model call; persona text in server/ai/chat/prompt.ts AFTER BUILT_IN_PROMPT, whose accuracy rules still win, and before the user's chat instructions (cheerful, slightly nerdy, speaks as 'I', short and warm, at most one light joke never at the user's expense, bad news plain and calm with the next step first, never shames spending or guilt-trips, never claims to be a person or a financial advisor); settings beside the chat instructions: name (Cal), style (Playful / Warm default / Plain), motion (system default / full / still / off), Cal's picture in place of the old Look setting, validated in server/validation.ts; an empty chat shows three suggested questions, data-dependent ones computed by code from existing services, never the model; a finished reply appears word by word (presentation only); works in demo mode.",
+    "verification": "Upload validation: magic bytes, size and duration limits, a wrong type refused; stored and served with the right headers (type, nosniff, CSP); replace and remove; a slot falls back to the still photo, and to the icon with no photo; the demo refuses (403); PRIVACY: a chat request carries no image or media content; reduced motion (or Motion still/off) shows the still, and the caption still announces each step; the state-to-clip mapping, including the mood override (pleased → calm → the nod clip); the persona always follows BUILT_IN_PROMPT unchanged for every style; the mood tag is stripped with its fallback; zero model calls on page load; structured progress across a reply with lookups (scripted converse); settings validation and a UI test. Tests generate tiny invented images and clips — never the owner's. AGENTS.md (chat row, invariants) and README Chat updated. Automated: tests/server/calMedia.test.ts, tests/server/chat.test.ts, tests/server/chatPersona.test.ts, tests/ui/chatPage.test.tsx, tests/ui/calPortrait.test.tsx, src/services/__tests__/cal.test.ts.",
+    "priority": 75,
+    "passes": true
+  },
+  {
+    "id": "about-diagnostics",
+    "category": "functional",
+    "description": "Settings › About: version, data folder, Copy diagnostics (version, OS, database type, migration count, connected yes/no per service, recent errors — never keys, account names, amounts or bank text). The server logs to a rotating file in the app folder. User-facing messages carry no technical text (.env, init.sh, raw codes).",
+    "verification": "Copy diagnostics gives a short report with none of the seeded secrets or data; the log rotates at its size limit; no message shown in the app mentions .env or init.sh. Automated: tests/server/diagnostics.test.ts, tests/server/log.test.ts, tests/ui/aboutSection.test.tsx.",
+    "priority": 76,
+    "passes": true
+  },
+  {
+    "id": "desktop-app",
+    "category": "architecture",
+    "description": "Electron desktop app: desktop/main.ts runs startServer() on the per-user folder and opens a window on it; menu-bar (Mac) / tray (Windows) icon with Open, Sync now, Quit; closing the window keeps it running; open at login (default on, switchable in Settings); single instance; quit drains like the server; external links open in the browser; electron-builder makes a Mac .dmg and a Windows installer.",
+    "verification": "Install, open, close the window (syncs and emails continue), reopen from the tray, quit (drained), launch at login — on Mac and Windows. Layer test: desktop/ may import server/, never the reverse. Automated: tests/architecture/layers.test.ts, tests/desktop/shell.test.ts, tests/server/syncNow.test.ts, tests/server/startServer.test.ts (open at login), tests/ui/desktopSettings.test.tsx. Checked on a Mac (2026-10-17): the packaged app starts on a folder, serves the app, its window loads it, and quit drains and frees the folder; the Windows installer and launching at login are still to be tried on those machines (the Windows build comes from CI, #78).",
+    "priority": 77,
+    "passes": true
+  },
+  {
+    "id": "releases",
+    "category": "architecture",
+    "description": "Releases: Mac signing and notarization (Apple Developer Program), Windows unsigned with the SmartScreen note (the user's decision), electron-updater from GitHub Releases with a backup before new migrations, GitHub Actions on Mac and Windows runners (tests, build, sign), releases only from the user's personal GitHub account via scripts/export-public.sh; README split into a plain-language guide and a developer guide.",
+    "verification": "Only with the user's go-ahead and their accounts: a tagged release builds, tests and publishes both installers; an installed copy updates itself and backs up first. Automated: CI runs the full suite on both systems. Built 2026-10-17 without the owner's accounts: electron-updater (Restart to update; install on quit; Mac updates only when signed), electron-builder.config.mjs (signing/notarizing/draft publishing switch on from the environment; tests/desktop/builderConfig.test.ts), .github/workflows/ci.yml + release.yml, the README split (README.md for people, docs/DEVELOPING.md for developers, incl. the release steps). Still the owner's: the personal GitHub repo and its secrets, the Apple Developer Program (Mac signing, $99/yr), the first tag, and checking a published release updates an installed copy. CI on Windows has never run yet. Audited 2026-10-17 for what would fail there and fixed: .gitattributes keeps LF everywhere; owner-only file-mode checks run only where modes exist; the unreadable-folder receipts tests (Mac-only feature) are skipped on Windows; tests that resolved Unix absolute paths now use this computer's own. Its first real run may still find something.",
+    "priority": 78,
+    "passes": false
+  },
+  {
+    "id": "cal-around-app",
+    "category": "functional",
+    "description": "Cal version 2 — the same living portrait around the app, after the portability work. Every line is a template filled in by code from existing services; no model calls on page load. A daily greeting on the calendar with the single most useful fact ('Payday in 3 days', 'Phone bill due tomorrow', 'Quiet week ahead'), changing once a day; one-time celebrations remembered in settings (a debt paid to $0, a month under budget, the first bank sync); waiting and error poses (Sync bank, a report run, plain-language errors); a round crop of Cal's photo as the desktop app's menu-bar/tray icon; an optional Monday email sign-off; a 'Show Cal around the app' switch.",
+    "verification": "The greeting picks the right fact for invented households and changes only with the day; each celebration shows once and never again after a reload; the switch hides Cal everywhere but the chat; no model call on any page load. Automated: src/services/__tests__/calGreeting.test.ts, tests/ui/calAround.test.tsx, tests/server/calToday.test.ts, tests/desktop/shell.test.ts (menu-bar picture), tests/ui/calPortrait.test.tsx (the switches). The round menu-bar picture was drawn in a real Electron run (logged), not looked at.",
+    "priority": 79,
+    "passes": true
+  }
+]

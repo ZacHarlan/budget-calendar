@@ -1,0 +1,66 @@
+# A release: push a tag like v1.1.0 (after setting "version" in package.json to match).
+# On a Mac and on Windows: the tests, then the installers, uploaded to a DRAFT GitHub Release —
+# nothing is public until the owner reviews the draft and presses Publish. Installed copies
+# update from published releases only.
+#
+# Mac signing and notarizing happen only when these repository secrets exist (Apple Developer Program):
+#   MAC_CERTIFICATE_P12_BASE64, MAC_CERTIFICATE_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
+# Without them the Mac app is unsigned (and doesn't update itself). Windows is unsigned by choice.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  # The tag must be this version (electron-builder publishes to v<package.json version>), and one draft
+  # release is made here for both systems to upload to — two jobs racing would each make their own.
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: The tag matches package.json's version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "The tag ${GITHUB_REF_NAME} isn't v${version} (package.json). Set the version, commit, and tag that." >&2
+            exit 1
+          fi
+      - name: One draft release
+        run: |
+          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 ||
+            gh release create "${GITHUB_REF_NAME}" --draft --title "Budget Calendar ${GITHUB_REF_NAME}" --notes "Draft - review the installers, then publish."
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+  release:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      # The token isn't left in .git/config, where package install scripts could read it.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/build-desktop.mjs
+      - name: Build and upload the installers (to the draft release)
+        run: npx electron-builder --config electron-builder.config.mjs --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_LINK: ${{ runner.os == 'macOS' && secrets.MAC_CERTIFICATE_P12_BASE64 || '' }}
+          CSC_KEY_PASSWORD: ${{ runner.os == 'macOS' && secrets.MAC_CERTIFICATE_PASSWORD || '' }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}

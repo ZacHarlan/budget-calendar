@@ -1,0 +1,32 @@
+/// <reference types="vitest/config" />
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  // The root .env holds server-only secrets (database password, SimpleFIN
+  // credentials) and is rewritten at runtime (token claim). The client uses
+  // no env vars, so point Vite's env loading at a directory without .env
+  // files: nothing can leak into the bundle.
+  envDir: 'server',
+  server: {
+    // `PORT=5174 bash init.sh` moves the web app; init.sh waits on the same port.
+    port: Number(process.env.PORT) || 5173,
+    strictPort: true,
+    // All persistence goes through the local API server (server/main.ts).
+    proxy: { '/api': `http://127.0.0.1:${process.env.API_PORT ?? 5180}` },
+  },
+  preview: {
+    proxy: { '/api': `http://127.0.0.1:${process.env.API_PORT ?? 5180}` },
+  },
+  test: {
+    globals: true,
+    environment: 'node',
+    environmentMatchGlobs: [
+      ['src/components/**', 'jsdom'],
+      ['src/hooks/**', 'jsdom'],
+      ['tests/ui/**', 'jsdom'],
+    ],
+    setupFiles: ['tests/setup.ts'],
+  },
+});

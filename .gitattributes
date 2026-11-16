@@ -1,0 +1,9 @@
+# Every checkout — Windows included (CI, a developer's PC) — keeps text files exactly as committed (LF):
+# tests read sources and fixtures, bash scripts need LF, and the privacy check scans the whole tree.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.icns binary
+*.gz binary
+*.wasm binary

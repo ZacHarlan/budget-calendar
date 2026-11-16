@@ -35,6 +35,7 @@ async function seededSource(): Promise<Db> {
     INSERT INTO simplefin_sync_runs (trigger, status, imported, message) VALUES ('scheduled', 'ok', 3, NULL), ('manual', 'error', 0, 'Unexpected error during sync.');
     INSERT INTO alert_runs (id, run_date, trigger, status, alert_count) VALUES (2, '2026-10-12', 'scheduled', 'sent', 2);
     INSERT INTO alert_log (key, run_id) VALUES ('low|1|2026-10-20', 2);
+    INSERT INTO desktop_notices (key, shown_at) VALUES ('day|2026-10-20', '2026-10-20 07:00:00.123456+00'), ('low|1|2026-10-20', '2026-10-20 07:00:00.123456+00');
     INSERT INTO ai_description_categories (description_key, merchant, category, confidence, model, corrected_by_user) VALUES
       ('DEBIT CARD CORNER MARKET MAPLE GROVES KS', 'Corner Market', 'Groceries', 0.95, 'claude-opus-5-5', false);
     INSERT INTO ai_reports (status, period_start, period_end, model, payload, usage, account_ids) VALUES ('ok', '2026-09-01', '2026-09-30', 'claude-opus-5-5', '{"narrative": {"summary": "Fine."}}', '{"inputTokens": 10}', ARRAY[1, 7]);

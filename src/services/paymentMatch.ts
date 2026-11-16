@@ -1,7 +1,7 @@
 import type { ISODate, NamedTransaction, Occurrence, RecurringRule } from '../types';
 import { addDaysISO, dayIndex } from './dateUtils';
 import { seriesKeyOf } from './merchantTotals';
-import { isOccasion } from './occasions';
+import { isPlanned } from './occasions';
 import { cadenceDaysOf, previousSlot, scheduleBetween } from './recurrence';
 
 /**
@@ -97,7 +97,7 @@ export function linkRulesToSeries(rules: RecurringRule[], history: NamedTransact
   const links = new Map<number, string>();
   for (const rule of rules) {
     // An occasion is spent anywhere, on anything: no payee stands for it.
-    if (rule.id === undefined || isOccasion(rule)) continue;
+    if (rule.id === undefined || isPlanned(rule)) continue;
     const since = addDaysISO(today, -lookbackDays(rule));
     const sign = Math.sign(rule.amountCents);
     const candidates = history.filter(
@@ -200,7 +200,7 @@ export function createPaymentMatcher(input: {
   const cache = new Map<number, NamedTransaction[]>();
   const paymentsOf = (rule: RecurringRule): NamedTransaction[] => {
     // Nothing "pays" a birthday: a $300 purchase near one is not it being covered.
-    if (isOccasion(rule)) return [];
+    if (isPlanned(rule)) return [];
     const cached = rule.id === undefined ? undefined : cache.get(rule.id);
     if (cached) return cached;
     const key = rule.id === undefined ? undefined : links.get(rule.id);

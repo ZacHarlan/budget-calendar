@@ -28,5 +28,9 @@ export default defineConfig({
       ['tests/ui/**', 'jsdom'],
     ],
     setupFiles: ['tests/setup.ts'],
+    // GitHub's Mac and Windows machines are several times slower than a desk computer: the first CI run
+    // failed four tests that open a database and run every migration, each a second or so past the 5 s default.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
 });

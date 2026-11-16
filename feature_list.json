@@ -582,5 +582,45 @@
     "verification": "The greeting picks the right fact for invented households and changes only with the day; each celebration shows once and never again after a reload; the switch hides Cal everywhere but the chat; no model call on any page load. Automated: src/services/__tests__/calGreeting.test.ts, tests/ui/calAround.test.tsx, tests/server/calToday.test.ts, tests/desktop/shell.test.ts (menu-bar picture), tests/ui/calPortrait.test.tsx (the switches). The round menu-bar picture was drawn in a real Electron run (logged), not looked at.",
     "priority": 79,
     "passes": true
+  },
+  {
+    "id": "desktop-notifications",
+    "category": "functional",
+    "description": "The desktop app shows what needs attention as one notification on the computer, once a day from the alerts' hour — a low balance ahead, a bill due tomorrow, something overdue, a subscription change, a local deal — with no email or Gmail needed. On by default; Settings › Email alerts has the switch (only in the desktop app), and what to watch for, the hour and the watched accounts apply to both. Each alert is shown once (a low balance again after a week), remembered apart from what was emailed; a click opens the app. Never the Monday summary.",
+    "verification": "With email off and Gmail not set up, an account heading below the threshold produces one notification that day and none the next morning; unticking the switch stops it; with email on, the email still goes out as before. Automated: tests/server/alerts.test.ts (notifications on the computer), src/services/__tests__/alerts.test.ts (desktopNotice), tests/ui/desktopSettings.test.tsx, tests/server/startServer.test.ts. Not seen on a real desktop yet: the notification itself (Electron's Notification) on Mac and Windows.",
+    "priority": 80,
+    "passes": true
+  },
+  {
+    "id": "savings-goals",
+    "category": "functional",
+    "description": "Savings goals on Plan › Forecast: a name, an amount, the day it's needed and the account it's kept in. Saved as a recurring rule marked 'goal' that happens once, so the calendar and forecast show the money going out that day. The card says what to set aside each month (the amount spread evenly from the month the goal was added to the month before its date), how far along the plan is, and safe to spend holds the shares through this month back. Not a bill: never overdue, no 'due tomorrow', not under Recurring.",
+    "verification": "Add 'Summer trip, $3,000' about seven months out: the card's title says this month's share, the goal shows on the calendar on its day, safe to spend drops by exactly what the plan has aside, and the Recurring dialog points to the card instead of listing it. Automated: src/services/__tests__/goals.test.ts (shares sum exactly, projected once on every day of a year, safe to spend counts a goal once), tests/ui/goals.test.tsx.",
+    "priority": 81,
+    "passes": true
+  },
+  {
+    "id": "forecast-what-if",
+    "category": "functional",
+    "description": "What if on Plan › Forecast: try a purchase, a new monthly payment or a change in pay against the forecast — once on a day, or every month from a day, money out or in, up to eight at a time. A table shows each month's end balance as planned, with the what-ifs, and the difference; a line says the lowest point both ways and whether it falls below the threshold. Never saved: it doesn't touch the calendar, the forecast's own figures, safe to spend or emails, and is gone when the page closes.",
+    "verification": "Add 'Car payment, $600, every month': the table shows the month-ends dropping by $600 more each month and the low point restated; the plan's own table is unchanged, no rule or setting is saved, and Remove takes the comparison away. Automated: src/services/__tests__/whatIf.test.ts (differences exact, on every day of a year), tests/ui/forecastPage.test.tsx (what if).",
+    "priority": 82,
+    "passes": true
+  },
+  {
+    "id": "net-worth",
+    "category": "functional",
+    "description": "Reports › Net worth: what the connected accounts hold minus what cards and loans owe at the end of each month (this month: today), for every account whatever the header filter says. Tiles (today with held and owed, since last month, over a year, since every account was counted), one line chart with a crosshair tooltip and arrow keys, and a month table with each account on request. An account counts from its first transaction; months that leave one out are gray, marked, and never the start of a stated change.",
+    "verification": "With checking and a card: today's net worth is held minus owed and matches the table's first row; the 1-year range shows 12 months and says how far history goes; adding an account with no history marks earlier months 'not every account yet' and the change tiles read '—'. Automated: src/services/__tests__/netWorth.test.ts (month-ends from the running balance, held − owed = net, every day of a year), tests/ui/netWorth.test.tsx. The chart was rendered and looked at with sample months (crossing zero, and all positive).",
+    "priority": 83,
+    "passes": true
+  },
+  {
+    "id": "year-in-review",
+    "category": "functional",
+    "description": "Reports › Year in review: a year on one page, for any year with history. Came in, went out, kept (and its share of income) and the net worth change as tiles, each beside the year before; the biggest spending categories with their change; month by month with the best and the dearest month; the biggest stores and purchases; debt and net worth from the December before to the year's end. A year under way is compared with the same days of the year before; a comparison the history can't support is left out. The totals are the live Reports summary; no model, nothing saved.",
+    "verification": "Open it: this year's tiles equal Reports › Spending's totals for Jan 1 through today and say 'the same days of' last year; pick last year: 'All of <year>', twelve months, a December-to-December debt line. With history starting mid-way through the earlier year there is no comparison. Automated: src/services/__tests__/yearInReview.test.ts, tests/ui/yearInReview.test.tsx (the page's figures against GET /api/ai/summary).",
+    "priority": 84,
+    "passes": true
   }
 ]

@@ -174,7 +174,7 @@ function AppShell({ demo, onToggleDemo }: { demo: boolean; onToggleDemo: () => v
       )}
       <GmailReturnBanner onOpenSettings={() => setModal({ type: 'settings' })} />
 
-      {view === 'spending' || view === 'budgets' || view === 'burndown' ? (
+      {view === 'spending' || view === 'budgets' || view === 'burndown' || view === 'networth' || view === 'year' ? (
         <ReportsPage
           report={view}
           onJumpToDate={jumpToDate}

@@ -32,6 +32,8 @@ const SECTIONS: { id: string; label: string; pages: Page[] }[] = [
       { view: 'spending', label: 'Spending' },
       { view: 'budgets', label: 'Budgets' },
       { view: 'burndown', label: 'Debt burn-down' },
+      { view: 'networth', label: 'Net worth' },
+      { view: 'year', label: 'Year in review' },
       { view: 'subscriptions', label: 'Subscriptions' },
       { view: 'receipts', label: 'Receipts' },
     ],
@@ -405,7 +407,8 @@ function SafeToSpendChip({ value }: { value: SafeToSpend }) {
   const explanation =
     `The lowest your balance gets before ${value.nextIncome ? `${value.nextIncome.description} arrives` : 'the end of the window'} ` +
     `is ${value.lowBalanceCents < 0 ? '−' : ''}${money.abs(value.lowBalanceCents)} on ${formatDayLabel(value.lowDate)}, after the bills due before then. ` +
-    `This is what is left above your ${money.abs(value.thresholdCents)} low-balance threshold. Everyday spending is not subtracted — it is what this number is for.`;
+    `This is what is left above your ${money.abs(value.thresholdCents)} low-balance threshold` +
+    `${value.reservedCents ? `, after ${money.abs(value.reservedCents)} held back for your savings goals` : ''}. Everyday spending is not subtracted — it is what this number is for.`;
   return (
     <p role="status" aria-label="Safe to spend" title={explanation} className={`rounded-lg px-3 py-1 text-sm ${short ? 'bg-rose-50 text-rose-800' : 'bg-emerald-50 text-emerald-900'}`}>
       {short ? (
@@ -414,7 +417,8 @@ function SafeToSpendChip({ value }: { value: SafeToSpend }) {
           <span className="font-semibold">Nothing spare</span> until {until}
           <span className="ml-1 text-xs">
             (low of {value.lowBalanceCents < 0 ? '−' : ''}
-            {money.abs(value.lowBalanceCents)} on {formatDayLabel(value.lowDate)})
+            {money.abs(value.lowBalanceCents)} on {formatDayLabel(value.lowDate)}
+            {value.reservedCents ? `, with ${money.abs(value.reservedCents)} held for goals` : ''})
           </span>
         </>
       ) : (

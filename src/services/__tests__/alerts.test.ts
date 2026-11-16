@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Account, Alert, AlertSettings, EnrichedTransaction, RecurringRule } from '../../types';
-import { buildDigest, DEFAULT_ALERT_SETTINGS, renderDigestEmail, repeatAfterDays, subjectFor } from '../alerts';
+import { buildDigest, DEFAULT_ALERT_SETTINGS, desktopNotice, renderDigestEmail, repeatAfterDays, subjectFor } from '../alerts';
 import { debtsFrom, defaultBudgetCents, planPayoff } from '../payoff';
 
 const WEDNESDAY = '2026-09-23';
@@ -245,5 +245,34 @@ describe('buildDigest — subscriptions', () => {
     // Settings saved before this alert existed have no switch for it: on by default.
     const { subscriptions: _, ...older } = settings;
     expect(ofKind(digest({ accounts, transactions: dearer, settings: older }).alerts)).toHaveLength(1);
+  });
+});
+
+describe('desktopNotice', () => {
+  const alert = (kind: Alert['kind'], title: string, detail?: string): Alert => ({ kind, key: `${kind}|${title}`, title, ...(detail && { detail }) });
+
+  test('nothing to say is no notification', () => {
+    expect(desktopNotice([])).toBeNull();
+  });
+
+  test('one alert is the notification: its title, and its advice as the body', () => {
+    expect(desktopNotice([alert('bill-due', 'Phone Co is due tomorrow — $80.00')])).toEqual({ title: 'Phone Co is due tomorrow — $80.00', body: '' });
+    expect(desktopNotice([alert('overdue', 'Rent hasn\'t gone out yet', 'Check it was paid.')])).toEqual({ title: "Rent hasn't gone out yet", body: 'Check it was paid.' });
+  });
+
+  test('several are counted, the most urgent first, three named and the rest counted', () => {
+    const notice = desktopNotice([
+      alert('price-increase', 'Streamly went up'),
+      alert('bill-due', 'Phone Co is due tomorrow'),
+      alert('local-deal', 'Dog food is cheaper nearby'),
+      alert('low-balance', 'Checking may drop to −$420.00'),
+      alert('overdue', 'Rent hasn’t gone out yet'),
+    ])!;
+    expect(notice.title).toBe('5 things need a look');
+    expect(notice.body.split('\n')).toEqual(['Checking may drop to −$420.00', 'Rent hasn’t gone out yet', 'Phone Co is due tomorrow', 'and 2 more']);
+  });
+
+  test('bank text with a line break stays on one line', () => {
+    expect(desktopNotice([alert('bill-due', 'ACME\n  UTILITIES is due tomorrow')])!.title).toBe('ACME UTILITIES is due tomorrow');
   });
 });

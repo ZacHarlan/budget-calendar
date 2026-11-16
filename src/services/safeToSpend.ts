@@ -1,6 +1,7 @@
 import type { SafeToSpend } from '../types';
 import { isInternalCategory } from './categories';
 import { addDaysISO } from './dateUtils';
+import { goalsReservedCents } from './goals';
 import { analyzeHistory, type ForecastPlanInput, type HistoryAnalysis, kindOf, projectPlan } from './planForecast';
 import { cadenceDaysOf } from './recurrence';
 
@@ -20,6 +21,11 @@ import { cadenceDaysOf } from './recurrence';
  * interest or a small weekly transfer is money in, and still counted on its
  * day — it just does not end the window early and hide the rent due before
  * the real payday.
+ *
+ * Money being put aside for a savings goal is not spare either: each goal's
+ * shares through this month are held back (services/goals.ts) — unless the
+ * goal falls inside the window, where its spending is already in the
+ * balances.
  */
 
 /** With no paycheck in sight, how far ahead to look. */
@@ -62,10 +68,12 @@ export function safeToSpend(input: SafeToSpendInput): SafeToSpend {
   // The balance on payday already includes the pay, so the window stops the day before.
   const window = forecast.days.filter((day) => day.date >= today && day.date <= (windowEnd < today ? today : windowEnd));
   const tightest = window.reduce((low, day) => (day.balanceCents < low.balanceCents ? day : low), window[0] ?? { date: today, balanceCents: 0 });
+  const reservedCents = goalsReservedCents(analysis.rules, today, deposits, window[window.length - 1]?.date ?? today);
 
   return {
     applicable: true,
-    amountCents: Math.max(0, tightest.balanceCents - thresholdCents),
+    amountCents: Math.max(0, tightest.balanceCents - thresholdCents - reservedCents),
+    ...(reservedCents > 0 && { reservedCents }),
     untilDate: next?.date ?? windowEnd,
     lowDate: tightest.date,
     lowBalanceCents: tightest.balanceCents,

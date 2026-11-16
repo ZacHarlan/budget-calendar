@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { builderConfig, verifyMacSignature } from '../../electron-builder.config.mjs';
+import { builderConfig, dropEmptySigning, verifyMacSignature } from '../../electron-builder.config.mjs';
 
 describe('the installers’ settings (electron-builder.config.mjs)', () => {
   test('on its own: a Mac dmg + zip, ad-hoc signed, and a Windows installer — published nowhere, so no update feed', () => {
@@ -28,6 +28,21 @@ describe('the installers’ settings (electron-builder.config.mjs)', () => {
     expect(full.extraMetadata.budgetCalendar.updates.mac).toBe(true);
     // Apple's details without a certificate can't notarize anything.
     expect(builderConfig({ APPLE_ID: 'a@example.com', APPLE_APP_SPECIFIC_PASSWORD: 'x', APPLE_TEAM_ID: 'T' }).mac.notarize).toBe(false);
+  });
+
+  test('REGRESSION: signing settings that are set but EMPTY count as not given — and are taken out of the environment', () => {
+    // The release workflow passes CSC_LINK='' when the repository has no certificate. electron-builder reads
+    // the environment itself and took the empty value for a path to a certificate: the first release's Mac
+    // build stopped with "<the project folder> not a file", and no Mac installer was made.
+    const env: Record<string, string | undefined> = { CSC_LINK: '', CSC_KEY_PASSWORD: '', CSC_NAME: '  ', APPLE_ID: '', APPLE_APP_SPECIFIC_PASSWORD: '', APPLE_TEAM_ID: '', GITHUB_REPOSITORY: 'someone/budget-calendar', PATH: '' };
+    expect(dropEmptySigning(env)).toBe(env);
+    expect(Object.keys(env).sort()).toEqual(['GITHUB_REPOSITORY', 'PATH']);
+    expect(builderConfig(env).mac).toMatchObject({ identity: '-', hardenedRuntime: false, notarize: false });
+    // A real certificate is left exactly as it was.
+    const real = { CSC_LINK: 'base64-p12', CSC_KEY_PASSWORD: 'secret', APPLE_ID: '' };
+    expect(dropEmptySigning(real)).toEqual({ CSC_LINK: 'base64-p12', CSC_KEY_PASSWORD: 'secret' });
+    // Even unasked, an empty certificate never switches signing on.
+    expect(builderConfig({ CSC_LINK: '', CSC_NAME: ' ' }).mac).toMatchObject({ identity: '-', hardenedRuntime: false });
   });
 
   test('in GitHub Actions: published to that repository’s Releases as a draft the owner publishes', () => {

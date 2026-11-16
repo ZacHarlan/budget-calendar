@@ -1,7 +1,7 @@
 import type { DetectedRecurring, EnrichedTransaction, ISODate, OverdueItem, RecurringException, RecurringRule } from '../types';
 import { addDaysISO, dayIndex, daysBetween } from './dateUtils';
 import { nameTransactions } from './merchantTotals';
-import { isOccasion } from './occasions';
+import { isPlanned } from './occasions';
 import { createPaymentMatcher, type PaymentMatcher } from './paymentMatch';
 import { cadenceDaysOf, expandOccurrences, nextSlot, previousSlot } from './recurrence';
 
@@ -50,7 +50,7 @@ function paidSince(due: ISODate, previous: ISODate | undefined): ISODate {
 
 export function findOverdue({ rules: allRules, exceptions, detected, transactions, today, matcher: given }: OverdueInput): OverdueItem[] {
   // An occasion is planned spending, not a bill: it can't be missed.
-  const rules = allRules.filter((rule) => !isOccasion(rule));
+  const rules = allRules.filter((rule) => !isPlanned(rule));
   const overdue: OverdueItem[] = [];
   const latestExpected = addDaysISO(today, -GRACE_DAYS - 1);
   const named = nameTransactions(transactions);

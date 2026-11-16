@@ -95,18 +95,19 @@ describe('startServer: one program, one address', () => {
     const at = place();
     const told: boolean[] = [];
     const desktop = { setOpenAtLogin: (on: boolean) => void told.push(on) };
-    const running = await startServer({ ...at, port: 5373, log: () => undefined, desktop });
+    // The desktop app can also show notifications (notify); Settings offers that switch only then.
+    const running = await startServer({ ...at, port: 5373, log: () => undefined, desktop, notify: () => undefined });
     try {
       expect(told).toEqual([true]);
-      expect(JSON.parse((await get(running.port, '/api/desktop', { Host: 'localhost:5373' })).body)).toEqual({ desktop: true, openAtLogin: true });
+      expect(JSON.parse((await get(running.port, '/api/desktop', { Host: 'localhost:5373' })).body)).toEqual({ desktop: true, openAtLogin: true, notifications: true });
       const switched = await send(running.port, '/api/desktop', { openAtLogin: false });
-      expect(switched).toMatchObject({ status: 200, body: JSON.stringify({ desktop: true, openAtLogin: false }) });
+      expect(switched).toMatchObject({ status: 200, body: JSON.stringify({ desktop: true, openAtLogin: false, notifications: true }) });
       expect(told).toEqual([true, false]);
       expect((await send(running.port, '/api/desktop', { openAtLogin: 'yes' })).status).toBe(400);
       // REGRESSION: Settings' Save (and the header's account filter) write the whole settings object from a copy loaded
       // before the switch was flipped — that must not undo it.
       expect((await send(running.port, '/api/rpc/saveSettings', { args: [{ lowBalanceThresholdCents: 5_000 }] })).status).toBe(200);
-      expect(JSON.parse((await get(running.port, '/api/desktop', { Host: 'localhost:5373' })).body)).toEqual({ desktop: true, openAtLogin: false });
+      expect(JSON.parse((await get(running.port, '/api/desktop', { Host: 'localhost:5373' })).body)).toEqual({ desktop: true, openAtLogin: false, notifications: true });
     } finally {
       await running.close();
     }
@@ -116,7 +117,7 @@ describe('startServer: one program, one address', () => {
     // Anywhere but the desktop app there is nothing to switch.
     const plain = await startServer({ ...place(), port: 5374, log: () => undefined });
     try {
-      expect(JSON.parse((await get(plain.port, '/api/desktop', { Host: 'localhost:5374' })).body)).toEqual({ desktop: false });
+      expect(JSON.parse((await get(plain.port, '/api/desktop', { Host: 'localhost:5374' })).body)).toEqual({ desktop: false, notifications: false });
       expect((await send(plain.port, '/api/desktop', { openAtLogin: true })).status).toBe(409);
     } finally {
       await plain.close();

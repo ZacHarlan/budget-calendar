@@ -96,6 +96,8 @@ interface AppDeps {
   about?: { folder: string; log?: FileLog };
   /** Present only in the installed desktop app: what the computer is told about opening it at login. */
   desktop?: DesktopHooks;
+  /** The desktop app can show notifications on the computer (Settings offers the switch only then). */
+  notifies?: boolean;
 }
 
 /** What the desktop app lets the server change on the computer. */
@@ -108,7 +110,7 @@ const MAX_RESTORE_BYTES = 1024 * 1024 * 1024;
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
-export function createApp({ db, repos, bankSync, reports, alerts, gmail, ai, chat, receipts, ofx, shopLocal, appUrl, demo = false, backups, maxRestoreBytes = MAX_RESTORE_BYTES, about, desktop }: AppDeps): Hono {
+export function createApp({ db, repos, bankSync, reports, alerts, gmail, ai, chat, receipts, ofx, shopLocal, appUrl, demo = false, backups, maxRestoreBytes = MAX_RESTORE_BYTES, about, desktop, notifies = false }: AppDeps): Hono {
   const app = new Hono();
 
   /** What the demo answers to anything that would change the real setup (keys, bank, email). */
@@ -191,7 +193,7 @@ export function createApp({ db, repos, bankSync, reports, alerts, gmail, ai, cha
 
   // The installed desktop app: open it at login (Settings › General) — saved, and told to the computer at once.
   app.get('/api/desktop', async (c) =>
-    c.json(desktop && !demo ? { desktop: true, openAtLogin: await openAtLogin(db) } : { desktop: false }),
+    c.json({ ...(desktop && !demo ? { desktop: true, openAtLogin: await openAtLogin(db) } : { desktop: false }), notifications: notifies && !demo }),
   );
   app.post('/api/desktop', async (c) => {
     if (demo) return c.json(notInDemo, 403);
@@ -199,7 +201,7 @@ export function createApp({ db, repos, bankSync, reports, alerts, gmail, ai, cha
     const { openAtLogin: on } = desktopRequest.parse(await c.req.json().catch(() => null));
     await saveOpenAtLogin(db, on);
     desktop.setOpenAtLogin(on);
-    return c.json({ desktop: true, openAtLogin: on });
+    return c.json({ desktop: true, openAtLogin: on, notifications: notifies });
   });
 
   app.get('/api/backup/status', (c) =>

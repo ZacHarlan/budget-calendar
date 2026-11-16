@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import type { AccountFilter, DetectedRecurring, ForecastMonth, IrregularEstimate, OverdueItem } from '../../types';
+import type { AccountFilter, DetectedRecurring, ForecastMonth, IrregularEstimate, OverdueItem, WhatIfItem } from '../../types';
 import { useForecast } from '../../hooks/useForecast';
 import { useSettings } from '../../hooks/useSettings';
 import { formatFullDate, formatMonthYear, formatShortDate } from '../../services/dateUtils';
 import { useMoney } from '../ui/useMoney';
 import { Bar, Card, INCOME_COLOR, SPENDING_COLOR, StatTile } from '../ui/dataDisplay';
 import { PrimaryButton, SelectInput } from '../ui/formControls';
+import { GoalsCard } from './GoalsCard';
 import { OccasionsCard } from './OccasionsCard';
+import { WhatIfCard } from './WhatIfCard';
 
 /**
  * What is expected to come in and go out over the months ahead.
@@ -176,8 +178,10 @@ function EverydaySpending({ irregular }: { irregular: IrregularEstimate }) {
 export function ForecastPage({ filter }: { filter: AccountFilter }) {
   const { abs: money, signed } = useMoney();
   const [months, setMonths] = useState(6);
-  const { loading, error, detected, included, toggle, savedRuleCount, irregular, forecast, overdraftRelevant, overdue, saving, save } =
-    useForecast(months, filter);
+  // What-ifs live here and nowhere else: gone when the page closes, never saved.
+  const [whatIf, setWhatIf] = useState<WhatIfItem[]>([]);
+  const { loading, error, detected, included, toggle, savedRuleCount, irregular, forecast, comparison, overdraftRelevant, overdue, saving, save } =
+    useForecast(months, filter, whatIf);
   const { settings } = useSettings();
   const [saved, setSaved] = useState<number | null>(null);
 
@@ -307,9 +311,13 @@ export function ForecastPage({ filter }: { filter: AccountFilter }) {
             </p>
           </Card>
 
+          <WhatIfCard items={whatIf} onChange={setWhatIf} comparison={comparison} threshold={overdraftRelevant ? threshold : null} />
+
           <EverydaySpending irregular={irregular} />
 
           <OccasionsCard />
+
+          <GoalsCard />
 
           {detected.length === 0 ? (
             <p className="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">

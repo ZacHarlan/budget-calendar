@@ -14,6 +14,8 @@
  *    also tells the installed app where to look for updates.
  *  - Updates on the Mac only when it's signed (an unsigned Mac app can't
  *    install them); on Windows whenever there's a place to look.
+ * A signing setting that is set but empty counts as not given, and is removed
+ * from the environment before electron-builder reads it (`dropEmptySigning`).
  * Windows stays unsigned (the owner's choice): SmartScreen warns once.
  * Every Mac build checks its signature before it's packed or uploaded
  * (`verifyMacSignature`), so a broken one can never ship.
@@ -42,10 +44,28 @@ export function verifyMacSignature(context, run = execFileSync) {
   console.info(`  • signature checked  file=${app}`);
 }
 
+/** What electron-builder reads from the environment by itself for signing and notarizing. */
+const SIGNING_KEYS = ['CSC_LINK', 'CSC_KEY_PASSWORD', 'CSC_NAME', 'APPLE_ID', 'APPLE_APP_SPECIFIC_PASSWORD', 'APPLE_TEAM_ID'];
+
+/**
+ * A signing setting that is set but empty is taken out of the environment.
+ * The release workflow passes them all, empty when the repository has no
+ * certificate — and electron-builder, which reads the environment itself,
+ * takes an empty CSC_LINK for the path of a certificate ("… not a file"),
+ * so the Mac build stopped before making an installer.
+ *
+ * @param {Record<string, string | undefined>} env
+ */
+export function dropEmptySigning(env) {
+  for (const key of SIGNING_KEYS) if (env[key] !== undefined && env[key].trim() === '') delete env[key];
+  return env;
+}
+
 /** @param {Record<string, string | undefined>} env */
 export function builderConfig(env) {
-  const signing = Boolean(env.CSC_LINK || env.CSC_NAME);
-  const notarizing = signing && Boolean(env.APPLE_ID && env.APPLE_APP_SPECIFIC_PASSWORD && env.APPLE_TEAM_ID);
+  const given = (key) => Boolean(env[key]?.trim());
+  const signing = given('CSC_LINK') || given('CSC_NAME');
+  const notarizing = signing && given('APPLE_ID') && given('APPLE_APP_SPECIFIC_PASSWORD') && given('APPLE_TEAM_ID');
   const [owner, repo] = (env.GITHUB_REPOSITORY ?? '').split('/');
   const publish = owner && repo ? [{ provider: 'github', owner, repo, releaseType: 'draft' }] : undefined;
   return {
@@ -79,4 +99,4 @@ export function builderConfig(env) {
   };
 }
 
-export default builderConfig(process.env);
+export default builderConfig(dropEmptySigning(process.env));

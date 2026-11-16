@@ -71,6 +71,56 @@ describe('ForecastPage', () => {
     expect((await getSettings()).ignoredRecurring).toEqual([]);
   });
 
+  test('what if: a pretend payment is compared with the plan month by month — and nothing is saved', async () => {
+    const user = userEvent.setup();
+    render(<ForecastPage filter="all" />);
+    const card = await screen.findByRole('region', { name: 'What if' });
+    const form = within(card).getByRole('form', { name: 'Add a what-if' });
+
+    // An amount is needed, and a day after today.
+    await user.click(within(form).getByRole('button', { name: 'Try it' }));
+    expect(within(card).getByRole('alert')).toHaveTextContent('Enter an amount');
+
+    await user.type(within(form).getByRole('textbox', { name: 'What' }), 'Car payment');
+    await user.type(within(form).getByRole('textbox', { name: 'Amount ($)' }), '600');
+    await user.click(within(form).getByRole('button', { name: 'Try it' }));
+
+    expect(within(within(card).getByRole('list', { name: 'What-ifs being tried' })).getByText('Car payment')).toBeInTheDocument();
+    const table = within(card).getByRole('table', { name: 'What-if, month by month' });
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(6);
+    // $600 a month from tomorrow: by the last of six months, five or six payments have gone out.
+    expect(rows[5]).toHaveTextContent(/−\$3,(000|600)\.00$/);
+    expect(within(card).getByRole('status')).toHaveTextContent(/^.*Lowest point: .* as planned it is /);
+
+    // The plan's own table and the saved data are untouched.
+    expect(await listRules()).toEqual([]);
+    expect((await getSettings()).ignoredRecurring ?? []).toEqual([]);
+
+    await user.click(within(card).getByRole('button', { name: 'Remove Car payment' }));
+    expect(within(card).queryByRole('table', { name: 'What-if, month by month' })).toBeNull();
+  });
+
+  test('what if: money in, one time, on a day — the later months end that much higher', async () => {
+    const user = userEvent.setup();
+    render(<ForecastPage filter="all" />);
+    const card = await screen.findByRole('region', { name: 'What if' });
+    const form = within(card).getByRole('form', { name: 'Add a what-if' });
+    await user.selectOptions(within(form).getByRole('combobox', { name: 'How often' }), 'once');
+    await user.selectOptions(within(form).getByRole('combobox', { name: 'Money out or in' }), 'in');
+    await user.type(within(form).getByRole('textbox', { name: 'Amount ($)' }), '1500');
+    // The date box is "On" for a one-time item, and starts at tomorrow.
+    expect(within(form).getByLabelText('On')).toHaveValue(addDaysISO(todayISO(), 1));
+    await user.click(within(form).getByRole('button', { name: 'Try it' }));
+
+    const rows = within(within(card).getByRole('table', { name: 'What-if, month by month' })).getAllByRole('row').slice(1);
+    expect(rows[5]).toHaveTextContent(/\+\$1,500\.00$/);
+    // With no name typed, it is named for what it is.
+    expect(within(within(card).getByRole('list', { name: 'What-ifs being tried' })).getByText('Money in')).toBeInTheDocument();
+    await user.click(within(card).getByRole('button', { name: 'Clear all' }));
+    expect(within(card).queryByRole('list', { name: 'What-ifs being tried' })).toBeNull();
+  });
+
   test('warns about the low point when the balance is projected to run short', async () => {
     // Rent every month against a small balance and no income.
     await Promise.all(db.tables.map((table) => table.clear()));

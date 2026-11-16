@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import type { AlertSettings, UnsavedAlertSettings } from '../../types';
+import { useDesktop } from '../../hooks/useDesktop';
 import { useAlertFormRules, useEmailAlerts } from '../../hooks/useEmailAlerts';
 import { Field, PrimaryButton, SecondaryButton, SelectInput, TextInput } from '../ui/formControls';
 import { GmailSetup } from './GmailSetup';
 
 const hourLabel = (hour: number) => `${hour % 12 === 0 ? 12 : hour % 12}:00 ${hour < 12 ? 'AM' : 'PM'}`;
 
-/** Settings › Email alerts: Gmail (an app password typed here, or Google sign-in), what is sent, when, and to whom. */
+/**
+ * Settings › Email alerts: Gmail (an app password typed here, or Google
+ * sign-in), what is sent, when, and to whom. In the desktop app, also the
+ * switch for notifications on the computer, which need no email: the kinds,
+ * the hour and the watched accounts apply to both.
+ */
 export function EmailAlertsSection({
   alerts,
   onChange,
@@ -36,6 +42,11 @@ export function EmailAlertsSection({
   const { maxRecipients } = useAlertFormRules();
   const [testResult, setTestResult] = useState<string | null>(null);
   const gmail = status?.gmail;
+  // The desktop app can also say it on the computer — no email needed for that.
+  const notifies = useDesktop().info?.notifications === true;
+  const notifying = notifies && alerts.notifications !== false;
+  /** What to watch for, and from when, matters as soon as either way of telling is on. */
+  const active = alerts.enabled || notifying;
   const set = (patch: Partial<AlertSettings>) => onChange({ ...alerts, ...patch });
   const watched = new Set(alerts.accountIds ?? []);
   const toggleAccount = (id: number) => {
@@ -120,6 +131,18 @@ export function EmailAlertsSection({
         </p>
       )}
 
+      {notifies && (
+        <label className="flex items-start gap-2 text-sm text-slate-700">
+          <input type="checkbox" className="mt-0.5" checked={notifying} onChange={(e) => set({ notifications: e.target.checked })} />
+          <span>
+            Show a notification on this computer when something needs attention
+            <span className="block text-xs text-slate-500">
+              At most one a day, while Budget Calendar is running. No email setup needed; the Monday summary is email only.
+            </span>
+          </span>
+        </label>
+      )}
+
       <label className="flex items-start gap-2 text-sm text-slate-700">
         <input type="checkbox" className="mt-0.5" checked={alerts.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
         <span>
@@ -130,10 +153,11 @@ export function EmailAlertsSection({
         </span>
       </label>
 
-      <div className={`flex flex-col gap-2 pl-6 ${alerts.enabled ? '' : 'opacity-60'}`}>
+      <div className={`flex flex-col gap-2 pl-6 ${active ? '' : 'opacity-60'}`}>
         {kinds.map(({ key, label }) => (
           <label key={key} className="flex items-start gap-2 text-sm text-slate-700">
-            <input type="checkbox" className="mt-0.5" disabled={!alerts.enabled} checked={alerts[key] !== false} onChange={(e) => set({ [key]: e.target.checked })} />
+            {/* The Monday summary is an email: it follows the email switch alone. */}
+            <input type="checkbox" className="mt-0.5" disabled={key === 'weekly' ? !alerts.enabled : !active} checked={alerts[key] !== false} onChange={(e) => set({ [key]: e.target.checked })} />
             <span>{label}</span>
           </label>
         ))}
@@ -153,8 +177,8 @@ export function EmailAlertsSection({
           </span>
         </label>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Send from">
-            <SelectInput disabled={!alerts.enabled} value={alerts.sendHour} onChange={(e) => set({ sendHour: Number(e.target.value) })}>
+          <Field label={notifies ? 'From this hour' : 'Send from'}>
+            <SelectInput disabled={!active} value={alerts.sendHour} onChange={(e) => set({ sendHour: Number(e.target.value) })}>
               {Array.from({ length: 24 }, (_, hour) => (
                 <option key={hour} value={hour}>
                   {hourLabel(hour)}
@@ -221,7 +245,7 @@ export function EmailAlertsSection({
                   <div className="flex flex-wrap gap-x-4 gap-y-1">
                     {group.accounts.map(({ id, name }) => (
                       <label key={id} className="flex items-center gap-2 text-sm text-slate-700">
-                        <input type="checkbox" disabled={!alerts.enabled} checked={id !== undefined && watched.has(id)} onChange={() => id !== undefined && toggleAccount(id)} />
+                        <input type="checkbox" disabled={!active} checked={id !== undefined && watched.has(id)} onChange={() => id !== undefined && toggleAccount(id)} />
                         {name}
                       </label>
                     ))}

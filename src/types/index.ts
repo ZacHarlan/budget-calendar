@@ -75,9 +75,37 @@ export interface RecurringRule {
    * any rule, but not a bill: never linked to a payee, never overdue, never a
    * "bill due" email, and taken out of the everyday-spending average so it is
    * counted once.
+   * 'goal': a savings goal — its target going out once, on its date (the rule
+   * starts and ends that day); planned spending in the same way.
    */
-  purpose?: 'occasion';
+  purpose?: 'occasion' | 'goal';
   createdAt: string;
+}
+
+/** Savings goals and where each one's saving stands by its plan (services/goals.ts). */
+export interface GoalPlan {
+  /** Goals still ahead first, soonest first; then those whose day has come. */
+  goals: {
+    ruleId: number;
+    name: string;
+    /** The day the money is needed. */
+    date: ISODate;
+    targetCents: number;
+    accountId: number;
+    /** Negative once the day has gone by. */
+    daysAway: number;
+    past: boolean;
+    /** This month's share (0 when none is due, or the day has gone by). */
+    thisMonthCents: number;
+    /** What the plan has aside by the end of this month. */
+    asideCents: number;
+    /** Months with a share still to come after this one. */
+    monthsLeft: number;
+  }[];
+  /** Across the goals still ahead. */
+  thisMonthCents: number;
+  asideCents: number;
+  targetCents: number;
 }
 
 /**
@@ -187,7 +215,7 @@ export interface DayData extends DaySummary {
 
 /** Which top-level view the shell is showing. */
 /** Every page in the app; the header groups them into sections (see components/layout/AppHeader). */
-export type AppView = 'calendar' | 'spending' | 'budgets' | 'burndown' | 'subscriptions' | 'receipts' | 'forecast' | 'debt' | 'local' | 'chat';
+export type AppView = 'calendar' | 'spending' | 'budgets' | 'burndown' | 'networth' | 'year' | 'subscriptions' | 'receipts' | 'forecast' | 'debt' | 'local' | 'chat';
 
 /** The header's account selection: "all" (All combined), or the accounts picked — one or several, ids ascending. */
 export type AccountFilter = 'all' | number[];
@@ -209,6 +237,11 @@ export interface AlertSettings {
   /** Local hour (0–23) the day's email may go out from. */
   sendHour: number;
   /**
+   * The desktop app only: show what needs attention as a notification on the
+   * computer, once a day from the same hour — with or without email. Default on.
+   */
+  notifications?: boolean;
+  /**
    * Accounts to email about — any kind; every account when empty. Bills due
    * and overdue items come from all of them; low balance and the Monday cash
    * lines only from those that hold money.
@@ -227,6 +260,12 @@ export interface Alert {
   detail?: string;
   amountCents?: number;
   date?: ISODate;
+}
+
+/** A notification on the computer (the desktop app shows it; a click opens the app). */
+export interface DesktopNotice {
+  title: string;
+  body: string;
 }
 
 /** The Monday summary. */
@@ -1462,6 +1501,74 @@ export interface ForecastResult {
   occurrences: Occurrence[];
 }
 
+/** One month of net worth (services/netWorth.ts): what the accounts held and owed at its end (this month: today). */
+export interface NetWorthPoint {
+  /** "YYYY-MM" */
+  month: string;
+  /** What the accounts that hold money had (an overdrawn one counts as less than nothing). */
+  ownedCents: number;
+  /** What the cards and loans owed (a card holding a credit owes nothing). */
+  owedCents: number;
+  /** `ownedCents` − `owedCents`. */
+  netCents: number;
+  /** Each account's balance, signed; null before its history starts. */
+  balanceCents: Record<number, number | null>;
+  /** Every account has a figure this month. */
+  complete: boolean;
+}
+
+/** A year at a glance (services/yearInReview.ts): the Reports totals for it, beside the year before where the history allows. */
+export interface YearInReview {
+  year: number;
+  periodStart: ISODate;
+  /** Dec 31, or today for the year under way. */
+  periodEnd: ISODate;
+  partial: boolean;
+  hasData: boolean;
+  incomeCents: number;
+  spendingCents: number;
+  /** Income − spending (negative: more went out than came in). */
+  keptCents: number;
+  /** `keptCents` as a percentage of income; absent with no income. */
+  keptShare?: number;
+  feesCents: number;
+  /** The same stretch a year earlier; absent when the history doesn't reach back to its start. */
+  before?: { incomeCents: number; spendingCents: number; keptCents: number };
+  /** The biggest spending categories; `beforeCents` only with `before`. */
+  categories: { category: string; spentCents: number; beforeCents?: number }[];
+  /** Spending in every category not listed: listed + rest = `spendingCents`. */
+  restCents: number;
+  months: { month: string; incomeCents: number; spendingCents: number; keptCents: number }[];
+  /** Among whole months (two or more): the one that kept the most, and the one that spent the most. */
+  bestMonth?: { month: string; keptCents: number };
+  dearestMonth?: { month: string; spendingCents: number };
+  stores: { merchant: string; spentCents: number; count: number }[];
+  purchases: { date: ISODate; merchant: string; cents: number }[];
+  /** Net worth and debt at the end of the December before and at the year's end (or today); absent unless both count every account. */
+  worth?: { fromMonth: string; toMonth: string; netStartCents: number; netEndCents: number; owedStartCents: number; owedEndCents: number };
+}
+
+/** A pretend item on the Forecast page (services/whatIf.ts): compared with the plan, never saved. */
+export interface WhatIfItem {
+  id: string;
+  label: string;
+  /** Once, on `date`; or every month on that day of the month, from `date` on. */
+  kind: 'once' | 'monthly';
+  /** Signed cents: money out negative, money in positive. */
+  amountCents: number;
+  date: ISODate;
+}
+
+/** The plan as it stands beside the plan with the what-ifs. */
+export interface WhatIfComparison {
+  months: { month: string; endBalanceCents: number; withCents: number; differenceCents: number }[];
+  /** The lowest point across the horizon: as planned, and with the what-ifs. */
+  low: { date: ISODate; balanceCents: number };
+  lowWith: { date: ISODate; balanceCents: number };
+  /** Where the horizon ends up: the what-ifs' whole effect by then. */
+  endDifferenceCents: number;
+}
+
 /** What can be spent before the next paycheck without dropping below the threshold. */
 export interface SafeToSpend {
   /** False when there is no account that holds money in view (e.g. only cards). */
@@ -1475,6 +1582,8 @@ export interface SafeToSpend {
   lowBalanceCents: number;
   thresholdCents: number;
   nextIncome?: { date: ISODate; description: string; amountCents: number };
+  /** Held back for savings goals (their shares through this month): already taken out of `amountCents`. Absent when none. */
+  reservedCents?: number;
 }
 
 export type PayoffStrategy = 'avalanche' | 'snowball';

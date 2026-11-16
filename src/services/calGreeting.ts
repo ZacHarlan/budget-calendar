@@ -13,7 +13,7 @@ import { computeDailySummaries } from './balance';
 import { budgetMonth } from './budgets';
 import { addDaysISO, addMonthsISO, daysBetween, formatDayLabel, formatMonthYear, monthStartISO } from './dateUtils';
 import { formatCentsAbs } from './money';
-import { isOccasion } from './occasions';
+import { isPlanned } from './occasions';
 import { analyzeHistory, kindOf, projectPlan } from './planForecast';
 
 /** How far ahead a low balance, a payday and the week's bills are looked for. */
@@ -75,7 +75,7 @@ export function calGreeting(household: CalHousehold): { kind: GreetingKind; text
   const overdue = plan.overdue[0];
   if (overdue) return { kind: 'overdue', text: overdue.kind === 'bill' ? `${overdue.description} hasn't gone out yet.` : `${overdue.description} hasn't arrived yet.` };
 
-  const occasionIds = new Set(household.rules.filter(isOccasion).map((rule) => rule.id));
+  const occasionIds = new Set(household.rules.filter(isPlanned).map((rule) => rule.id));
   const ahead = plan.forecast.occurrences.filter((occurrence) => occurrence.date > today && occurrence.date <= addDaysISO(today, WEEK_DAYS));
   const bills = ahead.filter((occurrence) => occurrence.amountCents < 0 && !occasionIds.has(occurrence.ruleId)).sort((a, b) => a.date.localeCompare(b.date));
   const tomorrow = bills.find((bill) => bill.date === addDaysISO(today, 1));

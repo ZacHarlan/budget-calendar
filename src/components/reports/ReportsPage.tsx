@@ -5,6 +5,8 @@ import { formatDayLabel, formatFullDate } from '../../services/dateUtils';
 import { useMoney } from '../ui/useMoney';
 import { BudgetsReport } from './BudgetsReport';
 import { DebtBurnDownReport } from './DebtBurnDownReport';
+import { NetWorthReport } from './NetWorthReport';
+import { YearInReviewReport } from './YearInReviewReport';
 import { Bar, Card, INCOME_COLOR, SPENDING_COLOR, StatTile } from '../ui/dataDisplay';
 import { Modal } from '../ui/Modal';
 import { PrimaryButton, SecondaryButton, SelectInput, TextInput } from '../ui/formControls';
@@ -376,8 +378,10 @@ function Narrative({ narrative }: { narrative: AiNarrative }) {
  */
 type ReportsPageProps = { onJumpToDate: (date: ISODate) => void; filter?: AccountFilter; accountName?: string };
 
-/** A Reports page (the header's Reports section picks which): spending, budgets, or the debt burn-down. */
-export function ReportsPage({ report = 'spending', ...props }: ReportsPageProps & { report?: 'spending' | 'budgets' | 'burndown' }) {
+/** A Reports page (the header's Reports section picks which): spending, budgets, the debt burn-down, net worth, or the year in review. */
+export function ReportsPage({ report = 'spending', ...props }: ReportsPageProps & { report?: 'spending' | 'budgets' | 'burndown' | 'networth' | 'year' }) {
+  if (report === 'networth') return <NetWorthReport />;
+  if (report === 'year') return <YearInReviewReport />;
   return report === 'spending' ? <SpendingReport {...props} /> : report === 'budgets' ? <BudgetsReport /> : <DebtBurnDownReport />;
 }
 

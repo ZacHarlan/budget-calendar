@@ -15,6 +15,9 @@ import { canOpenOutside, createLifecycle, isAppAddress, managesLoginItem, restar
  *  - Closing the window keeps the app running there — the scheduled sync,
  *    the morning email and receipts carry on; Quit stops it, letting paid-for
  *    background work finish first (startServer's close).
+ *  - What needs attention is shown as a notification on the computer, once
+ *    a day (server/alerts/alertService.ts decides what and when; a click
+ *    opens the window).
  *  - One copy at a time: opening it again shows the window.
  *  - Opens at login (Settings › General can turn that off), only as the
  *    installed app on its own folder; at login it starts in the menu bar.
@@ -88,6 +91,12 @@ async function main(): Promise<void> {
         staticDir: STATIC_DIR,
         portFallback: true,
         ...(login && { desktop: { setOpenAtLogin: (on: boolean) => app.setLoginItemSettings({ openAtLogin: on, args: ['--hidden'] }) } }),
+        // The day's alerts, as a notification on the computer (a click opens the app).
+        notify: (notice) => {
+          // Said in the log without its words (they carry names and amounts), so a missing notification can be traced.
+          console.info(`[desktop] notification: the day's alerts ${Notification.isSupported() ? 'shown' : 'not shown — this computer has notifications off for apps like this'}`);
+          notify(notice.body, notice.title, () => openWindow());
+        },
       });
     } catch (error) {
       dialog.showErrorBox('Budget Calendar couldn’t start', startProblem(error instanceof Error ? error.message : String(error), join(home.folder, 'logs')));
@@ -245,8 +254,11 @@ function setMenu(): void {
   );
 }
 
-function notify(body: string): void {
-  if (Notification.isSupported()) new Notification({ title: 'Budget Calendar', body }).show();
+function notify(body: string, title = 'Budget Calendar', onClick?: () => void): void {
+  if (!Notification.isSupported()) return;
+  const notification = new Notification({ title, body });
+  if (onClick) notification.on('click', onClick);
+  notification.show();
 }
 
 /** Updates, where this copy may have them (desktop/shell.ts's updatesEnabled): checked now and every few hours; problems go to the log. */

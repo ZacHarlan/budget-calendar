@@ -1,5 +1,5 @@
-import type { AlertDigest, AlertRun, AlertRunOutcome, AlertSettings, AlertStatus, Budget, ISODate, LocalDeal, UnsavedAlertSettings, WeeklyAssessment } from '../../src/types';
-import { buildDigest, DEFAULT_ALERT_SETTINGS, renderDigestEmail, repeatAfterDays } from '../../src/services/alerts';
+import type { AlertDigest, AlertRun, AlertRunOutcome, AlertSettings, AlertStatus, Budget, DesktopNotice, ISODate, LocalDeal, UnsavedAlertSettings, WeeklyAssessment } from '../../src/types';
+import { buildDigest, DEFAULT_ALERT_SETTINGS, desktopNotice, renderDigestEmail, repeatAfterDays } from '../../src/services/alerts';
 import { budgetEmailReasons, budgetHistory, renderBudgetEmail } from '../../src/services/budgets';
 import { addDaysISO, toISODate } from '../../src/services/dateUtils';
 import type { Db } from '../db/client';
@@ -24,6 +24,13 @@ import { cancelledFrom } from '../../src/services/subscriptions';
  * services/budgets): from the same hour, at most one a day per budget, claimed
  * the same way (a 'day|…' row in budget_emails), each reason sent once. A
  * budget email never holds up, or is held up by, the daily one.
+ *
+ * In the desktop app the same alerts are also shown as ONE notification on
+ * the computer (`notify`): once a day from the same hour, with or without
+ * email or Gmail, each alert once (a low balance again after a week) —
+ * remembered in desktop_notices, apart from what was emailed, and written
+ * BEFORE it is shown so a restart never shows it twice. Never the Monday
+ * summary, and nothing here changes the email's outcome.
  */
 
 /** A failed send is tried again this much later, at most this many times a day. */
@@ -43,12 +50,14 @@ interface AlertServiceDeps {
   assess?: (today: ISODate) => Promise<WeeklyAssessment | null>;
   /** Shop Local's coming-up deals for the day (it decides whether to mention any); a failure never holds the email. */
   localDeals?: (today: ISODate) => Promise<LocalDeal[]>;
+  /** The desktop app: shows a notification on the computer. Absent anywhere else (a browser, the demo). */
+  notify?: (notice: DesktopNotice) => void;
   now?: () => number;
 }
 
 export type AlertService = ReturnType<typeof createAlertService>;
 
-export function createAlertService({ db, repos, gmail, appUrl, assess, localDeals, now = Date.now }: AlertServiceDeps) {
+export function createAlertService({ db, repos, gmail, appUrl, assess, localDeals, notify, now = Date.now }: AlertServiceDeps) {
   const dateOf = (ms: number): ISODate => toISODate(new Date(ms));
   const seconds = (ms: number) => ms / 1000;
 
@@ -120,13 +129,7 @@ export function createAlertService({ db, repos, gmail, appUrl, assess, localDeal
        WHERE sent_at > to_timestamp($1::double precision) GROUP BY key`,
       [seconds(now() - LOG_WINDOW_DAYS * DAY_MS)],
     );
-    const lastSent = new Map(rows.map((row) => [row.key, Number(row.last_ms)]));
-    const isNews = (key: string) => {
-      const sentAt = lastSent.get(key);
-      if (sentAt === undefined) return true;
-      const days = repeatAfterDays(key);
-      return days !== null && now() - sentAt >= days * DAY_MS;
-    };
+    const isNews = newsSince(new Map(rows.map((row) => [row.key, Number(row.last_ms)])));
     return {
       recipients,
       digest: {
@@ -135,6 +138,14 @@ export function createAlertService({ db, repos, gmail, appUrl, assess, localDeal
       },
     };
   }
+
+  /** Whether an alert is worth saying again, given when each key was last said. */
+  const newsSince = (lastSaid: ReadonlyMap<string, number>) => (key: string) => {
+    const saidAt = lastSaid.get(key);
+    if (saidAt === undefined) return true;
+    const days = repeatAfterDays(key);
+    return days !== null && now() - saidAt >= days * DAY_MS;
+  };
 
   /** Takes the day for the scheduled email. Null when it is already taken (by another run, or an interrupted one). */
   async function claimDay(runDate: ISODate, status: 'sending' | 'nothing'): Promise<number | null> {
@@ -259,6 +270,31 @@ export function createAlertService({ db, repos, gmail, appUrl, assess, localDeal
     }
   }
 
+  /** The day's notification on the computer (the desktop app): see the header. */
+  async function runNoticeOnce(): Promise<void> {
+    if (!notify) return;
+    const startedAt = now();
+    const runDate = dateOf(startedAt);
+    const { alerts } = await settingsNow();
+    if (alerts.notifications === false || new Date(startedAt).getHours() < alerts.sendHour) return;
+    const day = `day|${runDate}`;
+    const { rows } = await db.query<{ key: string; last_ms: string }>(
+      `SELECT key, (extract(epoch FROM max(shown_at)) * 1000)::text AS last_ms FROM desktop_notices
+       WHERE shown_at > to_timestamp($1::double precision) GROUP BY key`,
+      [seconds(startedAt - LOG_WINDOW_DAYS * DAY_MS)],
+    );
+    const lastShown = new Map(rows.map((row) => [row.key, Number(row.last_ms)]));
+    if (lastShown.has(day)) return;
+    const isNews = newsSince(lastShown);
+    const fresh = (await digestWithoutCheckIn(runDate, { skipAlreadySent: false })).digest.alerts.filter((alert) => isNews(alert.key));
+    // Remembered first: a notification can't be taken back, so it is never shown twice.
+    for (const key of [day, ...fresh.map((alert) => alert.key)]) {
+      await db.query('INSERT INTO desktop_notices (key, shown_at) VALUES ($1, to_timestamp($2::double precision))', [key, seconds(startedAt)]);
+    }
+    const notice = desktopNotice(fresh);
+    if (notice) notify(notice);
+  }
+
   let runChain: Promise<unknown> = Promise.resolve();
 
   return {
@@ -267,6 +303,7 @@ export function createAlertService({ db, repos, gmail, appUrl, assess, localDeal
       // The budget emails go after the daily one, and nothing they do changes its outcome.
       const run = runChain.then(runOnce).then(async (outcome) => {
         await runBudgetsOnce().catch(() => undefined);
+        await runNoticeOnce().catch((error: unknown) => console.warn(`[alerts] the notification failed: ${error instanceof Error ? error.message : String(error)}`));
         return outcome;
       });
       runChain = run.catch(() => undefined);

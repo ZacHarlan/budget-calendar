@@ -21,6 +21,8 @@ export async function getDiagnostics(): Promise<string> {
 export interface DesktopInfo {
   desktop: boolean;
   openAtLogin?: boolean;
+  /** The app can show notifications on this computer (the desktop app). */
+  notifications?: boolean;
 }
 
 export function getDesktop(): Promise<DesktopInfo> {

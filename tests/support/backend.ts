@@ -31,7 +31,7 @@ import type { ResearchQuery } from '../../server/shopLocal/privacy';
 import { createShopLocalService, type ShopLocalService } from '../../server/shopLocal/shopLocalService';
 import { createFileLog, type FileLog } from '../../server/log';
 import type { ProductSearch } from '../../server/shopLocal/webSearch';
-import type { ShopLocalArea } from '../../src/types';
+import type { DesktopNotice, ShopLocalArea } from '../../src/types';
 
 /**
  * In-process test backend: the real API app + real SQL on PGlite (Postgres
@@ -94,6 +94,9 @@ export const googleUpstream: { handler: Upstream; calls: { url: string; init?: R
 export const smtpUpstream: { sent: { auth: { user: string; pass: string }; message: { from: string; to: string[]; subject: string; text: string; html: string } }[]; fail?: { code?: string; responseCode?: number } } = {
   sent: [],
 };
+
+/** Notifications the alert service asked the computer to show (the desktop app's part, stood in for). */
+export const desktopNotices: { shown: DesktopNotice[] } = { shown: [] };
 
 /** The alert service's clock; tests set it to a fixed moment. */
 export const alertClock = { now: () => Date.now() };
@@ -224,6 +227,7 @@ export function getTestBackend(): Promise<TestBackend> {
       appUrl: 'http://localhost:5173',
       assess: (today) => weeklyCheckIn.forWeek(today),
       localDeals: (today) => shopLocal.dealsForEmail(today),
+      notify: (notice) => desktopNotices.shown.push(notice),
       now: () => alertClock.now(),
     });
     // The log startServer keeps in the app folder's logs/ (Settings › About's diagnostics read it).
@@ -262,6 +266,7 @@ export async function resetTestBackend(): Promise<void> {
   smtpUpstream.sent.length = 0;
   delete smtpUpstream.fail;
   alertClock.now = () => Date.now();
+  desktopNotices.shown.length = 0;
   aiClock.now = () => Date.now();
   fakeAi.client = null;
 }

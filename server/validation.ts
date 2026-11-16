@@ -78,7 +78,7 @@ const rule = z.object({
   frequency,
   startDate: isoDate,
   endDate: isoDate.nullish(),
-  purpose: z.literal('occasion').nullish(),
+  purpose: z.enum(['occasion', 'goal']).nullish(),
   createdAt,
 });
 
@@ -105,6 +105,7 @@ export const alertSettings = z.object({
   overdue: z.boolean(),
   weekly: z.boolean(),
   aiAssessment: z.boolean().nullish(),
+  notifications: z.boolean().nullish(),
   subscriptions: z.boolean().nullish(),
   sendHour: z.number().int().min(0).max(23),
   accountIds: z.array(id).max(50).nullish(),
@@ -410,7 +411,7 @@ export const reportRequest = z
 export const testEmailRequest = z
   .object({ alerts: alertSettings.nullish(), lowBalanceThresholdCents: cents.nullish() })
   .transform(({ alerts, lowBalanceThresholdCents }) => ({
-    ...(alerts && { alerts: { ...alerts, recipients: alerts.recipients ?? undefined, accountIds: alerts.accountIds ?? undefined, aiAssessment: alerts.aiAssessment ?? undefined, subscriptions: alerts.subscriptions ?? undefined } }),
+    ...(alerts && { alerts: { ...alerts, recipients: alerts.recipients ?? undefined, accountIds: alerts.accountIds ?? undefined, aiAssessment: alerts.aiAssessment ?? undefined, notifications: alerts.notifications ?? undefined, subscriptions: alerts.subscriptions ?? undefined } }),
     ...(lowBalanceThresholdCents !== null && lowBalanceThresholdCents !== undefined && { lowBalanceThresholdCents }),
   }));
 

@@ -18,7 +18,8 @@ import { addDaysISO, daysBetween, isValidISODate, monthStartISO } from '../../..
 import { formatCents, parseDollarsToCents } from '../../../src/services/money';
 import { creditFloats, debtsFrom, defaultBudgetCents, planPayoff, unconnectedLenders } from '../../../src/services/payoff';
 import { analyzeHistory, type HistoryAnalysis, kindOf, projectPlan } from '../../../src/services/planForecast';
-import { isOccasion, planOccasions } from '../../../src/services/occasions';
+import { planGoals } from '../../../src/services/goals';
+import { isPlanned, planOccasions } from '../../../src/services/occasions';
 import { scheduleBetween } from '../../../src/services/recurrence';
 import { safeToSpend } from '../../../src/services/safeToSpend';
 import { computeAggregates } from '../aggregates';
@@ -180,7 +181,7 @@ const TOOLS: Anthropic.Tool[] = [
   {
     name: 'recurring',
     description:
-      'Repeating bills and pay: the rules the user saved, and the ones detected in their history (not saved yet, or turned off), with amounts, how often, account, and the next expected date. Also planned occasions (birthdays, anniversaries): each one\'s budget and next date, and when to set its money aside.',
+      'Repeating bills and pay: the rules the user saved, and the ones detected in their history (not saved yet, or turned off), with amounts, how often, account, and the next expected date. Also planned occasions (birthdays, anniversaries): each one\'s budget and next date, and when to set its money aside. And savings goals: each one\'s target and date, this month\'s share, and what the plan has aside so far.',
     input_schema: { type: 'object', properties: {} },
   },
   {
@@ -486,6 +487,7 @@ export function createToolbox(data: ChatData) {
           until: spendable.untilDate,
           tightest_day: { date: spendable.lowDate, balance: money(spendable.lowBalanceCents) },
           threshold: money(spendable.thresholdCents),
+          ...(spendable.reservedCents && { held_back_for_savings_goals: money(spendable.reservedCents) }),
           ...(spendable.nextIncome && { next_pay: { date: spendable.nextIncome.date, what: maskNumbers(spendable.nextIncome.description), amount: money(spendable.nextIncome.amountCents) } }),
         },
       }),
@@ -541,8 +543,9 @@ export function createToolbox(data: ChatData) {
     const nextAfterToday = (rule: RecurringRule) => scheduleBetween(rule, addDaysISO(today, 1), addDaysISO(today, 400))[0];
     const { proposals } = analyzed();
     const occasions = planOccasions(data.rules, today);
+    const goals = planGoals(data.rules, today);
     return {
-      saved_rules: data.rules.filter((rule) => !isOccasion(rule)).map((rule) => ({
+      saved_rules: data.rules.filter((rule) => !isPlanned(rule)).map((rule) => ({
         what: maskNumbers(rule.description),
         amount: money(rule.amountCents),
         how_often: describeFrequency(rule.frequency),
@@ -573,6 +576,21 @@ export function createToolbox(data: ChatData) {
             set_aside_in: item.fundMonth,
             ...(item.saved && { already_set_aside: true }),
             account: labels.labelOf(item.accountId),
+          })),
+        },
+      }),
+      ...(goals.goals.length > 0 && {
+        savings_goals: {
+          set_aside_this_month: money(goals.thisMonthCents),
+          note: 'Each goal is one planned purchase on its date (the forecast shows the money going out then). Its target is spread evenly over the months from when it was added to the month before its date; a month that has begun is taken as set aside (the app cannot see envelopes), and safe to spend holds that much back.',
+          goals: goals.goals.map((goal) => ({
+            what: maskNumbers(goal.name),
+            target: money(goal.targetCents),
+            by: goal.date,
+            account: labels.labelOf(goal.accountId),
+            ...(goal.past
+              ? { date_has_passed: true }
+              : { this_month: money(goal.thisMonthCents), aside_by_end_of_this_month: money(goal.asideCents), months_left_after_this_one: goal.monthsLeft }),
           })),
         },
       }),

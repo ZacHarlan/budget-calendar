@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { analyzeHistory } from '../../src/services/planForecast';
 import { findSubscriptions } from '../../src/services/subscriptions';
 import type { AlertSettings } from '../../src/types';
-import { alertClock, getTestBackend, googleUpstream, resetTestBackend, type TestBackend } from '../support/backend';
+import { alertClock, desktopNotices, getTestBackend, googleUpstream, resetTestBackend, type TestBackend } from '../support/backend';
 
 /** Wednesday 23 Sep 2026, 08:00 local. */
 const AT_8AM = new Date(2026, 8, 23, 8, 0).getTime();
@@ -293,6 +293,94 @@ describe('daily alert run', () => {
     // "That one was expected": the cancellation now counts from that charge.
     await cancel('2026-09-12');
     expect((await backend.alerts.preview()).alerts).toEqual([]);
+  });
+});
+
+describe('notifications on the computer (the desktop app)', () => {
+  /** Email off and Gmail not set up: notifications need neither. */
+  const noEmail = async (overrides: Partial<AlertSettings> = {}) => {
+    writeFileSync(backend.envPath, '');
+    await enable({ enabled: false, ...overrides });
+  };
+
+  test('what needs attention is shown once, without email or Gmail', async () => {
+    await noEmail();
+    expect(await backend.alerts.runIfDue()).toEqual({ ran: false, reason: 'disabled' });
+    expect(desktopNotices.shown).toHaveLength(1);
+    expect(desktopNotices.shown[0]!.title).toMatch(/^Checking may drop to/);
+    expect(desktopNotices.shown[0]!.body).toMatch(/low-balance threshold/);
+    expect(sent).toHaveLength(0);
+    expect(googleUpstream.calls).toHaveLength(0);
+  });
+
+  test('once a day; the same warning is not shown the next morning, and a low balance again after a week', async () => {
+    await noEmail();
+    // Sunday 20 Sep: short on 1 Oct.
+    alertClock.now = () => new Date(2026, 8, 20, 8, 0).getTime();
+    await backend.alerts.runIfDue();
+    await backend.alerts.runIfDue();
+    expect(desktopNotices.shown).toHaveLength(1);
+    alertClock.now = () => new Date(2026, 8, 23, 8, 0).getTime();
+    await backend.alerts.runIfDue();
+    expect(desktopNotices.shown).toHaveLength(1);
+    alertClock.now = () => new Date(2026, 8, 28, 8, 0).getTime();
+    await backend.alerts.runIfDue();
+    expect(desktopNotices.shown).toHaveLength(2);
+  });
+
+  test('waits for the chosen hour, and is nothing when switched off or when nothing needs attention', async () => {
+    await noEmail({ sendHour: 9 });
+    await backend.alerts.runIfDue();
+    expect(desktopNotices.shown).toHaveLength(0);
+    await noEmail({ notifications: false });
+    await backend.alerts.runIfDue();
+    expect(desktopNotices.shown).toHaveLength(0);
+    await noEmail({ lowBalance: false });
+    await rentPaid();
+    await backend.alerts.runIfDue();
+    expect(desktopNotices.shown).toHaveLength(0);
+  });
+
+  test('several alerts are one notification, counted and named; the Monday summary is never one', async () => {
+    await noEmail();
+    await backend.repos.createRule({ accountId: checking, description: 'Phone Co', amountCents: -8_000, frequency: { kind: 'monthlyDay', day: 24 }, startDate: '2026-09-24', createdAt: '' });
+    // Monday 21 Sep would carry the summary in an email; Wednesday the 23rd has the phone bill due tomorrow.
+    await backend.alerts.runIfDue();
+    expect(desktopNotices.shown).toHaveLength(1);
+    const [notice] = desktopNotices.shown;
+    expect(notice!.title).toMatch(/^\d+ things need a look$/);
+    expect(notice!.body).toContain('Checking may drop to');
+    expect(notice!.body).toContain('Phone Co is due tomorrow');
+    expect(notice!.body).not.toMatch(/week ahead/i);
+  });
+
+  test('it is beside the email, never instead of it — and each remembers its own', async () => {
+    await enable();
+    expect(await backend.alerts.runIfDue()).toMatchObject({ ran: true, status: 'sent', alertCount: 1 });
+    expect(sent).toHaveLength(1);
+    expect(desktopNotices.shown).toHaveLength(1);
+    const { rows } = await backend.db.query<{ key: string }>('SELECT key FROM desktop_notices ORDER BY id');
+    expect(rows.map((row) => row.key)).toEqual(['day|2026-09-23', expect.stringMatching(/^low\|/)]);
+  });
+
+  test('REGRESSION GUARD: it is remembered before it is shown, so a failure to show never shows it twice', async () => {
+    await noEmail();
+    const push = desktopNotices.shown.push.bind(desktopNotices.shown);
+    desktopNotices.shown.push = () => {
+      throw new Error('the computer refused');
+    };
+    try {
+      await backend.alerts.runIfDue();
+    } finally {
+      desktopNotices.shown.push = push;
+    }
+    await backend.alerts.runIfDue();
+    expect(desktopNotices.shown).toHaveLength(0);
+  });
+
+  test('the app says whether it can notify: not in a browser (the test API), never in the demo', async () => {
+    const response = await backend.app.fetch(new Request('http://localhost/api/desktop'));
+    expect(await response.json()).toEqual({ desktop: false, notifications: false });
   });
 });
 

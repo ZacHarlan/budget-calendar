@@ -13,6 +13,13 @@ import { scheduleBetween } from './recurrence';
 
 export const isOccasion = (rule: Pick<RecurringRule, 'purpose'>): boolean => rule.purpose === 'occasion';
 
+/**
+ * Planned spending, not a bill: an occasion or a savings goal (services/goals.ts).
+ * Everything that assumes a payee — payment matching, overdue, "due tomorrow",
+ * the Recurring dialog — skips these.
+ */
+export const isPlanned = (rule: Pick<RecurringRule, 'purpose'>): boolean => rule.purpose === 'occasion' || rule.purpose === 'goal';
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export interface OccasionInput {

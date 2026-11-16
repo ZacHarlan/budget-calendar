@@ -24,6 +24,7 @@ On Windows everything works except reading receipts from a folder, which uses th
 ## The app on your computer
 
 - **A window, and an icon that stays.** Closing the window doesn't stop Budget Calendar: it keeps running in the menu bar (Mac) or the system tray (Windows), so the scheduled bank sync, the morning email and receipts carry on. The icon's menu has **Open Budget Calendar**, **Sync now** (your linked accounts, at once, with a notice saying what came in) and **Quit** (which lets AI work already paid for finish first). Opening it again while it's running just brings the window back.
+- **Notifications.** Once a day, from the hour set in **Settings → Email alerts**, anything that needs a decision (a low balance ahead, a bill due tomorrow, something overdue, a subscription that went up) appears as one notification on your computer; clicking it opens the app. It needs no email setup and is on from the start; untick **Show a notification on this computer** in Settings to stop it.
 - **It opens when you log in** — in the menu bar, without a window — unless you untick it in **Settings → General**.
 - **Links** to anywhere else (a store's page, Google's sign-in) open in your browser.
 - **Updates** (Windows): a new version downloads in the background and installs when you quit, or right away from **Restart to update** in the icon's menu. Your data is backed up first.
@@ -100,7 +101,7 @@ Type in the **Search charges** box in the header (or press `/`) to search your w
 
 ## Safe to spend
 
-The calendar header shows one number: **how much you can spend before your next paycheck** without your balance dropping below your low-balance threshold. It counts the bills and pay that are scheduled between now and then, and deliberately leaves your everyday spending out — that's the money this number is for. Hover it to see the tightest day and why. It follows the account filter; with "All combined" it uses the accounts that hold money, never card balances.
+The calendar header shows one number: **how much you can spend before your next paycheck** without your balance dropping below your low-balance threshold. It counts the bills and pay that are scheduled between now and then, and deliberately leaves your everyday spending out — that's the money this number is for. Money being set aside for [savings goals](#savings-goals) is held back too. Hover it to see the tightest day and why. It follows the account filter; with "All combined" it uses the accounts that hold money, never card balances.
 
 "Your next paycheck" means real pay — money in at least monthly, and a meaningful share of your biggest paycheck (a second earner's smaller check counts). A few cents of savings interest or a small weekly transfer still lands on its day, but doesn't cut the window short.
 
@@ -132,6 +133,15 @@ The **Plan → Forecast** page lays out what is expected to come in and go out o
 - A bill paid early (up to about two weeks) is not projected a second time on its due date — on the forecast or on the calendar. A payment only counts for the bill it belongs to: the same payee, and the nearest due date. A lunch that happens to cost what a subscription does doesn't pay it.
 - A recurring entry you typed yourself ("Rent") is matched to the bank's own name for the payee from their shared history, so it isn't proposed again under the bank's name.
 
+### What if
+
+The **What if** card on Plan → Forecast tries something against the forecast before you commit to it: "a $600 car payment", "$300 less each month", "a $2,000 repair in March".
+
+- **Add what you're considering:** a name, **Every month** or **One time**, **Money out** or **Money in**, an amount and a day (the day it happens, or the day it starts).
+- **See the difference.** A table shows where each month ends as planned and with the what-if, and the line above it says how low the balance would get and whether that's below your low-balance threshold.
+- **Try several at once** (up to eight); they add up. **Remove** takes one away, **Clear all** starts over.
+- **Nothing is saved.** A what-if never touches the calendar, the forecast's own figures, safe to spend or your emails, and it's gone when you leave the page. If you decide to go ahead, add it as a recurring entry or a savings goal.
+
 ### Occasions: birthdays and anniversaries
 
 The **Occasions** card on Plan → Forecast holds the dates you spend money on every year. Each has a name, a day, a budget and the account it's spent from.
@@ -142,6 +152,16 @@ The **Occasions** card on Plan → Forecast holds the dates you spend money on e
 - **The plan stays put.** It's worked out from the dates alone, so it doesn't reshuffle from one month to the next. Once an occasion's month has passed, its money is taken as set aside. The exception is an occasion added after its month had already gone by: that one is due this month.
 - **Counted once.** Occasion spending is already in your history (the gifts, the dinner out), so the forecast takes each past occasion's budget out of the everyday-spending average and counts it on its own day instead.
 - **Not a bill.** No purchase "pays" an occasion, it's never marked overdue, and no "bill due" email goes out for it. It isn't listed under Recurring either.
+
+### Savings goals
+
+The **Savings goals** card on Plan → Forecast is for something you need an amount for by a date: a trip, a down payment, a new sofa. Each goal has a name, an amount, the day the money is needed and the account it's kept in.
+
+- **On the calendar and in the forecast.** The goal shows on its day as the money going out, once. If the plan can't afford it, the forecast's low point shows that months ahead.
+- **What to set aside.** The amount is spread evenly over the months from the one you added the goal in to the one before its date. The card's title says this month's total; each goal shows its share, how many months are left, and a bar of how far along the plan is.
+- **Safe to spend leaves it alone.** The shares through this month are held back from **Safe to spend** (hover the number to see how much), so money meant for June doesn't look spare in March.
+- **The app can't see envelopes.** It doesn't know whether you moved the money, so a month that has begun counts as set aside. If you already have part of it, enter only what's left to save.
+- **Not a bill.** Like an occasion, a goal is never overdue, gets no "bill due" email and isn't listed under Recurring. Once its day has come it stays on the card until you remove it.
 
 ## Budgets
 
@@ -157,6 +177,29 @@ The **Occasions** card on Plan → Forecast holds the dates you spend money on e
 - **Play with it:** drag **Paying each month** or switch between **Highest rate first** and **Smallest balance first**, and the chart, the debt-free month and the interest still to pay update on the spot. It starts at the pace you're already paying (Plan → Debt payoff's default) and nothing is saved. **Back to your pace** resets it.
 - **Total**, **By lender** or **By debt**: one line for everything; a stacked band per account, grouped by the company you owe (a credit union's car loan, card and credit line sit together under its name; the top edge is the total, and hovering shows each lender's total with its accounts); or one line per card or loan. It opens on all the history you have, including statements you imported; **1 year** and **2 years** zoom in. Hover (or focus the chart and use the arrow keys) to read any month, with the debts not tracked yet named; **Show as a table** lists every month.
 - A card's history starts when it was connected. Until every debt is tracked, the total is drawn in gray and the tooltip says which debts it leaves out, so connecting a card never looks like new debt. Importing older statements (Accounts → Import history) fills it in.
+
+## Net worth
+
+**Reports → Net worth** shows what your connected accounts hold, minus what your cards and loans owe, at the end of each month, with this month as of today.
+
+- **The tiles:** net worth today (with what's held and what's owed), the change since last month, over a year, and since the first month every account was counted.
+- **The chart:** one line, month by month. Hover it, or focus it and use the arrow keys, to read a month's net worth with what was held and owed.
+- **The table:** every month's held, owed and net worth; tick **Show each account** for each account's own balance.
+- **Only what's connected.** A home, a car or investments that aren't accounts here aren't in it. It always covers every account, whatever the header's account filter says.
+- **Accounts connected later.** An account counts from the month of its first transaction. Months before that are drawn in gray and marked "not every account yet", and no change is measured from them, so connecting a savings account never reads as money appearing. Importing older statements (Accounts → Import history) fills those months in.
+
+## Year in review
+
+**Reports → Year in review** puts a whole year on one page. Pick the year at the top; it opens on this one.
+
+- **Came in, went out, kept:** the same totals as Reports → Spending for that year, and what share of your income you kept. Transfers and card payments count as neither.
+- **Beside the year before:** each figure says how it compares. A year still under way is compared with the same days of last year, never with a whole year. If your history doesn't go back to the start of the earlier year, there's no comparison rather than a misleading one.
+- **Where it went:** your biggest spending categories, each with the change from the year before, plus what fees and interest came to.
+- **Month by month:** what came in, went out and was kept each month, with the best month and the one you spent most in.
+- **Biggest stores and purchases.**
+- **Debt and net worth:** where each stood at the end of the December before and at the year's end (or today). This needs every account's history from that December; see [Net worth](#net-worth).
+
+It covers every account, uses no AI, and saves nothing.
 
 ## AI spending reports
 
@@ -301,6 +344,8 @@ Budget Calendar can email you, so you don't have to remember to open it. Once a 
 **AI check-in (optional):** tick **With an AI check-in** under the Monday summary and the email gets a short "How you're doing" section. It compares last week with the week before, this month so far with the same days last month, last month with the one before, and the year so far with last year once there's a year of history. The app works out every figure; the AI (the model in Settings) only reads the totals and says what they mean. It sees no transactions, account names or numbers. It's written once a week for each version of its prompt (Settings → AI → Prompts), so a test email or a retry that week reuses it, and if it fails the email goes out without it.
 
 A low balance may be mentioned again after a week if it's still coming; everything else is said once. A restart — even in the middle of sending — never sends a second email the same day. If sending fails (say, the network is down at 7:00), it tries again an hour later, three attempts in all that day. Nothing is sent until you turn alerts on in **Settings**.
+
+**On your computer instead (or as well):** the desktop app shows the same alerts as a notification, with no Gmail needed; see [The app on your computer](#the-app-on-your-computer). The checkboxes for what to watch, the hour and the watched accounts apply to both. The Monday summary is email only. Email and notifications each remember what they've said, so turning one on later doesn't repeat or silence the other.
 
 **Send test email** uses what's on the Settings screen right now without saving it, so **Cancel** still discards your changes. **Connect Gmail** leaves the page for Google's sign-in; if you've changed anything, the button reads **Save & connect Gmail** and saves first.
 

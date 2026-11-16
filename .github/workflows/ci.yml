@@ -1,5 +1,7 @@
 # Every push and pull request: the type check and the whole test suite, on a Mac and on Windows
-# (the app must run on both). No secrets, no network beyond installing packages — the tests stand in for every service.
+# (the app must run on both), then the installers are built — and thrown away — so a release never
+# finds out at the last step that one doesn't build. No secrets, no network beyond installing packages
+# (and Electron itself, for the installers) — the tests stand in for every service.
 name: CI
 on:
   push:
@@ -24,3 +26,14 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build
+      - run: node scripts/build-desktop.mjs
+      # As the release builds them (signing settings present but empty, as with no certificate), published nowhere.
+      - name: Build the installers (not published)
+        run: npx electron-builder --config electron-builder.config.mjs --publish never
+        env:
+          CSC_LINK: ''
+          CSC_KEY_PASSWORD: ''
+          APPLE_ID: ''
+          APPLE_APP_SPECIFIC_PASSWORD: ''
+          APPLE_TEAM_ID: ''

@@ -1,9 +1,9 @@
-import type { Account, Alert, AlertDigest, AlertSettings, EnrichedTransaction, ISODate, LocalDeal, PriceChange, RecurringException, RecurringRule, Subscription, SubscriptionOverlap, WeeklySummary } from '../types';
+import type { Account, Alert, AlertDigest, AlertSettings, DesktopNotice, EnrichedTransaction, ISODate, LocalDeal, PriceChange, RecurringException, RecurringRule, Subscription, SubscriptionOverlap, WeeklySummary } from '../types';
 import { isInternalCategory } from './categories';
 import { addDaysISO, formatDayLabel, formatMonthYear, fromISODate, isoWeek } from './dateUtils';
 import { type EmailItem, type EmailSection, renderEmailBody } from './emailLayout';
 import { formatCentsAbs } from './money';
-import { isOccasion } from './occasions';
+import { isPlanned } from './occasions';
 import { debtsFrom, defaultBudgetCents, planPayoff } from './payoff';
 import { calGreeting } from './calGreeting';
 import { analyzeHistory, kindOf, projectPlan } from './planForecast';
@@ -124,7 +124,7 @@ export function buildDigest(input: DigestInput): AlertDigest {
   }
 
   // Birthdays and anniversaries are planned spending, not bills: no "due tomorrow" for them.
-  const occasionIds = new Set(rules.flatMap((rule) => (isOccasion(rule) && rule.id !== undefined ? [rule.id] : [])));
+  const occasionIds = new Set(rules.flatMap((rule) => (isPlanned(rule) && rule.id !== undefined ? [rule.id] : [])));
   const bills = plan.forecast.occurrences.filter((occurrence) => occurrence.amountCents < 0 && !occasionIds.has(occurrence.ruleId));
 
   if (settings.billsDue) {
@@ -301,6 +301,29 @@ export function subjectFor(digest: AlertDigest): string {
       : 'Your week ahead';
   }
   return 'Budget Calendar';
+}
+
+/** How many alerts a notification names before it says "and N more". */
+const NOTICE_LINES = 3;
+
+/**
+ * The day's alerts as ONE notification on the computer (the desktop app):
+ * a single alert is the notice; several are counted in the title and named,
+ * most urgent first, in the body. Null when there is nothing to say — the
+ * Monday summary is an email's business, never a notification.
+ */
+export function desktopNotice(alerts: Alert[]): DesktopNotice | null {
+  // Titles carry bank text, which can hold a line break.
+  const line = (text: string) => text.replace(/\s+/g, ' ').trim();
+  const sorted = [...alerts].sort((a, b) => URGENCY[a.kind] - URGENCY[b.kind]);
+  const [only] = sorted;
+  if (!only) return null;
+  if (sorted.length === 1) return { title: line(only.title), body: only.detail ? line(only.detail) : '' };
+  const more = sorted.length - NOTICE_LINES;
+  return {
+    title: `${sorted.length} things need a look`,
+    body: [...sorted.slice(0, NOTICE_LINES).map((alert) => line(alert.title)), ...(more > 0 ? [`and ${more} more`] : [])].join('\n'),
+  };
 }
 
 /** Every item a bullet (see emailLayout): what needs attention first, then the week ahead and the check-in. */

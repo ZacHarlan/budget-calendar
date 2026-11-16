@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Account, AccountFilter, DetectedRecurring, EnrichedTransaction, ForecastResult, IrregularEstimate, OverdueItem, RecurringException, RecurringRule } from '../types';
+import type { Account, AccountFilter, DetectedRecurring, EnrichedTransaction, ForecastResult, IrregularEstimate, OverdueItem, RecurringException, RecurringRule, WhatIfComparison, WhatIfItem } from '../types';
 import { createRules, listAccounts, listExceptions, listRules, listTransactionsThrough } from '../services/dataService';
 import { addMonthsISO, monthEndISO, monthStartISO, todayISO } from '../services/dateUtils';
-import { analyzeHistory, type HistoryAnalysis, projectPlan } from '../services/planForecast';
+import { analyzeHistory, type HistoryAnalysis, kindOf, projectPlan } from '../services/planForecast';
+import { compareWhatIf, whatIfRules } from '../services/whatIf';
 import { useDataVersion } from './useDataVersion';
 import { useSettings } from './useSettings';
 
@@ -60,6 +61,8 @@ export function useHistoryAnalysis(state: ForecastState, today: string): History
 export function useForecast(
   months: number,
   filter: AccountFilter,
+  /** Pretend items to compare the plan against (the page's own; never saved). */
+  whatIf: WhatIfItem[] = [],
 ): {
   loading: boolean;
   error: string | null;
@@ -69,6 +72,8 @@ export function useForecast(
   savedRuleCount: number;
   irregular: IrregularEstimate;
   forecast: ForecastResult | null;
+  /** The plan beside the plan with the what-ifs; null when there are none (or nothing to project onto). */
+  comparison: WhatIfComparison | null;
   /** True when a low point means an overdraft (no debt accounts in view). */
   overdraftRelevant: boolean;
   /** Bills and pay that should have happened by now and have not. */
@@ -89,6 +94,17 @@ export function useForecast(
   // Detection runs once per load; ticking a box only re-projects.
   const analysis = useHistoryAnalysis(state, today);
   const plan = useMemo(() => (analysis ? projectPlan(analysis, { months, accountIds, ignoredKeys: ignored }) : null), [analysis, months, accountIds, ignored]);
+
+  // What-ifs go on an account in view — one that holds money when there is one (where a payment would come from).
+  const whatIfAccount = useMemo(() => {
+    const inView = state.accounts.filter((account) => account.id !== undefined && (!accountIds || accountIds.has(account.id)));
+    return (inView.find((account) => kindOf(account) === 'deposit') ?? inView[0])?.id;
+  }, [state.accounts, accountIds]);
+  const comparison = useMemo(() => {
+    if (!analysis || !plan || whatIf.length === 0 || whatIfAccount === undefined) return null;
+    const withWhatIf = projectPlan(analysis, { months, accountIds, ignoredKeys: ignored, withOverdue: false, whatIf: whatIfRules(whatIf, whatIfAccount) });
+    return compareWhatIf(plan.forecast, withWhatIf.forecast);
+  }, [analysis, plan, whatIf, whatIfAccount, months, accountIds, ignored]);
 
   const detected = plan?.detected ?? [];
   const included = useMemo(() => new Set(detected.map((item) => item.key).filter((key) => !ignored.has(key))), [detected, ignored]);
@@ -130,9 +146,10 @@ export function useForecast(
     included,
     toggle,
     // Occasions are listed on their own card, not counted as recurring bills and pay.
-    savedRuleCount: state.rules.filter((rule) => rule.purpose !== 'occasion' && (!accountIds || accountIds.has(rule.accountId))).length,
+    savedRuleCount: state.rules.filter((rule) => rule.purpose === undefined && (!accountIds || accountIds.has(rule.accountId))).length,
     irregular: plan?.irregular ?? { incomeCentsPerMonth: 0, spendCentsPerMonth: 0, internalNetCentsPerMonth: 0, spendByCategory: [], spendRange: { lowCents: 0, highCents: 0 } },
     forecast: plan?.forecast ?? null,
+    comparison,
     overdraftRelevant: plan?.overdraftRelevant ?? false,
     overdue: plan?.overdue ?? [],
     saving,

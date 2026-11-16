@@ -1,6 +1,6 @@
 import type { ISODate, ListingAvailability, LocalDeal, MatchTier, PriceTolerance, ProductOpportunity, RecurringRule, RetailerKind, ScorePart, ShopLocalSummary, StoreOwnership } from '../types';
 import { dayIndex, isoFromDayIndex } from './dateUtils';
-import { isOccasion } from './occasions';
+import { isPlanned } from './occasions';
 import { identityWords } from './products';
 import { nationalChainOf } from './storeOwnership';
 
@@ -415,7 +415,7 @@ export function localDeals(
 export function recurringFor(productName: string, rules: RecurringRule[], today: ISODate): RecurringRule | undefined {
   const name = new Set(identityWords(productName, undefined));
   return rules
-    .filter((rule) => !isOccasion(rule) && rule.amountCents < 0 && (!rule.endDate || rule.endDate >= today))
+    .filter((rule) => !isPlanned(rule) && rule.amountCents < 0 && (!rule.endDate || rule.endDate >= today))
     .map((rule) => ({ rule, words: identityWords(rule.description, undefined) }))
     .filter(({ words }) => words.length > 0 && words.every((word) => name.has(word)))
     .sort((a, b) => b.words.length - a.words.length || (a.rule.id ?? 0) - (b.rule.id ?? 0))[0]?.rule;

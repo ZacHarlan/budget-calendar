@@ -37,9 +37,10 @@ interface RecurringManagerProps {
 export function RecurringManager({ accounts, onEditRule, onNewRule, onClose }: RecurringManagerProps) {
   const money = useMoney();
   const { rules: allRules, loading } = useRecurringRules();
-  // Birthdays and anniversaries are managed on the Forecast tab's Occasions card.
-  const rules = allRules.filter((rule) => rule.purpose !== 'occasion');
-  const occasionCount = allRules.length - rules.length;
+  // Birthdays, anniversaries and savings goals are managed on the Forecast tab's own cards.
+  const rules = allRules.filter((rule) => rule.purpose === undefined);
+  const occasionCount = allRules.filter((rule) => rule.purpose === 'occasion').length;
+  const goalCount = allRules.filter((rule) => rule.purpose === 'goal').length;
   const mutations = useMutations();
   const [deleting, setDeleting] = useState<RecurringRule | null>(null);
 
@@ -103,9 +104,10 @@ export function RecurringManager({ accounts, onEditRule, onNewRule, onClose }: R
         </ul>
       )}
       <div className="mt-4 flex items-center justify-end gap-3">
-        {occasionCount > 0 && (
+        {(occasionCount > 0 || goalCount > 0) && (
           <p className="mr-auto text-xs text-slate-500">
-            Birthdays and anniversaries ({occasionCount}) are on the Forecast tab, under Occasions.
+            {occasionCount > 0 && `Birthdays and anniversaries (${occasionCount}) are on the Forecast tab, under Occasions. `}
+            {goalCount > 0 && `Savings goals (${goalCount}) are on the Forecast tab, under Savings goals.`}
           </p>
         )}
         <PrimaryButton onClick={onNewRule}>New recurring transaction</PrimaryButton>

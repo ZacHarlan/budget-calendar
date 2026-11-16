@@ -133,7 +133,7 @@ describe('AppHeader — sections and pages', () => {
     expect(main().getAllByRole('button').map((button) => button.textContent)).toEqual(['Calendar', 'Reports', 'Plan', 'Chat']);
     expect(main().getByRole('button', { name: 'Reports' })).toHaveAttribute('aria-current', 'page');
     const pages = within(screen.getByRole('navigation', { name: 'Reports pages' }));
-    expect(pages.getAllByRole('button').map((button) => button.textContent)).toEqual(['Spending', 'Budgets', 'Debt burn-down', 'Subscriptions', 'Receipts']);
+    expect(pages.getAllByRole('button').map((button) => button.textContent)).toEqual(['Spending', 'Budgets', 'Debt burn-down', 'Net worth', 'Year in review', 'Subscriptions', 'Receipts']);
     expect(pages.getByRole('button', { name: 'Budgets' })).toHaveAttribute('aria-current', 'page');
     await user.click(pages.getByRole('button', { name: 'Subscriptions' }));
     expect(props.onViewChange).toHaveBeenLastCalledWith('subscriptions');

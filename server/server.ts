@@ -2,6 +2,7 @@ import { createServer, type Server } from 'node:http';
 import { dirname, join } from 'node:path';
 import { getRequestListener } from '@hono/node-server';
 import pg from 'pg';
+import type { DesktopNotice } from '../src/types';
 import { categorizeAfterImport } from './ai/afterImport';
 import { createAiClient } from './ai/clients';
 import { createChatService } from './ai/chat/chatService';
@@ -56,6 +57,8 @@ export interface StartOptions {
   staticDir?: string;
   /** The installed desktop app: lets Settings switch opening at login (applied from the saved setting at start; default on). */
   desktop?: DesktopHooks;
+  /** The desktop app: shows a notification on the computer (the day's alerts; Settings › Email alerts can turn it off). */
+  notify?: (notice: DesktopNotice) => void;
   /**
    * Where links in emails and the return from Google's sign-in go. Defaults
    * to APP_URL, else (in development) Vite's port, else this server's own address.
@@ -202,8 +205,8 @@ async function boot(options: StartOptions, fileLog: FileLog): Promise<RunningSer
     },
   });
   await shopLocal.failInterrupted();
-  const alerts = createAlertService({ db, repos, gmail, appUrl, assess: (today) => weeklyCheckIn.forWeek(today), localDeals: (today) => shopLocal.dealsForEmail(today) });
-  const app = createApp({ db, repos, bankSync, reports, alerts, gmail, ai, chat, receipts, ofx, shopLocal, appUrl, backups, about: { folder: dirname(options.envPath), log: fileLog }, desktop: options.desktop });
+  const alerts = createAlertService({ db, repos, gmail, appUrl, assess: (today) => weeklyCheckIn.forWeek(today), localDeals: (today) => shopLocal.dealsForEmail(today), notify: options.notify });
+  const app = createApp({ db, repos, bankSync, reports, alerts, gmail, ai, chat, receipts, ofx, shopLocal, appUrl, backups, about: { folder: dirname(options.envPath), log: fileLog }, desktop: options.desktop, notifies: Boolean(options.notify) });
   // The installed desktop app opens at login unless the user said not to (Settings › General).
   if (options.desktop) options.desktop.setOpenAtLogin(await openAtLogin(db));
   if (options.staticDir) serveApp(app, options.staticDir);

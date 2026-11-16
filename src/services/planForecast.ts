@@ -15,6 +15,7 @@ import { buildForecast } from './forecast';
 import { nameTransactions } from './merchantTotals';
 import { findOverdue } from './overdue';
 import { createPaymentMatcher, type PaymentMatcher } from './paymentMatch';
+import { goalSpendWithin } from './goals';
 import { occasionSpendWithin } from './occasions';
 import { detectRecurringNamed, estimateIrregular, IRREGULAR_LOOKBACK_DAYS } from './recurringDetection';
 import { cadenceDaysOf } from './recurrence';
@@ -56,6 +57,12 @@ export interface ForecastPlanInput {
   committedOnly?: boolean;
   /** Skip the overdue scan (a caller that only wants the balances). Default: included. */
   withOverdue?: boolean;
+  /**
+   * Pretend items to project on top of the plan (services/whatIf.ts) — never
+   * saved, never matched to a payee, never overdue: only the balances and
+   * months change.
+   */
+  whatIf?: RecurringRule[];
 }
 
 export interface HistoryAnalysis {
@@ -129,9 +136,9 @@ export function analyzeHistory(input: Pick<ForecastPlanInput, 'accounts' | 'tran
 
 export function projectPlan(
   analysis: HistoryAnalysis,
-  options: Pick<ForecastPlanInput, 'months' | 'accountIds' | 'ignoredKeys' | 'committedOnly' | 'withOverdue'>,
+  options: Pick<ForecastPlanInput, 'months' | 'accountIds' | 'ignoredKeys' | 'committedOnly' | 'withOverdue' | 'whatIf'>,
 ): ForecastPlan {
-  const { months, accountIds, ignoredKeys, committedOnly = false, withOverdue = true } = options;
+  const { months, accountIds, ignoredKeys, committedOnly = false, withOverdue = true, whatIf = [] } = options;
   const { today } = analysis;
   const inView = <T extends { accountId: number }>(rows: T[]) => (accountIds ? rows.filter((row) => accountIds.has(row.accountId)) : rows);
 
@@ -142,13 +149,14 @@ export function projectPlan(
   const projected = ignoredKeys ? detected.filter((item) => !ignoredKeys.has(item.key)) : detected;
 
   const explained = new Set([...analysis.savedSeries, ...projected.map((item) => item.key)]);
-  // Occasions are projected on their own days; what they cost in the lookback comes out of the everyday average.
-  const planned = occasionSpendWithin(rules, addDaysISO(today, -IRREGULAR_LOOKBACK_DAYS + 1), today);
+  // Occasions and savings goals are projected on their own days; what they cost in the lookback comes out of the everyday average.
+  const lookbackStart = addDaysISO(today, -IRREGULAR_LOOKBACK_DAYS + 1);
+  const planned = occasionSpendWithin(rules, lookbackStart, today) + goalSpendWithin(rules, lookbackStart, today);
   const irregular = committedOnly ? NO_IRREGULAR : estimateIrregular(transactions, explained, today, IRREGULAR_LOOKBACK_DAYS, planned);
   const forecast = buildForecast({
     accounts,
     transactions,
-    rules: [...rules, ...projected.map((item) => item.rule)],
+    rules: [...rules, ...projected.map((item) => item.rule), ...whatIf],
     exceptions: analysis.exceptions,
     today,
     months,

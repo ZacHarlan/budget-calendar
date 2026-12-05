@@ -136,7 +136,7 @@ function AccountsStep({
         </p>
       )}
       {way === null && (
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <button type="button" className={CHOICE} onClick={() => setWay('bank')}>
             <span className="font-semibold text-slate-900">Connect your bank</span>
             <span className="text-xs text-slate-600">

@@ -55,7 +55,7 @@ export function ProductEditor({
 
   return (
     <div role="group" aria-label={`Edit ${product.name}`} className="mt-1 flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2">
-      <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[2fr_1fr]">
         <label className="text-xs text-slate-500">
           Name
           <TextInput value={name} onChange={(e) => setName(e.target.value)} />

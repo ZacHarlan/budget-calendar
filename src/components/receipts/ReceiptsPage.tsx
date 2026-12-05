@@ -152,7 +152,7 @@ export function ReceiptsPage() {
               ))}
             </SelectInput>
           </div>
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <ul aria-label="By item category" className="flex flex-col gap-1.5">
               {spending.byCategory.map((row) => (
                 <li key={row.category} className="grid grid-cols-[9rem_1fr_6rem] items-center gap-2 text-sm">
@@ -347,6 +347,7 @@ function ReceiptRow({
         </div>
       )}
       {open && (
+        <div className="relative overflow-x-auto">
         <table className="mt-3 w-full text-sm">
           <tbody>
             {receipt.items.map((item, i) => {
@@ -400,6 +401,7 @@ function ReceiptRow({
             )}
           </tbody>
         </table>
+        </div>
       )}
     </li>
   );

@@ -120,7 +120,7 @@ export function OccasionsCard() {
       {editing ? (
         <form
           aria-label={editing.ruleId === undefined ? 'New occasion' : 'Edit occasion'}
-          className="mt-3 grid gap-2 rounded-lg border border-slate-200 p-3 sm:grid-cols-[2fr_1.2fr_0.8fr_1fr_1.5fr]"
+          className="mt-3 grid grid-cols-1 gap-2 rounded-lg border border-slate-200 p-3 sm:grid-cols-[2fr_1.2fr_0.8fr_1fr_1.5fr]"
           onSubmit={(event) => {
             event.preventDefault();
             void submit();

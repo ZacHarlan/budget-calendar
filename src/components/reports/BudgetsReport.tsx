@@ -167,6 +167,7 @@ function BudgetCard({
 
         <section aria-label="Past months">
           <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-500">Past months</h3>
+          <div className="relative overflow-x-auto">
           <table className="w-full text-sm">
             <tbody>
               {past.map((month) => (
@@ -180,6 +181,7 @@ function BudgetCard({
               ))}
             </tbody>
           </table>
+          </div>
         </section>
 
         <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
@@ -272,7 +274,7 @@ function BudgetForm({ initial, onCancel, onSave }: { initial?: Budget; onCancel:
       className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4"
     >
       <h1 className="text-base font-semibold text-slate-900">{initial ? `Edit ${initial.name}` : 'New budget'}</h1>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Name">
           <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Weekday lunches" />
         </Field>
@@ -295,7 +297,7 @@ function BudgetForm({ initial, onCancel, onSave }: { initial?: Budget; onCancel:
           ))}
         </div>
       </fieldset>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Only these stores (optional, comma-separated)">
           <TextInput value={stores} onChange={(e) => setStores(e.target.value)} placeholder="e.g. Corner Deli, Bagel Barn" />
         </Field>

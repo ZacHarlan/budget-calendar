@@ -113,7 +113,7 @@ export function DebtBurnDownReport() {
         )}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <StatTile label="Owed now" value={money.abs(now?.totalCents ?? 0)} />
         <StatTile
           label="Debt-free"
@@ -185,6 +185,7 @@ export function DebtBurnDownReport() {
         </button>
         {showTable && (
           <div className="mt-2 max-h-80 overflow-auto">
+            <div className="relative overflow-x-auto">
             <table className="w-full text-xs">
               <thead className="sticky top-0 bg-white">
                 <tr className="border-b border-slate-200 text-left text-slate-500">
@@ -213,6 +214,7 @@ export function DebtBurnDownReport() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </section>

@@ -68,7 +68,7 @@ export function WhatIfCard({
 
       <form
         aria-label="Add a what-if"
-        className="grid gap-2 sm:grid-cols-[2fr_1.3fr_1.1fr_1fr_1.3fr_auto]"
+        className="grid grid-cols-1 gap-2 sm:grid-cols-[2fr_1.3fr_1.1fr_1fr_1.3fr_auto]"
         onSubmit={(event) => {
           event.preventDefault();
           add();
@@ -129,6 +129,7 @@ export function WhatIfCard({
                       : ` That is below your ${money(threshold)} threshold; the plan as it stands is not.`
                     : ` It stays above your ${money(threshold)} threshold.`)}
               </p>
+              <div className="relative overflow-x-auto">
               <table aria-label="What-if, month by month" className="mt-2 w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
@@ -151,6 +152,7 @@ export function WhatIfCard({
                   ))}
                 </tbody>
               </table>
+              </div>
             </>
           )}
           <div className="mt-3 flex justify-end">

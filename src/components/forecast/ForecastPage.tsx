@@ -273,7 +273,9 @@ export function ForecastPage({ filter }: { filter: AccountFilter }) {
             {forecast.months.length === 0 ? (
               <p className="text-sm text-slate-500">Nothing to project yet.</p>
             ) : (
-              <table className="w-full text-sm">
+              // Eight columns: below the table's minimum width it scrolls in its box rather than pressing the figures together.
+              <div className="relative overflow-x-auto">
+              <table className="w-full min-w-[44rem] text-sm">
                 <thead>
                   <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
                     <th className="pb-1 font-medium">Month</th>
@@ -296,6 +298,7 @@ export function ForecastPage({ filter }: { filter: AccountFilter }) {
                   ))}
                 </tbody>
               </table>
+              </div>
             )}
             <p className="mt-2 flex gap-4 text-xs text-slate-600">
               <span className="flex items-center gap-1.5">
@@ -326,7 +329,7 @@ export function ForecastPage({ filter }: { filter: AccountFilter }) {
                 : 'Nothing repeats often enough to predict yet. Three or more similar payments at a steady rhythm are needed.'}
             </p>
           ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <RecurringList title="Expected income" items={income} included={included} onToggle={toggle} />
               <RecurringList title="Expected expenses" items={expenses} included={included} onToggle={toggle} />
               <RecurringList title="Transfers and card payments" items={internal} included={included} onToggle={toggle} />

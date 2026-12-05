@@ -113,7 +113,7 @@ export function NetWorthReport() {
           <input type="checkbox" checked={showAccounts} onChange={(event) => setShowAccounts(event.target.checked)} />
           Show each account
         </label>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-wide text-slate-500">

@@ -2,6 +2,7 @@ import type { CalendarEntry, DayData, ISODate } from '../../types';
 import { useMoney } from '../ui/useMoney';
 import { BalanceBadge } from './BalanceBadge';
 import { EntryChip } from './EntryChip';
+import { dayWarning } from './dayWarning';
 
 const MAX_VISIBLE_CHIPS = 4;
 
@@ -36,10 +37,8 @@ export function DayCell({
   const dayNumber = Number(day.date.slice(8, 10));
   const overflow = day.entries.length - MAX_VISIBLE_CHIPS;
   const isToday = day.date === today;
-  // Entry danger requires the day to BEGIN AND END below the threshold:
-  // the dip day (begins healthy) keeps its tones with only a red total,
-  // and the recovery day (ends healthy) is fully normal again.
-  const danger = thresholdCents !== null && day.startBalanceCents < thresholdCents && day.endBalanceCents < thresholdCents;
+  // Warnings are for today and ahead; a day that has passed is only marked if it went below zero (dayWarning.ts).
+  const { danger, thresholdCents: judgedAgainst } = dayWarning(day, today, thresholdCents);
 
   return (
     <div
@@ -110,7 +109,7 @@ export function DayCell({
         >
           {day.netCents === 0 ? '·' : money.cents(day.netCents)}
         </span>
-        <BalanceBadge balanceCents={day.endBalanceCents} thresholdCents={thresholdCents} className="text-[11px]" />
+        <BalanceBadge balanceCents={day.endBalanceCents} thresholdCents={judgedAgainst} className="text-[11px]" />
       </div>
     </div>
   );

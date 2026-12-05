@@ -233,8 +233,9 @@ function AppShell({ demo, onToggleDemo }: { demo: boolean; onToggleDemo: () => v
             <span className="text-rose-600">red</span> upcoming withdrawals ·{' '}
             <span className="text-purple-700">purple</span> recurring expenses (dashed = projected). The right-hand
             number in each day is the projected end-of-day balance
-            {filter === 'all' ? ' across all accounts' : several ? ' across the accounts picked' : ''}; when it falls below your low-balance threshold the
-            total turns red, and from the next day on entries turn red too until the balance recovers.
+            {filter === 'all' ? ' across all accounts' : several ? ' across the accounts picked' : ''}; from today on, when it falls below your low-balance
+            threshold the total turns red, and from the next day on entries turn red too until the balance recovers. Days already past keep
+            their colours, and are marked only if the balance went below zero.
           </p>
         </>
       )}

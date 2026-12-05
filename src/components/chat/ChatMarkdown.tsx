@@ -128,7 +128,7 @@ export function ChatMarkdown({ text }: { text: string }) {
           }
           case 'table':
             return (
-              <div key={i} className="overflow-x-auto">
+              <div key={i} className="relative overflow-x-auto">
                 <table className="min-w-full border-collapse text-left text-xs">
                   <thead>
                     <tr>

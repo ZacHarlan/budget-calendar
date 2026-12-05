@@ -26,9 +26,10 @@ export function Card({ title, children, className = '' }: { title: string; child
 
 export function StatTile({ label, value, note, tone }: { label: string; value: string; note?: ReactNode; tone?: 'warning' }) {
   return (
-    <div className={`rounded-xl border px-4 py-3 ${tone === 'warning' ? 'border-rose-200 bg-rose-50' : 'border-slate-200 bg-white'}`}>
+    // min-w-0 and a smaller figure on a narrow window: two tiles side by side, and a long amount still fits its tile.
+    <div className={`min-w-0 rounded-xl border px-4 py-3 ${tone === 'warning' ? 'border-rose-200 bg-rose-50' : 'border-slate-200 bg-white'}`}>
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className={`mt-1 text-2xl font-semibold tabular-nums ${tone === 'warning' ? 'text-rose-700' : 'text-slate-900'}`}>{value}</p>
+      <p className={`mt-1 break-words text-xl font-semibold tabular-nums sm:text-2xl ${tone === 'warning' ? 'text-rose-700' : 'text-slate-900'}`}>{value}</p>
       {note && <p className="mt-0.5 text-xs text-slate-500">{note}</p>}
     </div>
   );

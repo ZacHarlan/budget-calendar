@@ -8,10 +8,11 @@ interface BalanceBadgeProps {
 }
 
 /**
- * Running projected balance readout. Below the low-balance threshold the
+ * Running projected balance readout. Below the threshold it is given the
  * total renders red (the danger state also cascades red onto the day's
  * entries — see EntryChip); below zero it additionally shows the warning
- * icon.
+ * icon. The caller decides what a day is held against (dayWarning.ts): the
+ * low-balance threshold from today on, zero for a day that has passed.
  */
 export function BalanceBadge({ balanceCents, thresholdCents, className = '' }: BalanceBadgeProps) {
   const money = useMoney();

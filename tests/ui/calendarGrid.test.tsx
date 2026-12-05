@@ -97,11 +97,15 @@ describe('CalendarGrid', () => {
     expect(props.onEntryClick).toHaveBeenCalledWith(entry);
   });
 
-  test('negative balances show the overdraft warning; below-threshold balances render red', () => {
-    const { weeks } = makeWeeks(MONTH, {}, { '2026-07-10': -5_000, '2026-07-11': 4_000 });
+  test('negative balances show the overdraft warning; below-threshold balances render red from today on', () => {
+    // Today is the 13th. The 10th really went below zero (marked even though it's over); the 14th is ahead and low.
+    const { weeks } = makeWeeks(MONTH, {}, { '2026-07-10': -5_000, '2026-07-11': 4_000, '2026-07-13': 4_000, '2026-07-14': 4_000 });
     renderGrid({ weeks });
     expect(within(cell('2026-07-10')).getByLabelText('Overdraft warning')).toBeInTheDocument();
-    expect(within(cell('2026-07-11')).getByTitle(/below low-balance threshold/i)).toHaveClass('text-rose-600');
+    expect(within(cell('2026-07-13')).getByTitle(/below low-balance threshold/i)).toHaveClass('text-rose-600');
+    expect(within(cell('2026-07-14')).getByTitle(/below low-balance threshold/i)).toHaveClass('text-rose-600');
+    // A past day under the threshold (but not below zero) is not a warning any more.
+    expect(within(cell('2026-07-11')).getByTitle('Projected end-of-day balance')).toHaveClass('text-slate-600');
   });
 });
 

@@ -262,6 +262,7 @@ export function DebtPage() {
           )}
 
           <Card title="Your debts, in the order extra money goes to them">
+            <div className="relative overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
@@ -280,6 +281,7 @@ export function DebtPage() {
                   ))}
               </tbody>
             </table>
+            </div>
             {otherStrategy?.feasible && otherStrategy.finishes && plan.feasible && plan.finishes && (
               <p className="mt-3 text-xs text-slate-500">
                 {strategy === 'avalanche' ? 'Smallest balance first' : 'Highest rate first'} would finish in {years(otherStrategy.months)} with{' '}

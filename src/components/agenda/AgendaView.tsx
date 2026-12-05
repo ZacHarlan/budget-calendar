@@ -3,6 +3,7 @@ import { formatDayLabel } from '../../services/dateUtils';
 import { useMoney } from '../ui/useMoney';
 import { BalanceBadge } from '../calendar/BalanceBadge';
 import { EntryChip } from '../calendar/EntryChip';
+import { dayWarning } from '../calendar/dayWarning';
 
 interface AgendaViewProps {
   days: DayData[];
@@ -24,7 +25,7 @@ export function AgendaView({ days, today, thresholdCents, onAddTransaction, onEn
   return (
     <ul className="flex flex-col gap-2" aria-label="Month agenda">
       {monthDays.map((day) => {
-        const danger = thresholdCents !== null && day.startBalanceCents < thresholdCents && day.endBalanceCents < thresholdCents;
+        const { danger, thresholdCents: judgedAgainst } = dayWarning(day, today, thresholdCents);
         return (
         <li
           key={day.date}
@@ -66,7 +67,7 @@ export function AgendaView({ days, today, thresholdCents, onAddTransaction, onEn
             <span className={`tabular-nums ${day.netCents === 0 ? 'text-slate-400' : day.netCents > 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
               Net {money.cents(day.netCents)}
             </span>
-            <BalanceBadge balanceCents={day.endBalanceCents} thresholdCents={thresholdCents} className="text-xs" />
+            <BalanceBadge balanceCents={day.endBalanceCents} thresholdCents={judgedAgainst} className="text-xs" />
           </div>
         </li>
         );

@@ -68,6 +68,7 @@ function MonthlyTable({ aggregates }: { aggregates: AiAggregates }) {
         <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-3 rounded-sm" style={{ backgroundColor: INCOME_COLOR }} />Income</span>
         <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-3 rounded-sm" style={{ backgroundColor: SPENDING_COLOR }} />Spending</span>
       </p>
+      <div className="relative overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
@@ -95,6 +96,7 @@ function MonthlyTable({ aggregates }: { aggregates: AiAggregates }) {
           ))}
         </tbody>
       </table>
+      </div>
     </>
   );
 }
@@ -305,7 +307,7 @@ function Narrative({ narrative }: { narrative: AiNarrative }) {
       </Card>
 
       <Card title="What stands out" className="lg:col-span-2">
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {narrative.insights.map((insight, i) => {
             const mark = INSIGHT_MARK[insight.kind];
             return (
@@ -472,7 +474,7 @@ function SpendingReport({ onJumpToDate, filter = 'all', accountName }: ReportsPa
             <StatTile label="Fees & interest" value={money(aggregates.feesCents)} note={`${money(aggregates.internalTransferCents)} in own-account transfers excluded`} />
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {report?.payload ? (
               <>
                 <p className="text-xs text-slate-500 lg:col-span-2">

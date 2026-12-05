@@ -5,6 +5,7 @@ import { Modal } from '../ui/Modal';
 import { PrimaryButton } from '../ui/formControls';
 import { BalanceBadge } from './BalanceBadge';
 import { EntryChip } from './EntryChip';
+import { dayWarning } from './dayWarning';
 
 interface DayDetailPanelProps {
   day: DayData;
@@ -19,7 +20,7 @@ interface DayDetailPanelProps {
 /** Full list of a day's entries with net and running balance. */
 export function DayDetailPanel({ day, today, thresholdCents, onClose, onAddTransaction, onEntryClick }: DayDetailPanelProps) {
   const money = useMoney();
-  const danger = thresholdCents !== null && day.startBalanceCents < thresholdCents && day.endBalanceCents < thresholdCents;
+  const { danger, thresholdCents: judgedAgainst } = dayWarning(day, today, thresholdCents);
   return (
     <Modal title={formatFullDate(day.date)} onClose={onClose}>
       <div className="mb-3 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm">
@@ -30,7 +31,7 @@ export function DayDetailPanel({ day, today, thresholdCents, onClose, onAddTrans
           </span>
         </span>
         <span className="text-slate-600">
-          End balance <BalanceBadge balanceCents={day.endBalanceCents} thresholdCents={thresholdCents} />
+          End balance <BalanceBadge balanceCents={day.endBalanceCents} thresholdCents={judgedAgainst} />
         </span>
       </div>
 

@@ -105,7 +105,7 @@ export function ShopLocalSettings({
       </div>
       {value.area && <p className="text-xs text-slate-600">Around {value.area.label}</p>}
 
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Field label="Within">
           <SelectInput value={value.radiusMiles} onChange={(e) => set({ radiusMiles: Number(e.target.value) })}>
             {radiusChoices.map((miles) => (

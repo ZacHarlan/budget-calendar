@@ -196,6 +196,86 @@ describe('low-balance danger cascade', () => {
   });
 });
 
+describe('REGRESSION: days that have already passed are not painted as warnings', () => {
+  // The owner raised the threshold to $2,000 and whole past months turned red: checking had simply been under
+  // it most days. A low-balance warning is something to act on, so it applies to today and the days ahead; a day
+  // that is over keeps its ordinary colours. Only a balance that really went below zero stays marked.
+  const AFTER = '2026-07-25'; // the dip (16th–17th) is in the past
+  const entries: Record<string, CalendarEntry[]> = {
+    '2026-07-16': [{ kind: 'transaction', transaction: makeTransaction('2026-07-16', -95_000, 'Big withdrawal') }],
+    '2026-07-17': [
+      { kind: 'transaction', transaction: makeTransaction('2026-07-17', -2_000, 'Streaming bill') },
+      { kind: 'transaction', transaction: makeTransaction('2026-07-17', 1_000, 'Small deposit') },
+    ],
+    '2026-07-21': [{ kind: 'transaction', transaction: makeTransaction('2026-07-21', -9_000, 'Overdrawn day') }],
+    '2026-07-25': [{ kind: 'transaction', transaction: makeTransaction('2026-07-25', -1_000, 'Today, still low') }],
+    '2026-07-26': [{ kind: 'occurrence', occurrence: makeOccurrence('2026-07-26', -2_000, 'Tomorrow, still low') }],
+  };
+  const balances = {
+    '2026-07-15': 100_000,
+    '2026-07-16': 5_000,
+    '2026-07-17': 4_000,
+    '2026-07-18': 4_000,
+    '2026-07-20': 4_000,
+    '2026-07-21': -5_000, // really overdrawn, in the past
+    '2026-07-22': -5_000,
+    '2026-07-23': 6_000,
+    '2026-07-24': 6_000,
+    '2026-07-25': 5_000, // today: below the threshold all day
+    '2026-07-26': 3_000,
+  };
+
+  test('grid: a past day under the threshold has a plain total and its entries keep their own colours', () => {
+    const { weeks } = makeWeeks(MONTH, entries, balances);
+    render(<CalendarGrid weeks={weeks} monthAnchor={MONTH} today={AFTER} thresholdCents={THRESHOLD} {...noop} />);
+
+    for (const date of ['2026-07-16', '2026-07-17', '2026-07-18']) {
+      expect(within(cell(date)).getByTitle('Projected end-of-day balance'), date).toHaveClass('text-slate-600');
+      expect(cell(date).querySelector('[data-danger]'), date).toBeNull();
+    }
+    expect(chipIn(cell('2026-07-17'), 'Streaming bill')).toHaveAttribute('data-tone', 'past-withdrawal');
+    expect(chipIn(cell('2026-07-17'), 'Streaming bill').querySelector('span:last-child')).toHaveClass('text-blue-700');
+  });
+
+  test('grid: a past day that really went below zero keeps its red total and warning — but its entries are not repainted', () => {
+    const { weeks } = makeWeeks(MONTH, entries, balances);
+    render(<CalendarGrid weeks={weeks} monthAnchor={MONTH} today={AFTER} thresholdCents={THRESHOLD} {...noop} />);
+    const overdrawn = within(cell('2026-07-21'));
+    expect(overdrawn.getByLabelText('Overdraft warning')).toBeInTheDocument();
+    expect(overdrawn.getByTitle('Projected balance below zero')).toHaveClass('text-rose-600');
+    expect(cell('2026-07-21').querySelector('[data-danger]')).toBeNull();
+    expect(cell('2026-07-22').querySelector('[data-danger]')).toBeNull();
+    // Back above zero (though under the threshold): plain again.
+    expect(within(cell('2026-07-23')).getByTitle('Projected end-of-day balance')).toHaveClass('text-slate-600');
+  });
+
+  test('grid: today and the days ahead still warn exactly as before', () => {
+    const { weeks } = makeWeeks(MONTH, entries, balances);
+    render(<CalendarGrid weeks={weeks} monthAnchor={MONTH} today={AFTER} thresholdCents={THRESHOLD} {...noop} />);
+    expect(within(cell('2026-07-25')).getByTitle(/below low-balance threshold/i)).toHaveClass('text-rose-600');
+    expect(chipIn(cell('2026-07-25'), 'Today, still low')).toHaveAttribute('data-danger', 'true');
+    expect(within(cell('2026-07-26')).getByTitle(/below low-balance threshold/i)).toHaveClass('text-rose-600');
+    expect(chipIn(cell('2026-07-26'), 'Tomorrow, still low')).toHaveAttribute('data-danger', 'true');
+  });
+
+  test('the agenda view and a day’s detail follow the same rule', () => {
+    const { days } = makeWeeks(MONTH, entries, balances);
+    const { unmount } = render(<AgendaView days={days} today={AFTER} thresholdCents={THRESHOLD} onAddTransaction={vi.fn()} onEntryClick={vi.fn()} />);
+    expect(chipIn(document.body, 'Streaming bill')).not.toHaveAttribute('data-danger');
+    expect(chipIn(document.body, 'Overdrawn day')).not.toHaveAttribute('data-danger');
+    expect(chipIn(document.body, 'Today, still low')).toHaveAttribute('data-danger', 'true');
+    expect(screen.getAllByTitle(/below low-balance threshold/i)).toHaveLength(2); // today and tomorrow — none of the low days before them
+    expect(screen.getAllByLabelText('Overdraft warning')).toHaveLength(2); // the 21st and 22nd
+    unmount();
+
+    const past: DayData = { date: '2026-07-17', inMonth: true, entries: entries['2026-07-17']!, netCents: -1_000, startBalanceCents: 5_000, endBalanceCents: 4_000 };
+    render(<DayDetailPanel day={past} today={AFTER} thresholdCents={THRESHOLD} onClose={vi.fn()} onAddTransaction={vi.fn()} onEntryClick={vi.fn()} />);
+    const dialog = screen.getByRole('dialog');
+    expect(chipIn(dialog, 'Streaming bill')).not.toHaveAttribute('data-danger');
+    expect(within(dialog).getByTitle('Projected end-of-day balance')).toHaveClass('text-slate-600');
+  });
+});
+
 describe('EntryChip — parsed bank descriptions', () => {
   const display = {
     title: 'Hy-Vee', method: 'Card', location: 'Maple Groves, KS', recurring: false, parsed: true,

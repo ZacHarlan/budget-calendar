@@ -124,7 +124,7 @@ export function ShopLocalPage({ onOpenSettings, demo = false }: { onOpenSettings
       {page.comingUp.length > 0 && <ComingUpSection deals={page.comingUp} busy={page.busy} onAddToList={page.addToList} />}
 
       {/* 1. Overview */}
-      <section aria-label="Overview" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <section aria-label="Overview" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <StatTile
           label="Spending analyzed"
           value={money.abs(analyzed)}
@@ -186,6 +186,7 @@ export function ShopLocalPage({ onOpenSettings, demo = false }: { onOpenSettings
           <li><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: SPLIT_COLORS.none }} />No local alternative found {money.abs(summary.split.withoutAlternativeCents)}</li>
         </ul>
         <p className="mt-2 text-xs text-slate-500">Only purchases with an itemized receipt or Amazon order count here; store charges without one aren’t broken down by product.</p>
+        <div className="relative overflow-x-auto">
         <table className="mt-3 w-full text-sm">
           <caption className="sr-only">Where it was bought</caption>
           <thead>
@@ -209,6 +210,7 @@ export function ShopLocalPage({ onOpenSettings, demo = false }: { onOpenSettings
             ))}
           </tbody>
         </table>
+        </div>
       </Card>
 
       {/* 3. Best opportunities */}
@@ -276,6 +278,7 @@ export function ShopLocalPage({ onOpenSettings, demo = false }: { onOpenSettings
         {repeats.length === 0 ? (
           <p className="text-sm text-slate-500">Nothing yet: a year of something needs at least three purchases spread over two months or more.</p>
         ) : (
+          <div className="relative overflow-x-auto">
           <table className="w-full text-sm">
             <caption className="sr-only">Repeat purchases with local options</caption>
             <thead>
@@ -297,6 +300,7 @@ export function ShopLocalPage({ onOpenSettings, demo = false }: { onOpenSettings
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </Card>
 
@@ -360,6 +364,7 @@ export function ShopLocalPage({ onOpenSettings, demo = false }: { onOpenSettings
             {page.list.actedOn.cents > 0 && ` (${money.abs(page.list.actedOn.cents)} in charges you confirmed)`}.
           </p>
         )}
+        <div className="relative overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">Local shopping by month</caption>
           <thead>
@@ -383,6 +388,7 @@ export function ShopLocalPage({ onOpenSettings, demo = false }: { onOpenSettings
               ))}
           </tbody>
         </table>
+        </div>
       </Card>
     </main>
   );

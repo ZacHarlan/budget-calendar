@@ -122,6 +122,7 @@ function Review({ review, level }: { review: YearInReview; level: (cents: number
       </Card>
 
       <Card title="Month by month">
+        <div className="relative overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
@@ -151,6 +152,7 @@ function Review({ review, level }: { review: YearInReview; level: (cents: number
             ))}
           </tbody>
         </table>
+        </div>
         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
           <span className="flex items-center gap-1.5">
             <span className="inline-block h-2 w-3 rounded-sm" style={{ backgroundColor: INCOME_COLOR }} />
@@ -173,7 +175,7 @@ function Review({ review, level }: { review: YearInReview; level: (cents: number
         </p>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title="Biggest stores">
           {review.stores.length === 0 ? (
             <p className="text-sm text-slate-500">No spending this year.</p>

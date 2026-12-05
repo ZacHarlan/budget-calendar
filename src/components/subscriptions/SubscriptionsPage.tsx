@@ -32,7 +32,7 @@ export function SubscriptionsPage({ filter }: { filter: AccountFilter }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatTile label="Running" value={String(running.length)} note={running.length === 1 ? 'subscription' : 'subscriptions'} />
         <StatTile label="Per month" value={money.abs(monthlyCents)} note="what they cost together" />
         <StatTile label="Per year" value={money.abs(Math.round(monthlyCents * 12))} />
@@ -154,7 +154,7 @@ export function SubscriptionsPage({ filter }: { filter: AccountFilter }) {
               : 'No subscriptions found. They appear after the same price is charged on a steady rhythm a few times.'}
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">

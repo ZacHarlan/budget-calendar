@@ -127,7 +127,7 @@ export function AppHeader(props: AppHeaderProps) {
         </nav>
 
         <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 sm:flex-none">
-          <AccountPicker accounts={props.accounts} filter={props.filter} label={props.filterLabel} onChange={props.onFilterChange} />
+          <AccountPicker accounts={props.accounts} filter={props.filter} label={props.filterLabel} onChange={props.onFilterChange} onManage={props.onManageAccounts} />
           <button
             type="button"
             onClick={props.onSyncBank}
@@ -180,7 +180,20 @@ export function AppHeader(props: AppHeaderProps) {
  * as the selection; its panel has All combined, a box per account (tick
  * several) and "Only" to see just one. At least one stays ticked.
  */
-function AccountPicker({ accounts, filter, label, onChange }: { accounts: Account[]; filter: AccountFilter; label: string; onChange: (filter: AccountFilter) => void }) {
+function AccountPicker({
+  accounts,
+  filter,
+  label,
+  onChange,
+  onManage,
+}: {
+  accounts: Account[];
+  filter: AccountFilter;
+  label: string;
+  onChange: (filter: AccountFilter) => void;
+  /** Opens the Accounts dialog (rename, type, delete): where the names are seen is where they're changed. */
+  onManage: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -262,6 +275,17 @@ function AccountPicker({ accounts, filter, label, onChange }: { accounts: Accoun
               );
             })}
           </ul>
+          <div role="separator" className="my-1 border-t border-slate-100" />
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              onManage();
+            }}
+            className="w-full px-3 py-2 text-left text-sm text-indigo-700 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none"
+          >
+            Rename or manage accounts…
+          </button>
         </div>
       )}
     </div>
@@ -320,7 +344,7 @@ function MoreMenu({ items, demo }: { items: { label: string; onSelect: () => voi
               <div role="separator" className="my-1 border-t border-slate-100" />
               <button type="button" role="menuitemcheckbox" aria-checked={demo.on} onClick={() => choose(demo.toggle)} className={item} title="Switch to a made-up household, to show the app to someone">
                 Demo mode
-                <span aria-hidden className={`text-xs font-semibold ${demo.on ? 'text-amber-700' : 'text-slate-400'}`}>
+                <span aria-hidden className={`text-xs font-semibold ${demo.on ? 'text-amber-700' : 'text-slate-500'}`}>
                   {demo.on ? 'On' : 'Off'}
                 </span>
               </button>

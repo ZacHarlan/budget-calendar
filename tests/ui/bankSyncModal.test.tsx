@@ -93,7 +93,7 @@ describe('BankSyncModal', () => {
     await bankSync.fetchPreview(new URLSearchParams());
     await bankSync.syncFetched({ 'ACT-1': { kind: 'create' }, 'ACT-2': { kind: 'skip' } });
     render(<BankSyncModal accounts={[]} onClose={vi.fn()} />);
-    expect(await screen.findByText(/Last manual sync: .* 1 imported/)).toBeInTheDocument();
+    expect(await screen.findByText(/Last sync: .* — 1 new transaction$/)).toBeInTheDocument();
   });
 
   test('when the bank isn’t connected, says where to connect it', async () => {

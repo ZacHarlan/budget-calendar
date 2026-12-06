@@ -7,6 +7,7 @@
     @apply antialiased;
   }
   body {
-    @apply bg-slate-100 text-slate-900;
+    /* slate-50, not 100: grey help text (slate-500) on the page itself then meets WCAG AA contrast (4.5:1). */
+    @apply bg-slate-50 text-slate-900;
   }
 }

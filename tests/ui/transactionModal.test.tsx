@@ -67,7 +67,7 @@ describe('TransactionModal — add', () => {
     );
     await user.type(screen.getByPlaceholderText(/electric bill/i), 'Refund');
     await user.type(screen.getByPlaceholderText('0.00'), '20');
-    await user.click(screen.getByRole('radio', { name: 'credit' }));
+    await user.click(screen.getByRole('radio', { name: 'Money in' }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(async () => expect(await db.transactions.count()).toBe(1));

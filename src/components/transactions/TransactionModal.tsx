@@ -159,7 +159,7 @@ export function TransactionModal({ mode, accounts, defaultAccountId, onClose }: 
                   role="radio"
                   aria-checked={type === t}
                   onClick={() => setType(t)}
-                  className={`flex-1 px-2 py-1.5 text-sm font-medium capitalize ${
+                  className={`flex-1 px-2 py-1.5 text-sm font-medium ${
                     type === t
                       ? t === 'credit'
                         ? 'bg-emerald-600 text-white'
@@ -167,7 +167,7 @@ export function TransactionModal({ mode, accounts, defaultAccountId, onClose }: 
                       : 'bg-white text-slate-600 hover:bg-slate-50'
                   }`}
                 >
-                  {t}
+                  {t === 'credit' ? 'Money in' : 'Money out'}
                 </button>
               ))}
             </div>

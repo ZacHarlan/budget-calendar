@@ -74,7 +74,7 @@ function MonthRow({ month, scale, threshold }: { month: ForecastMonth; scale: nu
       <td className={`py-1.5 text-right tabular-nums ${short ? 'font-semibold text-rose-700' : 'text-slate-500'}`}>
         {short && <span aria-hidden="true">⚠ </span>}
         {signed(month.lowBalanceCents)}
-        <span className="ml-1 text-xs text-slate-400">{formatShortDate(month.lowDate)}</span>
+        <span className="ml-1 text-xs text-slate-500">{formatShortDate(month.lowDate)}</span>
       </td>
     </tr>
   );
@@ -108,7 +108,7 @@ function RecurringList({
               />
               <span className="min-w-0 flex-1">
                 <span className="truncate text-slate-800">{item.description}</span>
-                <span className="ml-2 text-xs text-slate-400">
+                <span className="ml-2 text-xs text-slate-500">
                   {item.cadenceLabel} · seen {item.occurrences}×{item.confidence < 0.75 ? ' · less certain' : ''}
                 </span>
               </span>
@@ -206,7 +206,7 @@ export function ForecastPage({ filter }: { filter: AccountFilter }) {
                 ? 'All accounts together, debts included — a net-worth view. Pick a checking account in the header to see overdraft risk. '
                 : 'This account is owed (a card, loan or line of credit): its balance is what is left to pay, so a low point is not an overdraft. '}
             What is expected in and out, based on what actually repeats in your history. Tick an item to include it; the figures update as you
-            choose. Saving adds them as recurring entries so the calendar shows them too.
+            choose, then add them to the calendar to see them there too.
           </p>
         </div>
         <label className="flex items-center gap-2 text-sm text-slate-600">
@@ -309,7 +309,7 @@ export function ForecastPage({ filter }: { filter: AccountFilter }) {
                 <span className="inline-block h-2 w-3 rounded-sm" style={{ backgroundColor: SPENDING_COLOR }} />
                 Expected out
               </span>
-              <span className="text-slate-400">In and Out include the averages that have no fixed date — about {money(irregular.incomeCentsPerMonth)}/month of irregular income and{' '}
+              <span className="text-slate-500">In and Out include the averages that have no fixed date — about {money(irregular.incomeCentsPerMonth)}/month of irregular income and{' '}
                 {money(irregular.spendCentsPerMonth)}/month of everyday spending — groceries, meals, shopping — averaged from the last 90 days, because bills alone would show a surplus you never see. Occasions count on their own days, not in that average. Cards &amp; transfers are card and loan payments and moves between your own accounts: not spending, but they move the balance, so Net = In − Out + Cards &amp; transfers. This month adds what already happened (so far) to what is still expected from tomorrow on.</span>
             </p>
           </Card>

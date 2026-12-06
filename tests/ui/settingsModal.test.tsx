@@ -39,7 +39,7 @@ describe('SettingsModal — chat instructions', () => {
     await saveSettings({ lowBalanceThresholdCents: 25_000 });
     const user = userEvent.setup();
     const onClose = vi.fn();
-    render(<SettingsModal onClose={onClose} />);
+    render(<SettingsModal onClose={onClose} section="chat" />);
     const box = await screen.findByRole('textbox', { name: 'Chat instructions' });
     expect(await screen.findByText(/The app's built-in instructions/)).toBeInTheDocument();
     await user.type(box, 'Be blunt. We are saving for a house.');
@@ -53,7 +53,7 @@ describe('SettingsModal — AI prompts', () => {
   test('each job’s prompt opens on its built-in text with the rules shown; an edit is saved, and Reset puts the built-in back', async () => {
     const user = userEvent.setup();
     const closed = vi.fn();
-    const { unmount } = render(<SettingsModal onClose={closed} />);
+    const { unmount } = render(<SettingsModal onClose={closed} section="ai" />);
     await user.click(await screen.findByText('Report write-up'));
     const editor = screen.getByLabelText('Report write-up prompt') as HTMLTextAreaElement;
     expect(editor.value).toMatch(/^You are a careful personal-finance analyst/);
@@ -71,7 +71,7 @@ describe('SettingsModal — AI prompts', () => {
 
     unmount();
     closed.mockClear();
-    render(<SettingsModal onClose={closed} />);
+    render(<SettingsModal onClose={closed} section="ai" />);
     await user.click(await screen.findByText(/^Report write-up/));
     expect(screen.getByLabelText('Report write-up prompt')).toHaveValue('Write for a teenager.');
     await user.click(screen.getByRole('button', { name: 'Reset to built-in' }));
@@ -84,7 +84,7 @@ describe('SettingsModal — AI prompts', () => {
   test('a prompt left as built is not saved, so it keeps following the built-in one', async () => {
     const user = userEvent.setup();
     const closed = vi.fn();
-    render(<SettingsModal onClose={closed} />);
+    render(<SettingsModal onClose={closed} section="ai" />);
     await user.click(await screen.findByText('Reading receipts'));
     await user.type(screen.getByLabelText('Reading receipts prompt'), ' ');
     await user.clear(screen.getByLabelText('Low balance threshold ($)'));
@@ -99,7 +99,7 @@ describe('SettingsModal — AI prompts', () => {
 describe('SettingsModal — email alerts', () => {
   test('not set up: two plain steps — the link, then the address and app password typed right here', async () => {
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="email" />);
     expect(await screen.findByText(/Set up in two steps/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Google app passwords' })).toHaveAttribute('href', 'https://myaccount.google.com/apppasswords');
     expect(screen.queryByRole('button', { name: 'Connect Gmail' })).not.toBeInTheDocument();
@@ -128,7 +128,7 @@ describe('SettingsModal — email alerts', () => {
 
   test('lines added to .env by hand are picked up by Check again', async () => {
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="email" />);
     await screen.findByText(/Set up in two steps/);
     await writeEnv('GMAIL_ADDRESS=pat@example.com\nGMAIL_APP_PASSWORD=abcd efgh ijkl mnop\n');
     await user.click(screen.getByRole('button', { name: 'Check again' }));
@@ -139,7 +139,7 @@ describe('SettingsModal — email alerts', () => {
     await writeEnv('GMAIL_ADDRESS=pat@example.com\nGMAIL_APP_PASSWORD=wrongwrongwrongw\n');
     smtpUpstream.fail = { code: 'EAUTH', responseCode: 535 };
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="email" />);
     await user.click(await screen.findByRole('button', { name: 'Send test email' }));
     expect((await screen.findAllByText(/didn't accept the app password/)).length).toBeGreaterThan(0);
   });
@@ -147,7 +147,7 @@ describe('SettingsModal — email alerts', () => {
   test('with nothing changed, Connect Gmail goes straight to Google and saves nothing', async () => {
     await writeEnv('GOOGLE_CLIENT_ID=client\n');
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="email" />);
     await user.click(await screen.findByRole('button', { name: 'Connect Gmail' }));
     await waitFor(() => expect(navigation.leaveAppFor).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/accounts\.google\.com\//)));
     expect((await getSettings()).alerts).toBeUndefined();
@@ -156,7 +156,7 @@ describe('SettingsModal — email alerts', () => {
   test('REGRESSION: with changes on screen, the button says it saves them — and does, before leaving', async () => {
     await writeEnv('GOOGLE_CLIENT_ID=client\n');
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="email" />);
     await user.click(await screen.findByRole('checkbox', { name: /Email me when something needs attention/ }));
     expect(screen.queryByRole('button', { name: 'Connect Gmail' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Save & connect Gmail' }));
@@ -168,7 +168,7 @@ describe('SettingsModal — email alerts', () => {
     await writeEnv('GOOGLE_CLIENT_ID=client\n');
     window.history.replaceState(null, '', '/?demo');
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="email" />);
     await user.click(await screen.findByRole('button', { name: 'Connect Gmail' }));
     await waitFor(() => expect(navigation.leaveAppFor).toHaveBeenCalled());
     const state = new URL(navigation.leaveAppFor.mock.calls[0]![0] as string).searchParams.get('state');
@@ -186,7 +186,7 @@ describe('SettingsModal — email alerts', () => {
     };
     const user = userEvent.setup();
     const onClose = vi.fn();
-    render(<SettingsModal onClose={onClose} />);
+    render(<SettingsModal onClose={onClose} section="email" />);
     expect(await screen.findByText('pat@example.com')).toBeInTheDocument();
 
     await user.click(screen.getByRole('checkbox', { name: /Email me when something needs attention/ }));
@@ -208,7 +208,7 @@ describe('SettingsModal — email alerts', () => {
   test('saving keeps what was chosen', async () => {
     await writeEnv('GOOGLE_CLIENT_ID=client\nGMAIL_REFRESH_TOKEN=rt\nGMAIL_ADDRESS=pat@example.com\n');
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="email" />);
     await user.click(await screen.findByRole('checkbox', { name: /Email me when something needs attention/ }));
     await user.click(screen.getByRole('checkbox', { name: /Bills due tomorrow/ }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Send from' }), '6');
@@ -227,7 +227,7 @@ describe('SettingsModal — email alerts', () => {
       return Response.json({ id: 'm' });
     };
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="email" />);
     await user.dblClick(await screen.findByRole('button', { name: 'Send test email' }));
     expect(await screen.findByText('Test email sent — check your inbox.')).toBeInTheDocument();
     expect(sends).toBe(1);
@@ -236,7 +236,7 @@ describe('SettingsModal — email alerts', () => {
   test('REGRESSION: an address the server would refuse is refused on screen first', async () => {
     await writeEnv('GOOGLE_CLIENT_ID=client\nGMAIL_REFRESH_TOKEN=rt\nGMAIL_ADDRESS=pat@example.com\n');
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="email" />);
     await user.click(await screen.findByRole('checkbox', { name: /Email me when something needs attention/ }));
     // Passes a loose "x@y.z" check, but is not a sendable address.
     await user.type(screen.getByRole('textbox', { name: 'Add an email address' }), 'me@example..com');
@@ -248,7 +248,7 @@ describe('SettingsModal — email alerts', () => {
   test('refuses a malformed recipient before saving or sending', async () => {
     await writeEnv('GOOGLE_CLIENT_ID=client\nGMAIL_REFRESH_TOKEN=rt\nGMAIL_ADDRESS=pat@example.com\n');
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="email" />);
     await user.click(await screen.findByRole('checkbox', { name: /Email me when something needs attention/ }));
     await user.type(screen.getByRole('textbox', { name: 'Add an email address' }), 'not-an-address');
     // The bad one is named, whichever button was used.
@@ -267,7 +267,7 @@ describe('SettingsModal — email alerts', () => {
     await writeEnv('GMAIL_ADDRESS=pat@example.com\nGMAIL_APP_PASSWORD=abcd efgh ijkl mnop\n');
     const user = userEvent.setup();
     const onClose = vi.fn();
-    const { unmount } = render(<SettingsModal onClose={onClose} />);
+    const { unmount } = render(<SettingsModal onClose={onClose} section="email" />);
     await user.click(await screen.findByRole('checkbox', { name: /Email me when something needs attention/ }));
     expect(screen.getByText(/Nobody added yet: alerts go to pat@example\.com/)).toBeInTheDocument();
 
@@ -293,7 +293,7 @@ describe('SettingsModal — email alerts', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(async () => expect((await getSettings()).alerts?.recipients).toEqual(['pat@example.com', 'partner@example.com']));
     unmount();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="email" />);
     const again = await screen.findByRole('list', { name: 'Recipients' });
     expect(within(again).getAllByRole('listitem')).toHaveLength(2);
   });
@@ -302,7 +302,7 @@ describe('SettingsModal — email alerts', () => {
     await writeEnv('GOOGLE_CLIENT_ID=client\nGMAIL_REFRESH_TOKEN=rt\nGMAIL_ADDRESS=pat@example.com\n');
     googleUpstream.handler = async () => new Response('', { status: 200 });
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="email" />);
     await user.click(await screen.findByRole('button', { name: 'Disconnect' }));
     expect(await screen.findByRole('button', { name: 'Connect Gmail' })).toBeInTheDocument();
   });
@@ -380,7 +380,7 @@ describe('SettingsModal — categorize on sync', () => {
   test('is on by default and can be switched off', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
-    render(<SettingsModal onClose={onClose} />);
+    render(<SettingsModal onClose={onClose} section="ai" />);
     const toggle = await screen.findByRole('checkbox', { name: /Categorize new transactions automatically/ });
     await waitFor(() => expect(toggle).toBeChecked());
 
@@ -396,7 +396,7 @@ describe('SettingsModal — AI model', () => {
     fakeAi.client = { model: 'anthropic.claude-opus-5', callTool: async () => { throw new Error('not used'); } };
     bedrockUpstream.handler = async () => Response.json({ data: ['anthropic.claude-opus-5', 'anthropic.claude-opus-5-5', 'amazon.titan-text'].map((id) => ({ id })) });
     const user = userEvent.setup();
-    const { unmount } = render(<SettingsModal onClose={vi.fn()} />);
+    const { unmount } = render(<SettingsModal onClose={vi.fn()} section="ai" />);
 
     const picker = await screen.findByRole('combobox', { name: 'AI model' });
     await screen.findByRole('option', { name: 'Claude Opus 5.5' });
@@ -406,7 +406,7 @@ describe('SettingsModal — AI model', () => {
     await waitFor(async () => expect((await getSettings()).aiModel).toBe('anthropic.claude-opus-5-5'));
 
     unmount();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="ai" />);
     const again = await screen.findByRole('combobox', { name: 'AI model' });
     await waitFor(() => expect(again).toHaveValue('anthropic.claude-opus-5-5'));
     await user.selectOptions(again, '');
@@ -415,7 +415,7 @@ describe('SettingsModal — AI model', () => {
   });
 
   test('without a Bedrock token it says what to add, and still offers the default', async () => {
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="ai" />);
     expect(await screen.findByText(/Connect an AI service in Settings/)).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'AI model' })).toHaveValue('');
     expect(bedrockUpstream.calls).toHaveLength(0);
@@ -428,7 +428,7 @@ describe('SettingsModal — AI connection', () => {
   test('pick a service, paste its key: saved to .env, checked, and its models listed — the key is never shown again', async () => {
     bedrockUpstream.handler = async () => Response.json({ data: ['anthropic.claude-opus-5', 'anthropic.claude-opus-5-5', 'amazon.titan-text'].map((id) => ({ id })) });
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="ai" />);
     expect(await screen.findByText(/not set up — AI reports, the chat and receipt reading need one/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('radio', { name: 'Amazon Bedrock (Claude)' }));
@@ -457,7 +457,7 @@ describe('SettingsModal — AI connection', () => {
   test('REGRESSION: a service with no key saved can’t be switched to without one — the connected one keeps working', async () => {
     await writeEnv('AI_PROVIDER=bedrock\nAWS_BEARER_TOKEN_BEDROCK=ABSKsavedbedrockkey0123456789\n');
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="ai" />);
     await screen.findByText('Amazon Bedrock (Claude), using Claude Opus 5.');
     await user.click(screen.getByRole('radio', { name: 'OpenAI' }));
     expect(screen.getByRole('button', { name: 'Use this service' })).toBeDisabled();
@@ -471,7 +471,7 @@ describe('SettingsModal — AI connection', () => {
     bedrockUpstream.handler = async () => Response.json({ data: [{ id: 'anthropic.claude-opus-5-5' }] });
     const onClose = vi.fn();
     const user = userEvent.setup();
-    render(<SettingsModal onClose={onClose} />);
+    render(<SettingsModal onClose={onClose} section="ai" />);
     const region = await screen.findByLabelText('AWS region');
     await waitFor(() => expect(region).toHaveValue('us-east-2'));
     expect(screen.getByRole('button', { name: 'Use this service' })).toBeDisabled();
@@ -490,7 +490,7 @@ describe('SettingsModal — AI connection', () => {
   test('REGRESSION: with nothing set up, the recommended service is offered — not the server’s fallback; a refused key is said so at once', async () => {
     bedrockUpstream.handler = async () => new Response('{}', { status: 403 });
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="ai" />);
     await screen.findByText(/not set up/);
     expect(screen.getByRole('radio', { name: /Anthropic API/ })).toBeChecked();
 
@@ -507,7 +507,7 @@ describe('SettingsModal — which accounts to watch', () => {
     await createAccount({ name: 'Checking', startingBalanceCents: 300_000, startingBalanceDate: '2026-09-01', createdAt: '' });
     const card = await createAccount({ name: 'Northwind Card', kind: 'debt', startingBalanceCents: -50_000, startingBalanceDate: '2026-09-01', createdAt: '' });
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="email" />);
     await user.click(await screen.findByRole('checkbox', { name: /Email me when something needs attention/ }));
 
     const cash = await screen.findByRole('group', { name: 'Checking & savings' });
@@ -523,7 +523,7 @@ describe('SettingsModal — which accounts to watch', () => {
 test('the Monday AI check-in is a separate choice, only with the Monday summary', async () => {
   await writeEnv('GMAIL_ADDRESS=pat@example.com\nGMAIL_APP_PASSWORD=abcd efgh ijkl mnop\n');
   const user = userEvent.setup();
-  render(<SettingsModal onClose={vi.fn()} />);
+  render(<SettingsModal onClose={vi.fn()} section="email" />);
   await user.click(await screen.findByRole('checkbox', { name: /Email me when something needs attention/ }));
   const checkIn = screen.getByRole('checkbox', { name: /With an AI check-in/ });
   expect(checkIn).not.toBeChecked(); // off unless chosen: it is a model call a week

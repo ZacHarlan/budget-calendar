@@ -97,7 +97,7 @@ export function OccasionsCard() {
                 <span className="min-w-0 flex-1 font-medium text-slate-800">{row.name}</span>
                 <span className="text-slate-600">
                   {MONTHS[row.month - 1]} {row.day}
-                  <span className="ml-1 text-xs text-slate-400">
+                  <span className="ml-1 text-xs text-slate-500">
                     {whenLabel(row.daysAway)}
                     {row.fundMonth ? ` · ${row.saved ? 'saved' : 'set aside'} in ${monthName(row.fundMonth)}` : ''}
                   </span>

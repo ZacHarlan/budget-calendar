@@ -8,7 +8,7 @@ export function DesktopFields() {
     <div className="flex flex-col gap-1">
       <label className="flex items-center gap-2 text-sm text-slate-700">
         <input type="checkbox" checked={info.openAtLogin ?? true} onChange={(event) => void setOpenAtLogin(event.target.checked)} />
-        Open Budget Calendar when I log in (it starts in the menu bar, so syncs and emails keep going)
+        Open Budget Calendar when I log in (it runs quietly in the background, so syncs and emails keep going)
       </label>
       {error && (
         <p role="alert" className="text-xs text-rose-700">

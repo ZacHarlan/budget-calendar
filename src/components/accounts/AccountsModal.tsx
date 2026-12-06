@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Account } from '../../types';
 import { useMutations } from '../../hooks/useMutations';
+import { formatFullDate } from '../../services/dateUtils';
 import { useMoney } from '../ui/useMoney';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Modal } from '../ui/Modal';
@@ -14,6 +15,8 @@ interface AccountsModalProps {
   onClose: () => void;
   /** Accounts come only from the bank: this opens Sync bank. */
   onAddFromBank: () => void;
+  /** Opens Settings › Bank (shown when there are no accounts yet). */
+  onOpenBankSettings?: () => void;
 }
 
 /**
@@ -22,7 +25,7 @@ interface AccountsModalProps {
  * accounts by hand — a new account is added in SimpleFIN Bridge and arrives
  * with the next Sync bank.
  */
-export function AccountsModal({ accounts, onClose, onAddFromBank }: AccountsModalProps) {
+export function AccountsModal({ accounts, onClose, onAddFromBank, onOpenBankSettings }: AccountsModalProps) {
   const money = useMoney();
   const mutations = useMutations();
   const [editing, setEditing] = useState<Account | null>(null);
@@ -34,7 +37,7 @@ export function AccountsModal({ accounts, onClose, onAddFromBank }: AccountsModa
     return (
       <ConfirmDialog
         title="Delete account"
-        message={`Delete "${deleting.name}" and ALL of its data — every transaction, recurring rule, and exception? This cannot be undone.`}
+        message={`Delete "${deleting.name}" and everything in it — every transaction, recurring rule and change to one? This can’t be undone.`}
         confirmLabel="Delete account"
         onCancel={() => setDeleting(null)}
         onConfirm={async () => {
@@ -81,9 +84,10 @@ export function AccountsModal({ accounts, onClose, onAddFromBank }: AccountsModa
   return (
     <Modal title="Accounts" onClose={onClose}>
       {accounts.length === 0 ? (
-        <p className="py-6 text-center text-sm text-slate-500">
-          No accounts yet. Connect your bank (Settings › Bank, then Sync bank), or import a file your bank's website lets you download (OFX, QFX or QBO).
-        </p>
+        <div className="flex flex-col items-center gap-2 py-6 text-center text-sm text-slate-500">
+          <p>No accounts yet. Connect your bank, then click Sync bank — or import a file your bank&apos;s website lets you download (OFX, QFX or QBO).</p>
+          {onOpenBankSettings && <SecondaryButton onClick={onOpenBankSettings}>Connect your bank</SecondaryButton>}
+        </div>
       ) : (
         <ul className="flex max-h-96 flex-col gap-2 overflow-y-auto">
           {accounts.map((account) => (
@@ -95,7 +99,7 @@ export function AccountsModal({ accounts, onClose, onAddFromBank }: AccountsModa
                   <span className={`tabular-nums ${account.startingBalanceCents < 0 ? 'text-rose-600' : ''}`}>
                     {money.cents(account.startingBalanceCents)}
                   </span>{' '}
-                  as of {account.startingBalanceDate}
+                  as of {formatFullDate(account.startingBalanceDate)}
                 </p>
               </div>
               <div className="flex gap-1">

@@ -136,7 +136,7 @@ export function EntryChip({ entry, today, danger = false, onClick, compact = fal
       <span className="min-w-0 flex-1 truncate text-slate-700">
         {name}
         {showContext && (category ?? display?.detail ?? display?.location) && (
-          <span className="ml-1.5 text-slate-400">{category ?? display?.detail ?? display?.location ?? ''}</span>
+          <span className="ml-1.5 text-slate-500">{category ?? display?.detail ?? display?.location ?? ''}</span>
         )}
       </span>
       <span className={`shrink-0 font-medium tabular-nums ${style.amount}`}>

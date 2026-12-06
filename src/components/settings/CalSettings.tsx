@@ -98,6 +98,14 @@ export function CalPicture() {
   const [confirmAll, setConfirmAll] = useState(false);
   const item = (slot: CalMediaSlot) => pictures.media.find((each) => each.slot === slot);
   const photo = item('photo');
+  const clipCount = pictures.clipSlots.filter(({ slot }) => item(slot)).length;
+  /** Folded away until wanted; open once any clip is there (and stays as the person leaves it). */
+  const [clipsOpen, setClipsOpen] = useState(false);
+  const [clipsSeen, setClipsSeen] = useState(false);
+  if (clipCount > 0 && !clipsSeen) {
+    setClipsSeen(true);
+    setClipsOpen(true);
+  }
   const problemFor = (slot: CalMediaSlot | 'all') => pictures.problem?.slot === slot && <p role="alert" className="text-xs text-rose-700">{pictures.problem.message}</p>;
 
   const copy = async (slot: CalClipSlot, text: string) => {
@@ -139,12 +147,19 @@ export function CalPicture() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <p className="text-xs text-slate-600">
+      <details
+        open={clipsOpen}
+        onToggle={(event) => setClipsOpen(event.currentTarget.open)}
+        className="flex flex-col gap-2"
+      >
+        <summary className="cursor-pointer text-sm font-medium text-slate-800">
+          Moving clips (optional){clipCount > 0 ? ` · ${clipCount} of ${pictures.clipSlots.length} uploaded` : ''}
+        </summary>
+        <p className="mt-2 text-xs text-slate-600">
           Clips: give an image-to-video service your photo and the text for each one, then upload what it makes — MP4 (H.264) or WebM, 10 seconds
           or less, up to 15 MB. Each should start and end on the photo, so it loops without a jump. Any slot left empty shows the still photo.
         </p>
-        <ul aria-label="Cal’s clips" className="flex flex-col gap-2">
+        <ul aria-label="Cal’s clips" className="mt-2 flex flex-col gap-2">
           {pictures.clipSlots.map(({ slot, label, when, prompt }) => {
             const clip = item(slot);
             return (
@@ -174,7 +189,7 @@ export function CalPicture() {
             );
           })}
         </ul>
-      </div>
+      </details>
 
       {pictures.media.length > 0 &&
         (confirmAll ? (

@@ -56,6 +56,8 @@ describe('RPC validation upholds the domain invariants', () => {
     const { status, body } = await rpc('createAccount', account);
     expect(status).toBe(400);
     expect(body.code).toBe('invalid-request');
+    // People get a sentence with something to do — never zod's words or a field path like args.0.name.
+    expect(body.message).toBe('Something in that couldn’t be used. Check what you entered and try again.');
     expect(await db.accounts.count()).toBe(0);
   });
 

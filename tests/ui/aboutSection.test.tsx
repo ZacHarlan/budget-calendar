@@ -23,7 +23,7 @@ beforeEach(async () => {
 test('Settings › About: the version and the data folder; Copy diagnostics copies the report and shows what was copied', async () => {
   // userEvent stands in its own clipboard.
   const user = userEvent.setup();
-  render(<SettingsModal onClose={vi.fn()} />);
+  render(<SettingsModal onClose={vi.fn()} section="about" />);
   expect(await screen.findByText(APP_VERSION)).toBeInTheDocument();
   expect(screen.getByText(dirname((await getTestBackend()).envPath))).toBeInTheDocument();
 
@@ -37,7 +37,7 @@ test('Settings › About: the version and the data folder; Copy diagnostics copi
 test('REGRESSION: when About can’t be loaded it says so (and offers to try again) — never “Checking…” for ever', async () => {
   vi.mocked(aboutRepo.getAbout).mockRejectedValueOnce(new Error('Budget Calendar isn’t answering. If it was closed, open it again.'));
   const user = userEvent.setup();
-  render(<SettingsModal onClose={vi.fn()} />);
+  render(<SettingsModal onClose={vi.fn()} section="about" />);
   expect(await screen.findByText(/About couldn’t be loaded: Budget Calendar isn’t answering/)).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByText(APP_VERSION)).toBeInTheDocument();

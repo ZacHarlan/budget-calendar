@@ -1,4 +1,5 @@
 import type { CalendarEntry, DayData, ISODate } from '../../types';
+import { formatWeekdayMonth } from '../../services/dateUtils';
 import { useMoney } from '../ui/useMoney';
 import { BalanceBadge } from './BalanceBadge';
 import { EntryChip } from './EntryChip';
@@ -44,7 +45,6 @@ export function DayCell({
     <div
       role="gridcell"
       aria-selected={isFocused}
-      aria-label={`${day.date}, ${day.entries.length} transactions`}
       data-date={day.date}
       tabIndex={isFocused ? 0 : -1}
       onFocus={onSelect}
@@ -59,20 +59,24 @@ export function DayCell({
         }
       }}
       className={`flex min-h-[7.5rem] cursor-pointer flex-col border-b border-r border-slate-200 p-1 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 ${
-        day.inMonth ? 'bg-white hover:bg-indigo-50/40' : 'bg-slate-50/70 text-slate-400 hover:bg-slate-100/70'
+        day.inMonth ? 'bg-white hover:bg-indigo-50/40' : 'bg-slate-50/70 text-slate-500 hover:bg-slate-100/70'
       }`}
     >
       <div className="mb-1 flex items-center justify-between px-0.5">
         <span
           className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
-            isToday ? 'bg-indigo-600 text-white' : day.inMonth ? 'text-slate-700' : 'text-slate-400'
+            isToday ? 'bg-indigo-600 text-white' : day.inMonth ? 'text-slate-700' : 'text-slate-500'
           }`}
         >
+          {/* The cell is named by what it shows (WCAG 2.5.3: voice control users say "29"), with the rest for screen readers. */}
+          <span className="sr-only">{formatWeekdayMonth(day.date)} </span>
           {dayNumber}
+          <span className="sr-only">{`, ${day.entries.length} ${day.entries.length === 1 ? 'entry' : 'entries'}`}</span>
         </span>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-hidden">
+      {/* 4px apart: entries are 20px tall, and WCAG 2.2 wants a 24px target or that much room around it. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-hidden">
         {day.entries.slice(0, MAX_VISIBLE_CHIPS).map((entry, i) => (
           <EntryChip
             key={
@@ -103,7 +107,7 @@ export function DayCell({
       <div className="mt-1 flex items-center justify-between border-t border-slate-100 px-0.5 pt-1 text-[11px]">
         <span
           className={`tabular-nums ${
-            day.netCents === 0 ? 'text-slate-400' : day.netCents > 0 ? 'text-emerald-700' : 'text-rose-600'
+            day.netCents === 0 ? 'text-slate-500' : day.netCents > 0 ? 'text-emerald-700' : 'text-rose-600'
           }`}
           title="Day net (credits − debits)"
         >

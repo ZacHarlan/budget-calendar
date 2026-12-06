@@ -137,7 +137,7 @@ function toAiError(error: unknown, model: string, service: Service): AiError {
   }
   if (error instanceof Anthropic.APIConnectionError) return new AiError('network', service.network);
   if (error instanceof Anthropic.APIError) return new AiError('upstream', `${name} had a problem answering just now. Try again in a moment.`);
-  return new AiError('unexpected', 'The analysis hit an unexpected error.');
+  return new AiError('unexpected', 'The AI hit an unexpected problem. Try again.');
 }
 
 /**
@@ -227,9 +227,9 @@ function messagesClient(model: string, client: Pick<Anthropic, 'messages'> | Pic
         }
         addUsage(usage, response.usage);
 
-        if (response.stop_reason === 'refusal') throw new AiError('refusal', 'The model declined to analyze this data.');
+        if (response.stop_reason === 'refusal') throw new AiError('refusal', 'The AI declined to do this one.');
         if (response.stop_reason === 'max_tokens') {
-          throw new AiError('too-long', 'The model ran out of room before finishing. Try a shorter period.');
+          throw new AiError('too-long', 'The AI’s answer was cut off before it finished. Try again.');
         }
 
         const call = response.content.find(

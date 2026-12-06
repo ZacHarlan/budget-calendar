@@ -149,8 +149,8 @@ export function RecurringRuleForm({ accounts, existingRule, defaultAccountId, on
           </Field>
           <Field label="Type">
             <SelectInput value={type} onChange={(e) => setType(e.target.value as 'debit' | 'credit')}>
-              <option value="debit">Debit (money out)</option>
-              <option value="credit">Credit (money in)</option>
+              <option value="debit">Money out</option>
+              <option value="credit">Money in</option>
             </SelectInput>
           </Field>
         </div>

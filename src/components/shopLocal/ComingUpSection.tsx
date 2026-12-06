@@ -28,11 +28,11 @@ export function ComingUpSection({ deals, busy, onAddToList }: { deals: (LocalDea
               </p>
             </div>
             {deal.onList ? (
-              <SecondaryButton disabled aria-label={`${deal.name} is on your list`}>
+              <SecondaryButton disabled aria-label={`On your list: ${deal.name}`}>
                 On your list ✓
               </SecondaryButton>
             ) : (
-              <SecondaryButton disabled={busy} onClick={() => void onAddToList(deal.productId)} aria-label={`Add ${deal.name} to your list`}>
+              <SecondaryButton disabled={busy} onClick={() => void onAddToList(deal.productId)} aria-label={`Add to list: ${deal.name}`}>
                 Add to list
               </SecondaryButton>
             )}

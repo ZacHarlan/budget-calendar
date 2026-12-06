@@ -49,8 +49,8 @@ describe('Plan › Local shopping › Coming up', () => {
     expect(coming).toHaveTextContent(`Usually bought again around ${formatShortDate(addDaysISO(today, 7))} · Its page doesn’t say whether they have it on hand`);
     expect(coming).not.toHaveTextContent(/in stock/i);
 
-    await user.click(within(coming).getByRole('button', { name: `Add ${NAME} to your list` }));
-    expect(await within(coming).findByRole('button', { name: `${NAME} is on your list` })).toBeDisabled();
+    await user.click(within(coming).getByRole('button', { name: `Add to list: ${NAME}` }));
+    expect(await within(coming).findByRole('button', { name: `On your list: ${NAME}` })).toBeDisabled();
     expect(await screen.findByRole('list', { name: 'Stops' })).toHaveTextContent('Fabrikam Feed & Pet');
   }, 30_000);
 });

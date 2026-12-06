@@ -36,6 +36,14 @@ describe('CalendarGrid', () => {
     expect(cell('2026-08-01')).toBeInTheDocument(); // trailing August day
   });
 
+  test('a day is named by what it shows, in words: "Wednesday, July 1, 0 entries" — never an ISO date', () => {
+    renderGrid();
+    // The name starts with the visible number's words around it (voice control users say what they see).
+    expect(screen.getByRole('gridcell', { name: /^Wednesday, July 1 ?, 0 entries/ })).toBe(cell('2026-07-01'));
+    expect(cell('2026-07-01')).not.toHaveAttribute('aria-label');
+    expect(screen.queryByRole('gridcell', { name: /2026-07-01/ })).not.toBeInTheDocument();
+  });
+
   test('arrow keys move day focus; Enter opens the day detail', async () => {
     const user = userEvent.setup();
     const props = renderGrid();

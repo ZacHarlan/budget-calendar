@@ -69,15 +69,30 @@ describe('the first-run welcome', () => {
   test('a bank file brings in the first account, and the welcome carries on (skip AI, skip email) to the calendar', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(within(await step('Your accounts')).getByRole('button', { name: /Import a bank file/ }));
+    const accounts = await step('Your accounts');
+    await user.click(within(accounts).getByRole('button', { name: /Import a bank file/ }));
+    // Nothing is here yet: it says where the file comes from (not "older history", not "the bank sync").
+    expect(within(accounts).getByText(/look for/)).toHaveTextContent(/Download or Export; choose OFX/);
+    expect(within(accounts).queryByText(/Older history/)).not.toBeInTheDocument();
+    // Cancel goes back to the three ways in — it never skips ahead to the next step.
+    await user.click(within(accounts).getByRole('button', { name: 'Cancel' }));
+    expect(within(accounts).getByRole('button', { name: /Import a bank file/ })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'AI (optional)' })).not.toBeInTheDocument();
+
+    await user.click(within(accounts).getByRole('button', { name: /Import a bank file/ }));
     await user.upload(screen.getByLabelText('OFX files'), bankFile());
     await user.click(await screen.findByRole('button', { name: 'Import 2' }));
     // The account is here now; the welcome stays until it's finished.
     expect(await screen.findByText('1 account added: Account (9876).')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Done' }));
+    // One way on: the step's Next (the import's own Done would be a second blue button doing the same).
+    expect(screen.queryByRole('button', { name: 'Done' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
 
     const ai = await step('AI (optional)');
     expect(within(ai).getByText(/pay as you go/)).toBeInTheDocument();
+    // With nothing set up, the key box's hint is the next step, not a warning.
+    expect(within(ai).getByText('Paste an Anthropic API key to connect.')).not.toHaveClass('text-amber-700');
+    expect(within(ai).queryByText(/none is saved/)).not.toBeInTheDocument();
     await user.click(within(ai).getByRole('button', { name: 'Skip this step' }));
     const email = await step('Email alerts (optional)');
     expect(within(email).getByText(/Free — it needs a Gmail account with 2-Step Verification/)).toBeInTheDocument();

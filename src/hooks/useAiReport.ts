@@ -12,7 +12,7 @@ import {
 import { todayISO } from '../services/dateUtils';
 import { summarizeByMerchant } from '../services/merchantTotals';
 import { reportPeriods } from '../services/reportPeriods';
-import { useDataVersion } from './useDataVersion';
+import { useDataVersion, useSettingsVersion } from './useDataVersion';
 
 const POLL_MS = 2_000;
 
@@ -76,14 +76,15 @@ export function useAiReport(period: ReportPeriod, filter: AccountFilter = 'all')
     setReport(reports.latestCompleted);
   }, [periodStart, periodEnd, selection, accountIds]);
 
-  // Re-read on data changes too: a correction moves `lastCorrectionAt`.
+  // Re-read on data changes too (a correction moves `lastCorrectionAt`), and when the AI connection changes in Settings.
+  const settingsVersion = useSettingsVersion();
   useEffect(() => {
     let alive = true;
     getAiStatus().then((next) => alive && setStatus(next), () => undefined);
     return () => {
       alive = false;
     };
-  }, [version]);
+  }, [version, settingsVersion]);
 
   useEffect(() => {
     setError(null);

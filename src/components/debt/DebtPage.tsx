@@ -119,7 +119,7 @@ function DebtRow({ debt, result, onSave }: { debt: PayoffDebt; result: PayoffRes
   return (
     <tr className="border-t border-slate-100 align-top">
       <td className="py-2 pr-2 text-sm text-slate-800">
-        {outcome && <span className="mr-1 text-xs text-slate-400">{outcome.order}.</span>}
+        {outcome && <span className="mr-1 text-xs text-slate-500">{outcome.order}.</span>}
         {debt.name}
       </td>
       <td className="py-2 pr-3 text-right text-sm tabular-nums text-slate-900">{money(debt.owedCents)}</td>
@@ -132,7 +132,7 @@ function DebtRow({ debt, result, onSave }: { debt: PayoffDebt; result: PayoffRes
           invalidMessage="Enter a rate like 7.25"
           onSave={(bps) => onSave(debt.accountId, { aprBps: bps })}
         />
-        <p className={`mt-0.5 text-xs ${debt.aprSource === 'unknown' ? 'font-medium text-amber-700' : 'text-slate-400'}`}>
+        <p className={`mt-0.5 text-xs ${debt.aprSource === 'unknown' ? 'font-medium text-amber-700' : 'text-slate-500'}`}>
           {debt.aprSource === 'unknown' ? 'enter it — counted as 0%' : debt.aprSource === 'estimated' ? 'estimated from interest charged' : 'set by you'}
         </p>
       </td>
@@ -145,12 +145,12 @@ function DebtRow({ debt, result, onSave }: { debt: PayoffDebt; result: PayoffRes
           invalidMessage="Enter an amount like 125.00"
           onSave={(cents) => onSave(debt.accountId, { minimumPaymentCents: cents })}
         />
-        <p className="mt-0.5 text-xs text-slate-400">{debt.minimumSource === 'estimated' ? 'estimated' : 'set by you'}</p>
+        <p className="mt-0.5 text-xs text-slate-500">{debt.minimumSource === 'estimated' ? 'estimated' : 'set by you'}</p>
       </td>
       <td className="py-2 text-right text-sm text-slate-700">
         {outcome?.paidOffMonth ? month(outcome.paidOffMonth) : '—'}
         {/* A plan that never finishes has no honest lifetime interest to show. */}
-        {result?.finishes && outcome && outcome.interestCents > 0 && <p className="text-xs text-slate-400">{money(outcome.interestCents)} interest</p>}
+        {result?.finishes && outcome && outcome.interestCents > 0 && <p className="text-xs text-slate-500">{money(outcome.interestCents)} interest</p>}
       </td>
     </tr>
   );
@@ -336,15 +336,15 @@ export function DebtPage() {
       {payoff.lenders.length > 0 && (
         <Card title="Lenders you pay that aren't connected">
           <p className="mb-2 text-sm text-slate-600">
-            These are being paid from checking, but the app cannot see what is owed to them, so they are not in the plan above. Add them in
-            SimpleFIN, then use Sync bank.
+            These are being paid from checking, but the app cannot see what is owed to them, so they are not in the plan above. To include
+            one, add that lender in SimpleFIN Bridge and click Sync bank, or import its statement (⋯ › Accounts › Import history).
           </p>
           <ul className="flex flex-col gap-1 text-sm">
             {payoff.lenders.map((lender) => (
               <li key={lender.merchant} className="flex items-baseline justify-between gap-3">
                 <span className="text-slate-800">
                   {lender.merchant}
-                  <span className="ml-2 text-xs text-slate-400">
+                  <span className="ml-2 text-xs text-slate-500">
                     {lender.count} {lender.count === 1 ? 'payment' : 'payments'}, last {formatFullDate(lender.lastDate)}
                   </span>
                 </span>

@@ -20,7 +20,7 @@ describe('Settings › Bank', () => {
     simplefinUpstream.handler = async (url) => (url === CLAIM_URL ? new Response('https://u:p@bridge.test/simplefin') : new Response('', { status: 404 }));
     const onClose = vi.fn();
     const user = userEvent.setup();
-    render(<SettingsModal onClose={onClose} />);
+    render(<SettingsModal onClose={onClose} section="bank" />);
     expect(await screen.findByText(/not connected\./)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'SimpleFIN Bridge' })).toHaveAttribute('href', 'https://beta-bridge.simplefin.org/');
 
@@ -37,7 +37,7 @@ describe('Settings › Bank', () => {
   test('a refused token says why and keeps nothing', async () => {
     simplefinUpstream.handler = async () => new Response('', { status: 403 });
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="bank" />);
     await user.type(await screen.findByLabelText('Setup token'), TOKEN);
     await user.click(screen.getByRole('button', { name: 'Connect' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/works once/);
@@ -47,7 +47,7 @@ describe('Settings › Bank', () => {
   test('how often linked accounts sync is saved with Settings', async () => {
     const onClose = vi.fn();
     const user = userEvent.setup();
-    render(<SettingsModal onClose={onClose} />);
+    render(<SettingsModal onClose={onClose} section="bank" />);
     await user.selectOptions(await screen.findByLabelText('Sync linked accounts automatically'), 'Once a day');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());

@@ -28,7 +28,7 @@ const since = (iso: string) => {
  * (the same thing bought again is one product), which the user can rename,
  * merge or split.
  */
-export function ReceiptsPage() {
+export function ReceiptsPage({ onOpenSettings }: { onOpenSettings?: () => void } = {}) {
   const money = useMoney();
   const {
     overview,
@@ -131,8 +131,13 @@ export function ReceiptsPage() {
         </p>
       )}
       {status && !status.aiConfigured && (
-        <p role="note" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Receipts are read by the AI: connect an AI service in Settings › AI first.
+        <p role="note" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <span>Receipts are read by the AI, so connect an AI service first.</span>
+          {onOpenSettings && (
+            <button type="button" onClick={onOpenSettings} className="font-semibold underline">
+              Set up AI
+            </button>
+          )}
         </p>
       )}
       {error && (
@@ -169,7 +174,7 @@ export function ReceiptsPage() {
                   <li key={item.description} className="flex justify-between gap-2">
                     <span className="truncate text-slate-700">
                       {item.description}
-                      {item.count > 1 && <span className="text-xs text-slate-400"> ×{item.count}</span>}
+                      {item.count > 1 && <span className="text-xs text-slate-500"> ×{item.count}</span>}
                     </span>
                     <span className="tabular-nums text-slate-900">{money.cents(item.cents)}</span>
                   </li>
@@ -258,7 +263,7 @@ function ReceiptRow({
   const money = useMoney();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
-  // Read before products were recognised: nothing on it says what was bought.
+  // Read before products were recognized: nothing on it says what was bought.
   const readBeforeProducts = receipt.source === 'picture' && receipt.status === 'read' && receipt.items.length > 0 && receipt.items.every((item) => !item.product);
   const [choices, setChoices] = useState<ReceiptCandidate[] | null>(null);
   const title = receipt.merchant ?? receipt.sourceFile;
@@ -340,7 +345,7 @@ function ReceiptRow({
 
       {open && readBeforeProducts && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-          <span>This receipt was read before the app recognised products. Reading it again finds them (one AI read).</span>
+          <span>This receipt was read before the app recognized products. Reading it again finds them (one AI read).</span>
           <SecondaryButton onClick={() => void onRetry(receipt.id)} disabled={busy}>
             Read again
           </SecondaryButton>
@@ -356,7 +361,7 @@ function ReceiptRow({
                 <tr key={i} className="border-t border-slate-100 align-top">
                   <td className="py-1 pr-2 text-slate-800">
                     {item.description}
-                    {item.quantity && item.quantity !== 1 ? <span className="text-xs text-slate-400"> ×{item.quantity}</span> : null}
+                    {item.quantity && item.quantity !== 1 ? <span className="text-xs text-slate-500"> ×{item.quantity}</span> : null}
                     {product && (
                       <span className="block text-xs text-slate-500">
                         {productSummary(product)}

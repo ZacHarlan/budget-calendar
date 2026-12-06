@@ -541,7 +541,11 @@ export function createApp({ db, repos, bankSync, reports, alerts, gmail, ai, cha
     if (error instanceof ZodError) {
       const issue = error.issues[0];
       const where = issue?.path.length ? ` at ${issue.path.join('.')}` : '';
-      return c.json({ code: 'invalid-request', message: `Invalid request${where}: ${issue?.message ?? 'bad input'}` }, 400);
+      // A message written for people (validation.ts: a capital, a full stop — "Give Cal a name.") is shown as is;
+      // zod's own words and notes like "not base64", with the field path, go to the log only.
+      const forPeople = issue && /^[A-Z].*[.!?)]$/.test(issue.message) ? issue.message : null;
+      if (!forPeople) console.warn(`[api] refused input${where}: ${issue?.message ?? 'bad input'}`);
+      return c.json({ code: 'invalid-request', message: forPeople ?? 'Something in that couldn’t be used. Check what you entered and try again.' }, 400);
     }
     if (error instanceof SimplefinError) {
       return c.json({ code: error.code, message: error.message }, error.status as 400);
@@ -568,7 +572,10 @@ export function createApp({ db, repos, bankSync, reports, alerts, gmail, ai, cha
     }
     // Never echo unknown errors: they may embed credentials or SQL.
     console.error('[api] unhandled error:', error instanceof Error ? error.stack : error);
-    return c.json({ code: 'internal', message: 'The server hit an unexpected error.' }, 500);
+    return c.json(
+      { code: 'internal', message: 'Something went wrong. Try again — if it keeps happening, Settings › About › Copy diagnostics makes a report to send to whoever set this up.' },
+      500,
+    );
   });
 
   return app;

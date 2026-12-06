@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
+import { configDefaults } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
@@ -28,6 +29,8 @@ export default defineConfig({
       ['tests/ui/**', 'jsdom'],
     ],
     setupFiles: ['tests/setup.ts'],
+    // Agents' git worktrees live in .claude/worktrees/ — copies of the whole repo whose tests aren't ours to run.
+    exclude: [...configDefaults.exclude, '.claude/**'],
     // GitHub's Mac and Windows machines are several times slower than a desk computer: the first CI run
     // failed four tests that open a database and run every migration, each a second or so past the 5 s default.
     testTimeout: 30_000,

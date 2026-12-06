@@ -121,8 +121,9 @@ export function AiConnectionSection({ connection }: { connection: ReturnType<typ
         )}
       </div>
       {status && !typed && !keySaved && (
-        <p className="text-xs text-amber-700">
-          Paste {service.keyNoun} to {status.configured ? 'switch' : 'connect'} — none is saved for {service.name}.
+        // A warning only when it matters (switching away from a working service); with nothing set up yet it's just the next step.
+        <p className={`text-xs ${status.configured ? 'text-amber-700' : 'text-slate-600'}`}>
+          {status.configured ? `Paste ${service.keyNoun} to switch — none is saved for ${service.name}.` : `Paste ${service.keyNoun} to connect.`}
         </p>
       )}
       <p className="text-xs text-slate-500">

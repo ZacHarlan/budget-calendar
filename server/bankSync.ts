@@ -97,7 +97,7 @@ export function createBankSync({ db, repos, envPath, fetchImpl, now = Date.now, 
       return { outcome, runId };
     } catch (error) {
       // SimplefinError messages are credential-free by construction; anything else is not trusted.
-      await finish('error', 0, error instanceof SimplefinError ? error.message : 'Unexpected error during sync.');
+      await finish('error', 0, error instanceof SimplefinError ? error.message : 'The bank sync didn’t finish. Try Sync bank again in a few minutes.');
       throw error;
     }
   }
@@ -135,7 +135,7 @@ export function createBankSync({ db, repos, envPath, fetchImpl, now = Date.now, 
     async fetchPreview(query: URLSearchParams): Promise<SimplefinPreview> {
       const set = (await fetchAccountSet(envPath, query, fetchImpl)) as SimplefinAccountSet;
       if (!set || !Array.isArray(set.accounts)) {
-        throw new SimplefinError(502, 'bad-response', 'SimpleFIN returned an unexpected response.');
+        throw new SimplefinError(502, 'bad-response', 'The bank connection sent back something the app couldn’t read. Try again in a few minutes.');
       }
       fetched = { set, at: now() };
       return previewSimplefin(repos, set);

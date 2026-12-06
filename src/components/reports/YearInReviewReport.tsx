@@ -31,7 +31,7 @@ export function YearInReviewReport() {
         <div className="mr-auto min-w-0">
           <h1 className="text-base font-semibold text-slate-900">Year in review</h1>
           <p className="text-xs text-slate-500">
-            What a year came to: the same totals as Reports → Spending, with the year before beside them where your history goes back that far.
+            What a year came to: the same totals as Reports › Spending, with the year before beside them where your history goes back that far.
             Every account, whatever the header&apos;s filter says. Transfers and card payments aren&apos;t income or spending.
           </p>
         </div>
@@ -185,7 +185,7 @@ function Review({ review, level }: { review: YearInReview; level: (cents: number
                 <li key={store.merchant} className="flex items-baseline justify-between gap-3 py-1.5">
                   <span className="min-w-0 truncate text-slate-800">
                     {store.merchant}
-                    <span className="ml-2 text-xs text-slate-400">
+                    <span className="ml-2 text-xs text-slate-500">
                       {store.count} {store.count === 1 ? 'purchase' : 'purchases'}
                     </span>
                   </span>
@@ -204,7 +204,7 @@ function Review({ review, level }: { review: YearInReview; level: (cents: number
                 <li key={`${purchase.date}-${i}`} className="flex items-baseline justify-between gap-3 py-1.5">
                   <span className="min-w-0 truncate text-slate-800">
                     {purchase.merchant}
-                    <span className="ml-2 text-xs text-slate-400">{formatShortDate(purchase.date)}</span>
+                    <span className="ml-2 text-xs text-slate-500">{formatShortDate(purchase.date)}</span>
                   </span>
                   <span className="shrink-0 tabular-nums text-slate-900">{money.abs(purchase.cents)}</span>
                 </li>
@@ -230,7 +230,7 @@ function Review({ review, level }: { review: YearInReview; level: (cents: number
           </ul>
         ) : (
           <p className="text-sm text-slate-500">
-            This needs every account&apos;s balance from the end of December {lastYear}, and at least one account&apos;s history starts later. Reports → Net
+            This needs every account&apos;s balance from the end of December {lastYear}, and at least one account&apos;s history starts later. Reports › Net
             worth shows which; importing older statements fills it in.
           </p>
         )}

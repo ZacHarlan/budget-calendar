@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatFullDate } from '../../services/dateUtils';
 import type { Account, Frequency, RecurringRule } from '../../types';
 import { useMutations } from '../../hooks/useMutations';
 import { useRecurringRules } from '../../hooks/useRecurringRules';
@@ -64,9 +65,9 @@ export function RecurringManager({ accounts, onEditRule, onNewRule, onClose }: R
   return (
     <Modal title="Recurring transactions" onClose={onClose}>
       {loading ? (
-        <p className="py-6 text-center text-sm text-slate-400">Loading…</p>
+        <p className="py-6 text-center text-sm text-slate-500">Loading…</p>
       ) : rules.length === 0 ? (
-        <p className="py-6 text-center text-sm text-slate-400">
+        <p className="py-6 text-center text-sm text-slate-500">
           No recurring transactions yet. Create one for paydays, rent, or bills.
         </p>
       ) : (
@@ -76,8 +77,8 @@ export function RecurringManager({ accounts, onEditRule, onNewRule, onClose }: R
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-slate-800">{rule.description}</p>
                 <p className="text-xs text-slate-500">
-                  {frequencyLabel(rule.frequency)} · {accountName(rule.accountId)} · from {rule.startDate}
-                  {rule.endDate ? ` to ${rule.endDate}` : ''}
+                  {frequencyLabel(rule.frequency)} · {accountName(rule.accountId)} · from {formatFullDate(rule.startDate)}
+                  {rule.endDate ? ` to ${formatFullDate(rule.endDate)}` : ''}
                 </p>
               </div>
               <span className={`text-sm font-semibold tabular-nums ${rule.amountCents >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>

@@ -12,7 +12,7 @@ const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, {
 /**
  * Ask about your own money. Answers come from the AI service set up in
  * Settings, which looks figures up in your data (the app computes them)
- * rather than guessing. Your own instructions for it live in Settings › AI,
+ * rather than guessing. Your own instructions for it live in Settings › Chat & Cal,
  * with the rest of the configuration — and so does Cal, who answers: the
  * portrait in the header follows each reply (thinking, its lookups, a
  * reaction to its news), and a reply that arrives while you watch appears
@@ -78,7 +78,7 @@ export function ChatPage({ onOpenSettings }: { onOpenSettings?: () => void }) {
             <h2 className="truncate text-sm font-semibold text-slate-900">{active?.title ?? 'New chat'}</h2>
           </div>
           {onOpenSettings && (
-            <SecondaryButton onClick={onOpenSettings} title="Your instructions for the chat are in Settings › AI">
+            <SecondaryButton onClick={onOpenSettings} title="Your instructions for the chat are in Settings › Chat & Cal">
               Instructions
             </SecondaryButton>
           )}
@@ -190,7 +190,7 @@ function Message({ message, face, reveal }: { message: ChatMessageView; face: Sh
       <div className="min-w-0 flex-1">
         {message.text ? <ChatMarkdown text={shown.text} /> : <p className="text-sm italic text-slate-500">(No answer.)</p>}
         {!shown.revealing && (message.lookups?.length || message.modelName) && (
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             {message.lookups?.length ? `Looked up: ${message.lookups.join(' · ')}` : ''}
             {message.lookups?.length && message.modelName ? ' — ' : ''}
             {message.modelName}

@@ -1,6 +1,6 @@
 import type { AiAggregates, AiCorrectionResult, AiModelList, AiPromptsConfig, AiPromptTexts, AiProviderName, AiReport, AiStatus, ISODate } from '../types';
 import { apiRequest } from './http';
-import { notifyDataChanged } from './changeBus';
+import { notifyDataChanged, notifySettingsChanged } from './changeBus';
 
 /**
  * AI endpoints. Every model call happens on the server (which holds the
@@ -20,13 +20,18 @@ export type AiConnectionStatus = Pick<AiStatus, 'provider' | 'serviceName' | 'co
  * a key the service refuses is not; `problem` says why, or what is left to know.
  */
 /** `use: false` saves the key only and keeps the service in use (Shop Local's web search key). */
-export function saveAiConnection(input: { provider: AiProviderName; apiKey?: string; region?: string; use?: boolean }): Promise<{ status: AiConnectionStatus; saved: boolean; problem?: string }> {
-  return apiRequest('POST', 'ai/connection', input);
+export async function saveAiConnection(input: { provider: AiProviderName; apiKey?: string; region?: string; use?: boolean }): Promise<{ status: AiConnectionStatus; saved: boolean; problem?: string }> {
+  const result = await apiRequest<{ status: AiConnectionStatus; saved: boolean; problem?: string }>('POST', 'ai/connection', input);
+  // Pages that offer AI (Reports' Run analysis) re-read whether it is set up — no reload needed.
+  if (result.saved) notifySettingsChanged();
+  return result;
 }
 
 /** Forgets `provider`'s key. */
-export function removeAiConnection(provider: AiProviderName): Promise<{ status: AiConnectionStatus }> {
-  return apiRequest('POST', 'ai/connection/remove', { provider });
+export async function removeAiConnection(provider: AiProviderName): Promise<{ status: AiConnectionStatus }> {
+  const result = await apiRequest<{ status: AiConnectionStatus }>('POST', 'ai/connection/remove', { provider });
+  notifySettingsChanged();
+  return result;
 }
 
 /** The models the AI service offers (a free listing — no model is called). */

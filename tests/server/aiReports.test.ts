@@ -153,7 +153,7 @@ describe('AI report run', () => {
 
   test('an unexpected crash never leaks its message', async () => {
     fakeAi.client = { model: 'm', callTool: async () => { throw new Error('secret connection string'); } };
-    expect(await run()).toMatchObject({ status: 'error', error: 'The analysis hit an unexpected error.' });
+    expect(await run()).toMatchObject({ status: 'error', error: 'The analysis hit an unexpected error. Try again.' });
   });
 
   test('refuses to start unconfigured, empty, or twice at once', async () => {

@@ -149,7 +149,7 @@ export function ShopLocalSettings({
       </label>
       <label className="flex items-center gap-2">
         <input type="checkbox" checked={value.emailDeals} onChange={(e) => set({ emailDeals: e.target.checked })} />
-        Mention it in the daily email when something you buy regularly is coming up and cheaper locally
+        Mention it in my email alerts when something you buy regularly is coming up and cheaper locally
       </label>
 
       {status && !status.searchReady && (
@@ -162,8 +162,8 @@ export function ShopLocalSettings({
             Save web search key
           </PrimaryButton>
           <span className="w-full text-xs text-slate-500">
-            Amazon Bedrock can&apos;t search the web, so lookups need an Anthropic API key (console.anthropic.com › API keys). It stays on this computer; the
-            rest of the app keeps using the AI service chosen above.
+            Product lookups use Anthropic&apos;s web search, so they need an Anthropic API key (console.anthropic.com › API keys), even if the rest of the
+            app uses another AI service. It stays on this computer.
           </span>
         </div>
       )}

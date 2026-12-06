@@ -56,7 +56,7 @@ function toAiError(error: unknown, model: string): AiError {
   if (error instanceof OpenAI.BadRequestError) return new AiError('bad-request', 'OpenAI couldn’t take that request. Try again; if it keeps happening, pick another model in Settings › AI model.');
   if (error instanceof OpenAI.APIConnectionError) return new AiError('network', 'Could not reach OpenAI. Check the network connection.');
   if (error instanceof OpenAI.APIError) return new AiError('upstream', 'OpenAI had a problem answering just now. Try again in a moment.');
-  return new AiError('unexpected', 'The analysis hit an unexpected error.');
+  return new AiError('unexpected', 'The AI hit an unexpected problem. Try again.');
 }
 
 const addUsage = (total: AiUsage, usage: OpenAI.CompletionUsage | undefined): void => {
@@ -166,8 +166,8 @@ export function createOpenAiAi(
         addUsage(usage, response.usage);
         const choice = response.choices[0];
         if (!choice) throw new AiError('invalid-output', 'OpenAI returned no answer.');
-        if (choice.finish_reason === 'content_filter' || choice.message.refusal) throw new AiError('refusal', 'The model declined to analyze this data.');
-        if (choice.finish_reason === 'length') throw new AiError('too-long', 'The model ran out of room before finishing. Try a shorter period.');
+        if (choice.finish_reason === 'content_filter' || choice.message.refusal) throw new AiError('refusal', 'The AI declined to do this one.');
+        if (choice.finish_reason === 'length') throw new AiError('too-long', 'The AI’s answer was cut off before it finished. Try again.');
 
         // The model may call more than once: any valid call is the answer.
         const calls = functionCalls(choice.message);

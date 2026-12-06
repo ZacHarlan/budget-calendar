@@ -1,5 +1,6 @@
 import { type KeyboardEvent, useState } from 'react';
 import { useBankConnection } from '../../hooks/useBankConnection';
+import { lastSyncText } from '../sync/syncRunText';
 import { Field, PrimaryButton, SecondaryButton, SelectInput, TextInput } from '../ui/formControls';
 
 /**
@@ -58,10 +59,7 @@ export function BankSettings({
         <span className="font-medium text-slate-800">Bank: </span>
         {!status ? 'checking…' : status.connected ? 'connected through SimpleFIN.' : 'not connected.'}
         {lastRun && (
-          <span className="block text-xs text-slate-500">
-            Last {lastRun.trigger} sync {new Date(lastRun.startedAt).toLocaleString()}:{' '}
-            {lastRun.status === 'ok' ? `${lastRun.imported} new` : lastRun.status === 'running' ? 'running' : 'failed'}
-          </span>
+          <span className="block text-xs text-slate-500">{lastSyncText(lastRun)}</span>
         )}
       </p>
 

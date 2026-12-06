@@ -43,13 +43,13 @@ function CategoryBars({ aggregates, onSelect }: { aggregates: AiAggregates; onSe
             <button
               type="button"
               onClick={() => onSelect(row.category)}
-              aria-label={`Show ${row.category} transactions`}
+              aria-label={`${row.category} ${money(row.spentCents)} ${percent(share)}: show its transactions`}
               className="grid w-full grid-cols-[minmax(0,11rem)_1fr_auto] items-center gap-3 rounded-md px-1 py-0.5 text-left text-sm hover:bg-indigo-50 focus:bg-indigo-50 focus:outline-none"
             >
             <span className="truncate text-slate-700 underline decoration-slate-300 decoration-dotted underline-offset-4">{row.category}</span>
             <Bar fraction={row.spentCents / max} color={SPENDING_COLOR} label={`${row.category}: ${money(row.spentCents)} (${percent(share)} of spending, ${row.count} transactions)`} />
             <span className="w-28 text-right tabular-nums text-slate-900">
-              {money(row.spentCents)} <span className="text-xs text-slate-400">{percent(share)}</span>
+              {money(row.spentCents)} <span className="text-xs text-slate-500">{percent(share)}</span>
             </span>
             </button>
           </li>
@@ -195,7 +195,7 @@ function CategoryTransactions({
           {merchants.length > 1 && (
             <section aria-label="By store" className="mb-3 rounded-lg border border-slate-200">
               <h3 className="border-b border-slate-100 px-3 py-1.5 text-xs font-medium uppercase tracking-wide text-slate-500">
-                By store <span className="normal-case text-slate-400">— click one to see just its transactions</span>
+                By store <span className="normal-case text-slate-500">— click one to see just its transactions</span>
               </h3>
               <ul className="max-h-56 overflow-y-auto p-1">
                 {merchants.map((m) => {
@@ -215,7 +215,7 @@ function CategoryTransactions({
                         <Bar fraction={biggest > 0 ? m.netCents / biggest : 0} color={SPENDING_COLOR} label="" />
                         <span className="w-32 text-right tabular-nums text-slate-900">
                           {money(m.netCents)}{' '}
-                          <span className="text-xs text-slate-400">
+                          <span className="text-xs text-slate-500">
                             {m.count}×{m.refundedCents > 0 ? `, ${money(m.refundedCents)} back` : ''}
                           </span>
                         </span>
@@ -239,7 +239,7 @@ function CategoryTransactions({
                 </button>
               </>
             ) : (
-              <span className="text-xs text-slate-400">Click a transaction to see it on the calendar; use Recategorize if the AI got it wrong.</span>
+              <span className="text-xs text-slate-500">Click a transaction to see it on the calendar; use Recategorize if the AI got it wrong.</span>
             )}
           </p>
 
@@ -378,7 +378,13 @@ function Narrative({ narrative }: { narrative: AiNarrative }) {
  * drill-downs and the written analysis are all for the accounts picked (or
  * for all of them); `accountName` is how that selection reads.
  */
-type ReportsPageProps = { onJumpToDate: (date: ISODate) => void; filter?: AccountFilter; accountName?: string };
+type ReportsPageProps = {
+  onJumpToDate: (date: ISODate) => void;
+  filter?: AccountFilter;
+  accountName?: string;
+  /** Opens Settings › AI (when no AI service is set up). */
+  onOpenSettings?: () => void;
+};
 
 /** A Reports page (the header's Reports section picks which): spending, budgets, the debt burn-down, net worth, or the year in review. */
 export function ReportsPage({ report = 'spending', ...props }: ReportsPageProps & { report?: 'spending' | 'budgets' | 'burndown' | 'networth' | 'year' }) {
@@ -387,7 +393,7 @@ export function ReportsPage({ report = 'spending', ...props }: ReportsPageProps 
   return report === 'spending' ? <SpendingReport {...props} /> : report === 'budgets' ? <BudgetsReport /> : <DebtBurnDownReport />;
 }
 
-function SpendingReport({ onJumpToDate, filter = 'all', accountName }: ReportsPageProps) {
+function SpendingReport({ onJumpToDate, filter = 'all', accountName, onOpenSettings }: ReportsPageProps) {
   const { abs: money, signed: signedMoney, percent } = useMoney();
   const periods = useReportPeriods();
   const [periodId, setPeriodId] = useState('trailing:90');
@@ -406,8 +412,8 @@ function SpendingReport({ onJumpToDate, filter = 'all', accountName }: ReportsPa
           <h1 className="text-base font-semibold text-slate-900">Spending report — {filter === 'all' ? 'all accounts' : (accountName ?? 'these accounts')}</h1>
           <p className="text-xs text-slate-500">
             The figures are calculated here from your transactions, live, for whichever period you pick. The written analysis is by{' '}
-            {status ? `${status.modelName} on ${status.serviceName}` : 'the AI service in Settings'}, which only ever sees masked descriptions (no account numbers,
-            ids, or names) and totals.
+            {status ? `${status.modelName} on ${status.serviceName}` : 'the AI service in Settings'}, which only ever sees masked descriptions and totals —
+            never account numbers or names.
           </p>
         </div>
         <label className="flex items-center gap-2 text-sm text-slate-600">
@@ -431,14 +437,19 @@ function SpendingReport({ onJumpToDate, filter = 'all', accountName }: ReportsPa
       </div>
 
       {status?.configured === false && (
-        <p className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
-          To enable the AI analysis, connect an AI service in Settings › AI (an Anthropic, OpenAI or Amazon Bedrock key), then reload this page.
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
+          <span>To get the written analysis, connect an AI service in Settings › AI (an Anthropic, OpenAI or Amazon Bedrock key).</span>
+          {onOpenSettings && (
+            <button type="button" onClick={onOpenSettings} className="font-semibold underline">
+              Set up AI
+            </button>
+          )}
         </p>
       )}
       {running && (
         <CalNote pose="thinking" role="status" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
           {latest?.progress ?? 'Working…'}{' '}
-          <span className="text-slate-400">
+          <span className="text-slate-500">
             A first run takes about five minutes because every kind of transaction is categorized once; after that it only writes the analysis and
             finishes in a minute or two. You can leave this page.
           </span>
@@ -492,7 +503,7 @@ function SpendingReport({ onJumpToDate, filter = 'all', accountName }: ReportsPa
               </>
             ) : (
               !running && (
-                <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500 lg:col-span-2">
+                <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-600 lg:col-span-2">
                   No AI analysis has been written for {period.label} yet. The figures below are live; choose <strong className="font-medium">Run AI analysis</strong>{' '}
                   for a written summary, subscriptions, anomalies and suggestions.
                 </p>
@@ -512,7 +523,7 @@ function SpendingReport({ onJumpToDate, filter = 'all', accountName }: ReportsPa
                 {aggregates.topMerchants.map((m) => (
                   <li key={m.merchant} className="flex items-baseline justify-between gap-3">
                     <span className="min-w-0 truncate text-slate-700">
-                      {m.merchant} <span className="text-xs text-slate-400">{m.category} · {m.count}×</span>
+                      {m.merchant} <span className="text-xs text-slate-500">{m.category} · {m.count}×</span>
                     </span>
                     <span className="shrink-0 tabular-nums text-slate-900">{money(m.spentCents)}</span>
                   </li>
@@ -525,7 +536,7 @@ function SpendingReport({ onJumpToDate, filter = 'all', accountName }: ReportsPa
                 {aggregates.largest.map((l, i) => (
                   <li key={i} className="flex items-baseline justify-between gap-3">
                     <span className="min-w-0 truncate text-slate-700">
-                      {l.merchant} <span className="text-xs text-slate-400">{l.category} · {formatFullDate(l.date)}</span>
+                      {l.merchant} <span className="text-xs text-slate-500">{l.category} · {formatFullDate(l.date)}</span>
                     </span>
                     <span className="shrink-0 tabular-nums text-slate-900">{money(-l.amountCents)}</span>
                   </li>

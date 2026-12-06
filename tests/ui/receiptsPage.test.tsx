@@ -185,7 +185,7 @@ describe('ReceiptsPage — products', () => {
     await user.click(await screen.findByRole('button', { name: 'Check folder now' }));
     const list = await screen.findByRole('list', { name: 'Receipts' });
     await user.click(within(list).getByRole('button', { name: 'Items' }));
-    expect(within(list).getByText(/read before the app recognised products/)).toBeInTheDocument();
+    expect(within(list).getByText(/read before the app recognized products/)).toBeInTheDocument();
     expect(within(list).getByRole('button', { name: 'Read again' })).toBeInTheDocument();
   });
 });

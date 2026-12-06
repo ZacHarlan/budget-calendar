@@ -62,7 +62,7 @@ export function SubscriptionsPage({ filter }: { filter: AccountFilter }) {
                   <button
                     type="button"
                     onClick={() => chargeExpected(subscription)}
-                    aria-label={`${name(subscription)}: that charge was expected`}
+                    aria-label={`That was expected: ${name(subscription)}`}
                     className="rounded px-2 py-1 text-xs font-medium text-slate-600 hover:bg-rose-100"
                   >
                     That was expected
@@ -70,7 +70,7 @@ export function SubscriptionsPage({ filter }: { filter: AccountFilter }) {
                   <button
                     type="button"
                     onClick={() => undoCancel(subscription)}
-                    aria-label={`${name(subscription)}: we signed up again`}
+                    aria-label={`We signed up again: ${name(subscription)}`}
                     className="rounded px-2 py-1 text-xs font-medium text-slate-600 hover:bg-rose-100"
                   >
                     We signed up again
@@ -196,7 +196,7 @@ export function SubscriptionsPage({ filter }: { filter: AccountFilter }) {
                         <button
                           type="button"
                           onClick={() => cancel(subscription)}
-                          aria-label={`We cancelled ${name(subscription)}`}
+                          aria-label={`We cancelled it: ${name(subscription)}`}
                           className="whitespace-nowrap rounded px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
                         >
                           We cancelled it

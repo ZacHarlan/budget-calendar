@@ -84,31 +84,31 @@ export function OpportunityCard({
           {product.localStores > 1 && ` · ${product.localStores} local stores in all`}
         </p>
       ) : (
-        <p className="mt-1 text-xs text-slate-500">{product.equivalentOnly ? 'Only an equivalent (another brand, size or flavour) is sold locally.' : 'No local store found for it yet.'}</p>
+        <p className="mt-1 text-xs text-slate-500">{product.equivalentOnly ? 'Only an equivalent (another brand, size or flavor) is sold locally.' : 'No local store found for it yet.'}</p>
       )}
 
       <div className="mt-2 flex flex-wrap gap-2">
         {best &&
           (product.onList ? (
-            <SecondaryButton disabled aria-label={`${product.name} is on your list`}>
+            <SecondaryButton disabled aria-label={`On your list: ${product.name}`}>
               On your list ✓
             </SecondaryButton>
           ) : (
-            <SecondaryButton disabled={busy} onClick={() => void onAddToList(product.productId)} aria-label={`Add ${product.name} to your list`}>
+            <SecondaryButton disabled={busy} onClick={() => void onAddToList(product.productId)} aria-label={`Add to list: ${product.name}`}>
               Add to list
             </SecondaryButton>
           ))}
-        <SecondaryButton disabled={busy} onClick={() => void onFeedback(product.productId, { saved: !product.saved })} aria-label={`${product.saved ? 'Unsave' : 'Save'} ${product.name}`}>
+        <SecondaryButton disabled={busy} onClick={() => void onFeedback(product.productId, { saved: !product.saved })} aria-pressed={!!product.saved} aria-label={`${product.saved ? 'Saved' : 'Save'}: ${product.name}`}>
           {product.saved ? 'Saved' : 'Save'}
         </SecondaryButton>
-        <SecondaryButton disabled={busy} onClick={() => void onFeedback(product.productId, { dismissed: !product.dismissed })} aria-label={`${product.dismissed ? 'Show again' : 'Not interested in'} ${product.name}`}>
+        <SecondaryButton disabled={busy} onClick={() => void onFeedback(product.productId, { dismissed: !product.dismissed })} aria-label={`${product.dismissed ? 'Show again' : 'Not interested'}: ${product.name}`}>
           {product.dismissed ? 'Show again' : 'Not interested'}
         </SecondaryButton>
-        <SecondaryButton onClick={() => void toggle()} aria-expanded={open} aria-label={`${open ? 'Hide' : 'Show'} where ${product.name} is sold`}>
+        <SecondaryButton onClick={() => void toggle()} aria-expanded={open} aria-label={`${open ? 'Hide stores' : 'Stores'}: where ${product.name} is sold`}>
           {open ? 'Hide stores' : 'Stores'}
         </SecondaryButton>
         {canLookUp && (
-          <SecondaryButton disabled={busy} onClick={() => void onLookUp(product.productId)} aria-label={`Look up ${product.name} again`}>
+          <SecondaryButton disabled={busy} onClick={() => void onLookUp(product.productId)} aria-label={`Look it up again: ${product.name}`}>
             Look it up again
           </SecondaryButton>
         )}

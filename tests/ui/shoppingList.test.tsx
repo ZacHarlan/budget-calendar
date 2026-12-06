@@ -38,11 +38,11 @@ describe('Plan › Local shopping › the shopping list', () => {
   test('add it, see the stop beside what it cost before; a later charge there is asked about — Yes, and it counts as acted on', async () => {
     const user = userEvent.setup();
     const first = render(<ShopLocalPage onOpenSettings={vi.fn()} />);
-    await user.click(await screen.findByRole('button', { name: `Add ${NAME} to your list` }));
+    await user.click(await screen.findByRole('button', { name: `Add to list: ${NAME}` }));
     const stops = await screen.findByRole('list', { name: 'Stops' });
     expect(stops).toHaveTextContent('Fabrikam Feed & Pet');
     expect(stops).toHaveTextContent('Here: $67.99 for what was $69.99 last time');
-    expect(await screen.findByRole('button', { name: `${NAME} is on your list` })).toBeDisabled();
+    expect(await screen.findByRole('button', { name: `On your list: ${NAME}` })).toBeDisabled();
 
     // A charge at the store, after it went on the list.
     const backend = await getTestBackend();
@@ -60,21 +60,21 @@ describe('Plan › Local shopping › the shopping list', () => {
   test('save stars it; not interested hides it (and it can be shown again); “not the same product” stops a listing counting', async () => {
     const user = userEvent.setup();
     render(<ShopLocalPage onOpenSettings={vi.fn()} />);
-    await user.click(await screen.findByRole('button', { name: `Save ${NAME}` }));
+    await user.click(await screen.findByRole('button', { name: `Save: ${NAME}` }));
     expect(await screen.findByLabelText('Saved')).toBeInTheDocument();
 
     // Its only listing flagged: no local match any more — the product leaves the matched list, and the figures drop.
-    await user.click(screen.getByRole('button', { name: `Show where ${NAME} is sold` }));
+    await user.click(screen.getByRole('button', { name: `Stores: where ${NAME} is sold` }));
     await user.click(await screen.findByRole('button', { name: 'Not the same product' }));
     await waitFor(() => expect(screen.getByText('Potential local spending', { selector: 'p' }).parentElement).toHaveTextContent('$0.00'));
     await user.click(screen.getByRole('checkbox', { name: 'Show products without a local match' }));
-    await user.click(await screen.findByRole('button', { name: `Show where ${NAME} is sold` }));
+    await user.click(await screen.findByRole('button', { name: `Stores: where ${NAME} is sold` }));
     expect(await screen.findByText(/You said this isn’t the same product/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Count it again' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: `Not interested in ${NAME}` }));
-    await waitFor(() => expect(screen.queryByRole('button', { name: `Save ${NAME}` }) ?? screen.queryByRole('button', { name: `Unsave ${NAME}` })).toBeNull());
+    await user.click(screen.getByRole('button', { name: `Not interested: ${NAME}` }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: `Save: ${NAME}` }) ?? screen.queryByRole('button', { name: `Saved: ${NAME}` })).toBeNull());
     await user.click(screen.getByRole('checkbox', { name: 'Show ones you’re not interested in' }));
-    expect(await screen.findByRole('button', { name: `Show again ${NAME}` })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: `Show again: ${NAME}` })).toBeInTheDocument();
   }, 30_000);
 });

@@ -295,7 +295,7 @@ export function ShopLocalPage({ onOpenSettings, demo = false }: { onOpenSettings
                   <td className="py-1 pr-3">{product.name}</td>
                   <td className="py-1 pl-3 text-right tabular-nums">{money.abs(product.yearly!.spendCents)}</td>
                   <td className="py-1 pr-3">{product.best!.storeName}</td>
-                  <td className="py-1 pl-3 text-right">{product.yearly!.differenceCents === undefined ? <span className="text-slate-400">no checked price</span> : <Difference cents={product.yearly!.differenceCents} />}</td>
+                  <td className="py-1 pl-3 text-right">{product.yearly!.differenceCents === undefined ? <span className="text-slate-500">no checked price</span> : <Difference cents={product.yearly!.differenceCents} />}</td>
                 </tr>
               ))}
             </tbody>

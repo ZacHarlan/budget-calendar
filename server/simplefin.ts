@@ -110,7 +110,7 @@ export async function resolveAccessUrl(envPath: string, fetchImpl: FetchLike = f
   try {
     accessSync(envPath, constants.W_OK);
   } catch {
-    throw new SimplefinError(500, 'env-not-writable', 'The connection could not be saved: the app can’t write its settings file.');
+    throw new SimplefinError(500, 'env-not-writable', 'The connection could not be saved: the app can’t write its settings file. Restart Budget Calendar and try again.');
   }
 
   claimInFlight = (async () => {
@@ -142,7 +142,7 @@ export async function connectSimplefin(envPath: string, setupToken: string, fetc
   try {
     accessSync(envPath, constants.W_OK);
   } catch {
-    throw new SimplefinError(500, 'env-not-writable', 'The connection could not be saved: the app can’t write its settings file.');
+    throw new SimplefinError(500, 'env-not-writable', 'The connection could not be saved: the app can’t write its settings file. Restart Budget Calendar and try again.');
   }
   if (claimInFlight) await claimInFlight.catch(() => undefined);
   claimInFlight = (async () => {
@@ -192,7 +192,7 @@ export async function fetchAccountSet(
     );
   }
   if (response.status === 402) {
-    throw new SimplefinError(402, 'payment-required', 'SimpleFIN reports that payment is required for this connection.');
+    throw new SimplefinError(402, 'payment-required', 'Your SimpleFIN Bridge subscription needs renewing. Renew it at SimpleFIN Bridge, then click Sync bank again.');
   }
   if (!response.ok) {
     console.warn(`[simplefin] accounts request refused: HTTP ${response.status}`);

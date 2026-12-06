@@ -68,7 +68,7 @@ describe('SubscriptionsPage', () => {
     const user = userEvent.setup();
     render(<SubscriptionsPage filter="all" />);
     await screen.findByText('$251.76'); // a year, both together
-    await user.click(screen.getByRole('button', { name: 'We cancelled Paramount+' }));
+    await user.click(screen.getByRole('button', { name: 'We cancelled it: Paramount+' }));
 
     expect(await screen.findByText('$107.88')).toBeInTheDocument(); // Peacock alone
     expect(within(screen.getByRole('region', { name: 'Subscriptions' })).getAllByRole('row')).toHaveLength(2); // header + Peacock
@@ -85,8 +85,8 @@ describe('SubscriptionsPage', () => {
     expect((await getSettings()).cancelledSubscriptions).toEqual([]);
 
     // Both cancelled: nothing running — not "none found".
-    await user.click(screen.getByRole('button', { name: 'We cancelled Paramount+' }));
-    await user.click(await screen.findByRole('button', { name: 'We cancelled Peacock' }));
+    await user.click(screen.getByRole('button', { name: 'We cancelled it: Paramount+' }));
+    await user.click(await screen.findByRole('button', { name: 'We cancelled it: Peacock' }));
     expect(await screen.findByText('Nothing running right now.')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: /Cancelled \(2\)/ })).toBeInTheDocument();
   });
@@ -94,7 +94,7 @@ describe('SubscriptionsPage', () => {
   test('a charge after cancelling is called out — signed up again, or that charge was expected', async () => {
     const user = userEvent.setup();
     const first = render(<SubscriptionsPage filter="all" />);
-    await user.click(await screen.findByRole('button', { name: 'We cancelled Peacock' }));
+    await user.click(await screen.findByRole('button', { name: 'We cancelled it: Peacock' }));
     await waitFor(async () => expect((await getSettings()).cancelledSubscriptions).toHaveLength(1));
     first.unmount();
     // Said to be cancelled ten days ago — but Peacock charged today.
@@ -107,7 +107,7 @@ describe('SubscriptionsPage', () => {
     const warning = await screen.findByRole('region', { name: 'Charged after you cancelled' });
     expect(within(warning).getByText(/Peacock: \$8\.99 on .+, after you cancelled it on .+/)).toBeInTheDocument();
     expect(screen.getByText('$251.76')).toBeInTheDocument(); // still billing, so still counted
-    await user.click(within(warning).getByRole('button', { name: 'Peacock: that charge was expected' }));
+    await user.click(within(warning).getByRole('button', { name: 'That was expected: Peacock' }));
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Charged after you cancelled' })).not.toBeInTheDocument());
     expect((await getSettings()).cancelledSubscriptions).toEqual([{ key, on: todayISO() }]);
     expect(screen.getByText('$143.88')).toBeInTheDocument(); // Paramount+ alone
@@ -115,7 +115,7 @@ describe('SubscriptionsPage', () => {
 
     await tenDaysAgo();
     render(<SubscriptionsPage filter="all" />);
-    await user.click(within(await screen.findByRole('region', { name: 'Charged after you cancelled' })).getByRole('button', { name: 'Peacock: we signed up again' }));
+    await user.click(within(await screen.findByRole('region', { name: 'Charged after you cancelled' })).getByRole('button', { name: 'We signed up again: Peacock' }));
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Charged after you cancelled' })).not.toBeInTheDocument());
     expect((await getSettings()).cancelledSubscriptions).toEqual([]);
   });

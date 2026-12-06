@@ -64,7 +64,7 @@ export function AgendaView({ days, today, thresholdCents, onAddTransaction, onEn
           )}
 
           <div className="flex items-center justify-between border-t border-slate-100 pt-1.5 text-xs">
-            <span className={`tabular-nums ${day.netCents === 0 ? 'text-slate-400' : day.netCents > 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
+            <span className={`tabular-nums ${day.netCents === 0 ? 'text-slate-500' : day.netCents > 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
               Net {money.cents(day.netCents)}
             </span>
             <BalanceBadge balanceCents={day.endBalanceCents} thresholdCents={judgedAgainst} className="text-xs" />

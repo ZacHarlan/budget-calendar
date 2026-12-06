@@ -39,7 +39,7 @@ import { RecurringRuleForm } from './components/recurring/RecurringRuleForm';
 import { BankSyncModal } from './components/sync/BankSyncModal';
 import { SearchHighlightContext } from './components/search/SearchHighlightContext';
 import { TransactionSearch } from './components/search/TransactionSearch';
-import { SettingsModal } from './components/settings/SettingsModal';
+import { SettingsModal, type SettingsSection } from './components/settings/SettingsModal';
 import { TransactionModal, type TransactionModalMode } from './components/transactions/TransactionModal';
 
 type ActiveModal =
@@ -51,7 +51,7 @@ type ActiveModal =
   | { type: 'recurringManager' }
   | { type: 'ruleForm'; rule?: RecurringRule }
   | { type: 'bankSync' }
-  | { type: 'settings' };
+  | { type: 'settings'; section?: SettingsSection };
 
 /**
  * The app, on the user's own data or — in demo mode — on the made-up demo
@@ -172,7 +172,7 @@ function AppShell({ demo, onToggleDemo }: { demo: boolean; onToggleDemo: () => v
       ) : (
         <LegacyDataBanner />
       )}
-      <GmailReturnBanner onOpenSettings={() => setModal({ type: 'settings' })} />
+      <GmailReturnBanner onOpenSettings={() => setModal({ type: 'settings', section: 'email' })} />
 
       {view === 'spending' || view === 'budgets' || view === 'burndown' || view === 'networth' || view === 'year' ? (
         <ReportsPage
@@ -180,19 +180,20 @@ function AppShell({ demo, onToggleDemo }: { demo: boolean; onToggleDemo: () => v
           onJumpToDate={jumpToDate}
           filter={filter}
           accountName={filter === 'all' ? undefined : filterName}
+          onOpenSettings={() => setModal({ type: 'settings', section: 'ai' })}
         />
       ) : view === 'forecast' ? (
         <ForecastPage filter={filter} />
       ) : view === 'debt' ? (
         <DebtPage />
       ) : view === 'local' ? (
-        <ShopLocalPage demo={demo} onOpenSettings={() => setModal({ type: 'settings' })} />
+        <ShopLocalPage demo={demo} onOpenSettings={() => setModal({ type: 'settings', section: 'shop' })} />
       ) : view === 'subscriptions' ? (
         <SubscriptionsPage filter={filter} />
       ) : view === 'receipts' ? (
-        <ReceiptsPage />
+        <ReceiptsPage onOpenSettings={() => setModal({ type: 'settings', section: 'ai' })} />
       ) : view === 'chat' ? (
-        <ChatPage onOpenSettings={() => setModal({ type: 'settings' })} />
+        <ChatPage onOpenSettings={() => setModal({ type: 'settings', section: 'chat' })} />
       ) : (
         <>
           <CalGreeting />
@@ -227,10 +228,10 @@ function AppShell({ demo, onToggleDemo }: { demo: boolean; onToggleDemo: () => v
             />
           )}
 
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-slate-600">
             <span className="text-emerald-700">Green</span> deposits ·{' '}
             <span className="text-blue-700">blue</span> posted withdrawals ·{' '}
-            <span className="text-rose-600">red</span> upcoming withdrawals ·{' '}
+            <span className="text-rose-700">red</span> upcoming withdrawals ·{' '}
             <span className="text-purple-700">purple</span> recurring expenses (dashed = projected). The right-hand
             number in each day is the projected end-of-day balance
             {filter === 'all' ? ' across all accounts' : several ? ' across the accounts picked' : ''}; from today on, when it falls below your low-balance
@@ -240,7 +241,12 @@ function AppShell({ demo, onToggleDemo }: { demo: boolean; onToggleDemo: () => v
         </>
       )}
 
-      {modal.type === 'accounts' && <AccountsModal accounts={accounts} onClose={close} onAddFromBank={() => setModal({ type: 'bankSync' })} />}
+      {modal.type === 'accounts' && <AccountsModal
+          accounts={accounts}
+          onClose={close}
+          onAddFromBank={() => setModal({ type: 'bankSync' })}
+          onOpenBankSettings={() => setModal({ type: 'settings', section: 'bank' })}
+        />}
       {detailDay && (
         <DayDetailPanel
           day={detailDay}
@@ -289,7 +295,7 @@ function AppShell({ demo, onToggleDemo }: { demo: boolean; onToggleDemo: () => v
         />
       )}
       {modal.type === 'bankSync' && <BankSyncModal accounts={accounts} onClose={close} />}
-      {modal.type === 'settings' && <SettingsModal onClose={close} />}
+      {modal.type === 'settings' && <SettingsModal onClose={close} section={modal.section} onManageAccounts={() => setModal({ type: 'accounts' })} />}
     </div>
     </SearchHighlightContext.Provider>
   );

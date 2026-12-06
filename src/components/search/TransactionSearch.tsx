@@ -165,7 +165,7 @@ export function TransactionSearch({ query, onQueryChange, result, searching, err
                           <span className="min-w-0 flex-1 truncate text-slate-800">
                             {hit.merchant ?? hit.description}
                             {(hit.effectiveCategory || showAccount) && (
-                              <span className="ml-2 text-xs text-slate-400">
+                              <span className="ml-2 text-xs text-slate-500">
                                 {[hit.effectiveCategory, showAccount ? accountNames.get(hit.accountId) : null].filter(Boolean).join(' · ')}
                               </span>
                             )}

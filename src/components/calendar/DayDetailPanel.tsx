@@ -36,7 +36,7 @@ export function DayDetailPanel({ day, today, thresholdCents, onClose, onAddTrans
       </div>
 
       {day.entries.length === 0 ? (
-        <p className="py-6 text-center text-sm text-slate-400">No transactions on this day.</p>
+        <p className="py-6 text-center text-sm text-slate-500">No transactions on this day.</p>
       ) : (
         <ul className="flex max-h-80 flex-col gap-1 overflow-y-auto">
           {day.entries.map((entry, i) => (

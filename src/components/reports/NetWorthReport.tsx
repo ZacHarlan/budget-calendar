@@ -95,7 +95,7 @@ export function NetWorthReport() {
           <p className="mt-2 text-xs text-slate-500">
             <span aria-hidden="true" className="mr-1 inline-block h-0.5 w-4 rounded align-middle" style={{ backgroundColor: '#94a3b8' }} />
             Gray months leave an account out, because its history starts later: {w.partial.map((account) => `${account.name} (from ${month(account.from)})`).join(', ')}.
-            Importing older statements (Accounts → Import history) fills them in.
+            Importing older statements (⋯ › Accounts › Import history) fills them in.
           </p>
         )}
         {w.hiddenFrom && (
@@ -134,8 +134,8 @@ export function NetWorthReport() {
                 <tr key={point.month} className="border-t border-slate-100">
                   <td className="py-1 pr-2 text-slate-700">
                     {month(point.month)}
-                    {point.month === w.thisMonth && <span className="ml-1 text-xs text-slate-400">today</span>}
-                    {!point.complete && <span className="ml-1 text-xs text-slate-400">not every account yet</span>}
+                    {point.month === w.thisMonth && <span className="ml-1 text-xs text-slate-500">today</span>}
+                    {!point.complete && <span className="ml-1 text-xs text-slate-500">not every account yet</span>}
                   </td>
                   {showAccounts &&
                     w.accounts.map((account) => {
@@ -148,7 +148,7 @@ export function NetWorthReport() {
                     })}
                   <td className="py-1 pl-3 text-right tabular-nums text-slate-900">{level(point.ownedCents)}</td>
                   <td className="py-1 pl-3 text-right tabular-nums text-slate-900">{money.abs(point.owedCents)}</td>
-                  <td className={`py-1 pl-3 text-right font-medium tabular-nums ${point.complete ? 'text-slate-900' : 'text-slate-400'}`}>{level(point.netCents)}</td>
+                  <td className={`py-1 pl-3 text-right font-medium tabular-nums ${point.complete ? 'text-slate-900' : 'text-slate-500'}`}>{level(point.netCents)}</td>
                 </tr>
               ))}
             </tbody>

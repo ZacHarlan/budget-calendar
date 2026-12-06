@@ -74,7 +74,7 @@ describe('Plan › Local shopping', () => {
     expect(card).toHaveTextContent('Locally owned');
     expect(card).toHaveTextContent('Exact match');
     expect(card).toHaveTextContent('Save $6.00');
-    await user.click(within(card).getByRole('button', { name: /Show where Purina/ }));
+    await user.click(within(card).getByRole('button', { name: /^Stores: where Purina/ }));
     const stores = await within(card).findByRole('list', { name: /Where Purina/ });
     expect(stores).toHaveTextContent('In stock (the store’s page says so)');
     expect(within(stores).getByRole('link', { name: 'Store’s page' })).toHaveAttribute('href', 'https://fabrikamfeed.example/p/pro-plan-30');

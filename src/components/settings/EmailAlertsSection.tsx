@@ -80,9 +80,8 @@ export function EmailAlertsSection({
   ];
 
   return (
-    <fieldset className="mt-2 flex flex-col gap-3 border-t border-slate-200 pt-3">
+    <fieldset className="flex flex-col gap-3">
       <legend className="sr-only">Email alerts</legend>
-      <h3 className="text-sm font-semibold text-slate-800">Email alerts</h3>
 
       {!status ? (
         <p className="text-sm text-slate-500">Checking Gmail…</p>
@@ -126,8 +125,8 @@ export function EmailAlertsSection({
             : status.lastRun.status === 'nothing'
               ? 'nothing needed attention'
               : status.lastRun.status === 'sending'
-                ? 'sending (or interrupted — not sent again that day)'
-                : `failed — ${status.lastRun.message ?? 'unknown error'}`}
+                ? 'may not have sent — it won’t try again until tomorrow'
+                : `failed — ${status.lastRun.message ?? 'Send test email shows why'}`}
         </p>
       )}
 

@@ -55,7 +55,7 @@ export function DebtBurnDownReport() {
   }
   if (b.loading) return <p className="text-sm text-slate-500">Loading…</p>;
   if (b.series.length === 0) {
-    return <p className="rounded-xl border border-dashed border-slate-300 bg-white py-8 text-center text-sm text-slate-500">No cards or loans yet. They arrive with Sync bank.</p>;
+    return <p className="rounded-xl border border-dashed border-slate-300 bg-white py-8 text-center text-sm text-slate-500">No cards or loans yet. Connect them with Sync bank, or import a statement file (⋯ › Accounts › Import history).</p>;
   }
 
   const now = b.points.find((point) => point.kind === 'actual' && point.month === b.thisMonth);
@@ -177,7 +177,7 @@ export function DebtBurnDownReport() {
         {b.partial.length > 0 && (
           <p className="mt-2 text-xs text-slate-500">
             History starts later for {b.partial.map((debt) => `${debt.name} (${month(debt.from)})`).join(', ')}, when {b.partial.length === 1 ? 'it was' : 'they were'} connected —
-            the gray part of the total leaves {b.partial.length === 1 ? 'it' : 'them'} out. Importing older statements (Accounts → Import history) fills it in.
+            the gray part of the total leaves {b.partial.length === 1 ? 'it' : 'them'} out. Importing older statements (⋯ › Accounts › Import history) fills it in.
           </p>
         )}
         <button type="button" onClick={() => setShowTable((shown) => !shown)} className="mt-3 text-xs font-medium text-indigo-600 hover:underline">
@@ -202,7 +202,7 @@ export function DebtBurnDownReport() {
                 {shown.points.map((point) => (
                   <tr key={`${point.kind}-${point.month}`} className="border-b border-slate-100">
                     <td className="py-1 pr-3 text-slate-600">
-                      {month(point.month)} {point.kind === 'plan' && <span className="text-slate-400">plan</span>}
+                      {month(point.month)} {point.kind === 'plan' && <span className="text-slate-500">plan</span>}
                     </td>
                     <td className="py-1 pr-3 text-right font-medium tabular-nums">{money.abs(point.totalCents)}</td>
                     {shown.series.map(({ accountId }) => (

@@ -25,9 +25,13 @@ describe('AccountsModal — accounts come from the bank', () => {
   test('no creating an account by hand: with none yet, it points to the bank and to importing a bank file; Add from bank opens bank sync', async () => {
     const user = userEvent.setup();
     const onAddFromBank = vi.fn();
-    render(<AccountsModal accounts={[]} onClose={vi.fn()} onAddFromBank={onAddFromBank} />);
+    const onOpenBankSettings = vi.fn();
+    render(<AccountsModal accounts={[]} onClose={vi.fn()} onAddFromBank={onAddFromBank} onOpenBankSettings={onOpenBankSettings} />);
 
-    expect(screen.getByText(/no accounts yet\. connect your bank .* or import a file your bank's website lets you download/i)).toBeInTheDocument();
+    expect(screen.getByText(/no accounts yet\. connect your bank.* or import a file your bank's website lets you download/i)).toBeInTheDocument();
+    // Where to connect is one click away, not a path to follow.
+    await user.click(screen.getByRole('button', { name: 'Connect your bank' }));
+    expect(onOpenBankSettings).toHaveBeenCalledOnce();
     // A bank file can make its account, so importing is offered even with none.
     expect(screen.getByRole('button', { name: 'Import history (OFX)' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /new account|create account/i })).not.toBeInTheDocument();

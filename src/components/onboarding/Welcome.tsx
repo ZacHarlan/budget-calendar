@@ -154,7 +154,7 @@ function AccountsStep({
         </div>
       )}
       {way === 'bank' && <BankSettings onChooseAccounts={onChooseBankAccounts} />}
-      {way === 'file' && <OfxImport accounts={accounts} onDone={onNext} />}
+      {way === 'file' && <OfxImport accounts={accounts} firstRun onDone={onNext} onCancel={() => setWay(null)} />}
       {way !== null && (
         <button type="button" className="self-start text-sm text-indigo-700 underline" onClick={() => setWay(null)}>
           Another way

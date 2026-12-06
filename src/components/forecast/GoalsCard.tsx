@@ -85,7 +85,7 @@ export function GoalsCard() {
                   <span className="min-w-0 flex-1 font-medium text-slate-800">{goal.name}</span>
                   <span className="text-slate-600">
                     {money.abs(goal.targetCents)} by {formatFullDate(goal.date)}
-                    <span className="ml-1 text-xs text-slate-400">{goal.past ? 'the day has come' : whenLabel(goal.daysAway)}</span>
+                    <span className="ml-1 text-xs text-slate-500">{goal.past ? 'the day has come' : whenLabel(goal.daysAway)}</span>
                   </span>
                   <span className="flex gap-1">
                     {!goal.past && (

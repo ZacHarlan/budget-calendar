@@ -10,6 +10,7 @@ import { useSimplefinSync } from '../../hooks/useSimplefinSync';
 import { addDaysISO, todayISO } from '../../services/dateUtils';
 import { Modal } from '../ui/Modal';
 import { Field, PrimaryButton, SecondaryButton, SelectInput } from '../ui/formControls';
+import { lastSyncText } from './syncRunText';
 import { CalNote } from '../cal/CalNote';
 
 interface BankSyncModalProps {
@@ -111,15 +112,11 @@ export function BankSyncModal({ accounts, onClose }: BankSyncModalProps) {
         {step.name === 'start' && (
           <>
             <p className="text-sm text-slate-600">
-              Pulls posted transactions and current balances from your bank through SimpleFIN. The connection
-              (Settings › Bank) stays on this computer; already-synced transactions are skipped. Linked accounts also
-              sync automatically in the background.
+              Brings in new transactions and current balances from your bank. Transactions already here are skipped, and
+              linked accounts also sync by themselves in the background.
             </p>
             {status?.lastRun && (
-              <p className="text-xs text-slate-500">
-                Last {status.lastRun.trigger} sync: {new Date(status.lastRun.startedAt).toLocaleString()} —{' '}
-                {status.lastRun.status === 'ok' ? `${status.lastRun.imported} imported` : status.lastRun.status}
-              </p>
+              <p className="text-xs text-slate-500">{lastSyncText(status.lastRun)}</p>
             )}
             <Field label="History to fetch">
               <SelectInput value={historyDays} onChange={(e) => setHistoryDays(Number(e.target.value))}>

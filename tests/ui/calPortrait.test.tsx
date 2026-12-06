@@ -218,13 +218,18 @@ describe('Settings › AI › Cal', () => {
   test('a photo uploaded shows at once; a clip is checked first — a picture or a clip too long is refused with the reason — and the text to make each is there to copy', async () => {
     // userEvent stands in its own clipboard.
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="chat" />);
     const section = await pictureSection();
     expect(section.getByText(/No photo yet — a calendar page shows instead/)).toBeInTheDocument();
 
     await user.upload(section.getByLabelText('Upload photo'), new File([PNG], 'me.png', { type: 'image/png' }));
     expect(await section.findByRole('img', { name: 'Cal’s photo' })).toHaveAttribute('src', expect.stringContaining('/api/cal/media/photo'));
 
+    // The five clip slots are folded away until wanted.
+    const fold = section.getByText(/^Moving clips \(optional\)/).closest('details')!;
+    expect(fold.open).toBe(false);
+    await user.click(section.getByText(/^Moving clips \(optional\)/));
+    expect(fold.open).toBe(true);
     const clips = within(section.getByRole('list', { name: 'Cal’s clips' }));
     const idle = () => within(clips.getAllByRole('listitem')[0]!);
     await user.upload(idle().getByLabelText('Upload the Idle clip'), new File([JPEG], 'idle.webm', { type: 'video/webm' }));
@@ -233,6 +238,7 @@ describe('Settings › AI › Cal', () => {
     expect(await idle().findByRole('alert')).toHaveTextContent('That clip runs 12 seconds; Cal’s clips can be 10 seconds at most.');
     await user.upload(idle().getByLabelText('Upload the Idle clip'), new File([WEBM], 'idle.webm', { type: 'video/webm' }));
     expect(await idle().findByText(/Uploaded · 1 KB/)).toBeInTheDocument();
+    expect(section.getByText(/^Moving clips \(optional\) · 1 of 5 uploaded/)).toBeInTheDocument();
 
     await user.click(idle().getByRole('button', { name: 'Copy the text for the Idle clip' }));
     expect(await navigator.clipboard.readText()).toBe(CLIP_SLOTS[0]!.prompt);
@@ -245,9 +251,17 @@ describe('Settings › AI › Cal', () => {
     expect(await section.findByText(/No photo yet/)).toBeInTheDocument();
   }, 30_000);
 
+  test('with clips already uploaded, the clips open by themselves', async () => {
+    await stored({ photo: JPEG, idle: WEBM });
+    render(<SettingsModal onClose={vi.fn()} section="chat" />);
+    const section = await pictureSection();
+    const summary = await section.findByText(/^Moving clips \(optional\) · 1 of 5 uploaded/);
+    await waitFor(() => expect(summary.closest('details')!.open).toBe(true));
+  });
+
   test('name, style and motion are saved with the form; a name that can’t be used is not', async () => {
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="chat" />);
     const cal = within(await screen.findByRole('group', { name: 'Cal, who answers in the chat' }));
     const name = cal.getByLabelText('Name');
     expect(name).toHaveValue('Cal');

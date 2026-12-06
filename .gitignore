@@ -27,3 +27,6 @@ coverage/
 
 # Personal-data guard list (scripts/privateTerms.mjs) — private by definition.
 .private-terms
+
+# Agents' git worktrees (whole copies of the repo)
+.claude/worktrees/

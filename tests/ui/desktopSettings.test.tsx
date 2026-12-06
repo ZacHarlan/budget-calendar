@@ -42,7 +42,7 @@ const NOTIFY = /Show a notification on this computer/;
 
 test('anywhere but the desktop app there is no notification switch', async () => {
   vi.mocked(about.getDesktop).mockResolvedValue({ desktop: false, notifications: false });
-  render(<SettingsModal onClose={vi.fn()} />);
+  render(<SettingsModal onClose={vi.fn()} section="email" />);
   await screen.findByRole('heading', { name: 'Email alerts' });
   await waitFor(() => expect(about.getDesktop).toHaveBeenCalled());
   expect(screen.queryByRole('checkbox', { name: NOTIFY })).toBeNull();
@@ -53,7 +53,7 @@ test('anywhere but the desktop app there is no notification switch', async () =>
 test('in the desktop app: notifications are on by default with no email set up, and what to watch for can be chosen', async () => {
   vi.mocked(about.getDesktop).mockResolvedValue({ desktop: true, openAtLogin: true, notifications: true });
   const user = userEvent.setup();
-  render(<SettingsModal onClose={vi.fn()} />);
+  render(<SettingsModal onClose={vi.fn()} section="email" />);
   const box = await screen.findByRole('checkbox', { name: NOTIFY });
   expect(box).toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Bills due tomorrow' })).toBeEnabled();

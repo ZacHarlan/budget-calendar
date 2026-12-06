@@ -254,7 +254,13 @@ export function createReportService({ db, ai: provider, now = Date.now }: Report
       running = execute(report.id, ai, prompts, periodStart, periodEnd, accountIds)
         .catch(async (error: unknown) => {
           // AiError messages are written for the user; anything else is not trusted to be safe to show.
-          const message = error instanceof AiError ? error.message : 'The analysis hit an unexpected error.';
+          const message =
+            error instanceof AiError
+              ? // The same client reads receipts and categorizes, so only a report's own message suggests a shorter period.
+                error.code === 'too-long'
+                ? 'The AI’s answer was cut off before it finished. Try a shorter period.'
+                : error.message
+              : 'The analysis hit an unexpected error. Try again.';
           if (!(error instanceof AiError)) console.error('[ai] report failed:', error instanceof Error ? error.stack : error);
           await db.query(`UPDATE ai_reports SET status = 'error', progress = NULL, finished_at = now(), error = $2 WHERE id = $1`, [report.id, message]);
         })

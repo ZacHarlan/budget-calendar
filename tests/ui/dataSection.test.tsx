@@ -14,7 +14,7 @@ describe('Settings › Your data', () => {
     await backend.db.query('DELETE FROM accounts');
 
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="data" />);
     const link = await screen.findByRole('link', { name: 'Back up now' });
     expect(link).toHaveAttribute('href', '/api/backup');
     expect(link).toHaveAttribute('download');
@@ -34,7 +34,7 @@ describe('Settings › Your data', () => {
   test('a file that isn’t a backup says so; Cancel changes nothing', async () => {
     await resetTestBackend();
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="data" />);
     await user.upload(await screen.findByLabelText('Backup file'), new File(['not a backup'], 'notes.gz'));
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Restore' }));
     expect(await screen.findByText(/isn’t a Budget Calendar backup/, {}, { timeout: 30_000 })).toBeInTheDocument();

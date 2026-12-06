@@ -134,6 +134,11 @@ export function formatShortDate(iso: ISODate): string {
   return format(fromISODate(iso), 'MMM d');
 }
 
+/** e.g. "Monday, July" — said before a calendar day's own number, so screen readers hear "Monday, July 13". */
+export function formatWeekdayMonth(iso: ISODate): string {
+  return format(fromISODate(iso), 'EEEE, MMMM');
+}
+
 /** e.g. "July 13, 2026" */
 export function formatFullDate(iso: ISODate): string {
   return format(fromISODate(iso), 'MMMM d, yyyy');

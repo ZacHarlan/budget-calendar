@@ -29,7 +29,7 @@ describe('Settings › Shop Local', () => {
   test('off at first; turned on, the area found (only on Find) and saved with the form; then the stores near it', async () => {
     const onClose = vi.fn();
     const user = userEvent.setup();
-    render(<SettingsModal onClose={onClose} />);
+    render(<SettingsModal onClose={onClose} section="shop" />);
     const section = await shopLocal();
     expect(section.getByRole('checkbox', { name: /Find local stores that sell what you buy/ })).not.toBeChecked();
     expect(section.getByText(/Never prices, dates, where you bought it/)).toBeInTheDocument();
@@ -42,8 +42,8 @@ describe('Settings › Shop Local', () => {
     expect(shopLocalUpstream.calls.locate).toEqual(['Maple Groves, KS']);
     await user.selectOptions(section.getByLabelText('Within'), '10 miles');
 
-    // A cheaper local price for something coming up is mentioned in the daily email unless this is unticked.
-    const email = section.getByRole('checkbox', { name: /Mention it in the daily email/ });
+    // A cheaper local price for something coming up is mentioned in the email alerts unless this is unticked.
+    const email = section.getByRole('checkbox', { name: /Mention it in my email alerts/ });
     expect(email).toBeChecked();
     await user.click(email);
 
@@ -59,7 +59,7 @@ describe('Settings › Shop Local', () => {
     await saveSettings({ lowBalanceThresholdCents: 25_000 });
     const onClose = vi.fn();
     const user = userEvent.setup();
-    render(<SettingsModal onClose={onClose} />);
+    render(<SettingsModal onClose={onClose} section="shop" />);
     await shopLocal();
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
@@ -69,7 +69,7 @@ describe('Settings › Shop Local', () => {
   test('the web search key is saved for lookups only — the AI service in use stays Bedrock', async () => {
     bedrockUpstream.handler = async () => Response.json({ data: [{ id: 'claude-sonnet-5-5', type: 'model', display_name: 'Claude Sonnet 5.5', created_at: '2026-01-01T00:00:00Z' }], has_more: false });
     const user = userEvent.setup();
-    render(<SettingsModal onClose={vi.fn()} />);
+    render(<SettingsModal onClose={vi.fn()} section="shop" />);
     const section = await shopLocal();
     await user.type(await section.findByLabelText('Anthropic API key (for web search)'), 'sk-ant-search-0123456789');
     await user.click(section.getByRole('button', { name: 'Save web search key' }));
@@ -86,7 +86,7 @@ describe('Settings › Shop Local', () => {
       let release: () => void = () => undefined;
       const held = new Promise<void>((resolve) => (release = resolve));
       const user = userEvent.setup();
-      render(<SettingsModal onClose={vi.fn()} />);
+      render(<SettingsModal onClose={vi.fn()} section="shop" />);
       const section = await shopLocal();
       await user.click(await section.findByRole('button', { name: 'Find stores now' }));
       expect(await section.findByRole('status')).toHaveTextContent('Found 2 stores within 25 miles.');
@@ -109,7 +109,7 @@ describe('Settings › Shop Local', () => {
       await turnedOn();
       shopLocalUpstream.stores = async () => [];
       const user = userEvent.setup();
-      render(<SettingsModal onClose={vi.fn()} />);
+      render(<SettingsModal onClose={vi.fn()} section="shop" />);
       const section = await shopLocal();
       await user.click(await section.findByRole('button', { name: 'Find stores now' }));
       expect(await section.findByRole('status')).toHaveTextContent('No stores came up within 25 miles. Try a wider distance.');
@@ -118,7 +118,7 @@ describe('Settings › Shop Local', () => {
     test('nothing to look up yet: says where products come from — and that a receipt read before products were kept needs Read again', async () => {
       await turnedOn();
       const backend = await getTestBackend();
-      render(<SettingsModal onClose={vi.fn()} />);
+      render(<SettingsModal onClose={vi.fn()} section="shop" />);
       const section = await shopLocal();
       expect(await section.findByText(/Nothing to look up yet\. Products come from receipt pictures .* and Amazon orders/)).toBeInTheDocument();
       expect(section.queryByText(/Read again/)).not.toBeInTheDocument();
@@ -165,7 +165,7 @@ describe('Settings › Shop Local', () => {
         },
       };
       const user = userEvent.setup();
-      render(<SettingsModal onClose={vi.fn()} />);
+      render(<SettingsModal onClose={vi.fn()} section="shop" />);
       const section = await shopLocal();
       await user.click(await section.findByRole('button', { name: 'Look up now' }));
       // Failed lookups count toward the month, but they aren't "looked up".
@@ -182,7 +182,7 @@ describe('Settings › Shop Local', () => {
       await buy(['Dog Food 30 lb', 'Cat Litter 20 lb']);
       shopLocalUpstream.search = { model: 'claude-sonnet-5-5', search: async () => ({ listings: [], usage }) };
       const user = userEvent.setup();
-      render(<SettingsModal onClose={vi.fn()} />);
+      render(<SettingsModal onClose={vi.fn()} section="shop" />);
       const section = await shopLocal();
       await user.click(await section.findByRole('button', { name: 'Look up now' }));
       expect(await section.findByRole('status')).toHaveTextContent('Looked up 1 product.');

@@ -9,7 +9,19 @@ import { PrimaryButton, SecondaryButton, SelectInput } from '../ui/formControls'
  * or more files, check which account each statement goes into and how much of
  * it is new, then import. What the bank sync already has is never added twice.
  */
-export function OfxImport({ accounts, onDone }: { accounts: Account[]; onDone: () => void }) {
+export function OfxImport({
+  accounts,
+  onDone,
+  onCancel = onDone,
+  firstRun = false,
+}: {
+  accounts: Account[];
+  onDone: () => void;
+  /** Cancel before importing (default: the same as done). */
+  onCancel?: () => void;
+  /** In the welcome: nothing is here yet, so say where the file comes from; the step's own Next carries on (no Done). */
+  firstRun?: boolean;
+}) {
   const money = useMoney();
   const { files, choose, results, error, busy, open, confirm, reset } = useOfxImport();
   const newRows = files.reduce(
@@ -45,7 +57,7 @@ export function OfxImport({ accounts, onDone }: { accounts: Account[]; onDone: (
         )}
         <div className="flex justify-end gap-2">
           <SecondaryButton onClick={reset}>Import more files</SecondaryButton>
-          <PrimaryButton onClick={onDone}>Done</PrimaryButton>
+          {!firstRun && <PrimaryButton onClick={onDone}>Done</PrimaryButton>}
         </div>
       </div>
     );
@@ -53,10 +65,18 @@ export function OfxImport({ accounts, onDone }: { accounts: Account[]; onDone: (
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-slate-600">
-        Older history from your banks' websites: download the <strong className="font-medium">OFX</strong> exports (QFX or QBO work too) and pick them
-        here — as many as you like at once. Transactions the bank sync already brought in are recognised and not added twice.
-      </p>
+      {firstRun ? (
+        <p className="text-sm text-slate-600">
+          On your bank&apos;s website, open the account and look for <strong className="font-medium">Download</strong> or{' '}
+          <strong className="font-medium">Export</strong>; choose <strong className="font-medium">OFX</strong> (QFX or QBO work too). Pick the file here
+          — several at once is fine. Each becomes an account you can rename later.
+        </p>
+      ) : (
+        <p className="text-sm text-slate-600">
+          Older history from your banks' websites: download the <strong className="font-medium">OFX</strong> exports (QFX or QBO work too) and pick them
+          here — as many as you like at once. Transactions the bank sync already brought in are recognized and not added twice.
+        </p>
+      )}
       <input
         type="file"
         aria-label="OFX files"
@@ -127,7 +147,7 @@ export function OfxImport({ accounts, onDone }: { accounts: Account[]; onDone: (
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <SecondaryButton onClick={onDone}>Cancel</SecondaryButton>
+        <SecondaryButton onClick={onCancel}>Cancel</SecondaryButton>
         <PrimaryButton onClick={() => void confirm()} disabled={busy || !newRows}>
           {busy ? 'Working…' : `Import${newRows ? ` ${newRows}` : ''}`}
         </PrimaryButton>

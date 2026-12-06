@@ -1,10 +1,11 @@
 import { writeFileSync } from 'node:fs';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { App } from '../../src/App';
 import { ReportsPage } from '../../src/components/reports/ReportsPage';
 import { createAccount } from '../../src/db/accountRepo';
+import { notifySettingsChanged } from '../../src/db/changeBus';
 import { bulkCreateTransactions } from '../../src/db/transactionRepo';
 import { addDaysISO, addMonthsISO, monthStartISO, todayISO } from '../../src/services/dateUtils';
 import type { AiClient } from '../../server/ai/client';
@@ -70,6 +71,22 @@ describe('ReportsPage', () => {
     writeFileSync((await getTestBackend()).envPath, '');
   });
 
+  test('without AI: Set up AI opens Settings, and a service connected there is picked up without reloading', async () => {
+    const user = userEvent.setup();
+    const onOpenSettings = vi.fn();
+    render(<ReportsPage onJumpToDate={noJump} onOpenSettings={onOpenSettings} />);
+    expect(await screen.findByText(/connect an AI service in Settings › AI/)).not.toHaveTextContent(/reload/i);
+    await user.click(screen.getByRole('button', { name: 'Set up AI' }));
+    expect(onOpenSettings).toHaveBeenCalledOnce();
+
+    // What saving a key in Settings does: the key lands in .env, and settings readers are told.
+    writeFileSync((await getTestBackend()).envPath, 'ANTHROPIC_API_KEY=sk-ant-test-0123456789\n');
+    act(() => notifySettingsChanged());
+    await waitFor(() => expect(screen.queryByText(/connect an AI service/)).not.toBeInTheDocument());
+    expect(screen.getByText(/by Claude Opus 5\.5 on the Anthropic API/)).toBeInTheDocument();
+    writeFileSync((await getTestBackend()).envPath, '');
+  });
+
   test('figures are live without any AI: shown immediately, and Run explains what is missing', async () => {
     render(<ReportsPage onJumpToDate={noJump} />);
     expect(await screen.findByText(/connect an AI service in Settings › AI/)).toBeInTheDocument();
@@ -120,7 +137,7 @@ describe('ReportsPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Run AI analysis' }));
     await screen.findByText('Groceries were your only spending this period.', {}, { timeout: 8_000 });
 
-    await user.click(await screen.findByRole('button', { name: 'Show Groceries transactions' }));
+    await user.click(await screen.findByRole('button', { name: /^Groceries .*: show its transactions$/ }));
     const dialog = await screen.findByRole('dialog', { name: /^Groceries — Last 90 days$/ });
     await waitFor(() => expect(dialog).toHaveTextContent('2 transactions · $200.00 spent'));
     const rows = within(dialog).getAllByRole('button', { name: /^(?!Recategorize).*Hy-Vee/ });
@@ -140,7 +157,7 @@ describe('ReportsPage', () => {
     await screen.findByText('Groceries were your only spending this period.', {}, { timeout: 8_000 });
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
 
-    await user.click(await screen.findByRole('button', { name: 'Show Groceries transactions' }));
+    await user.click(await screen.findByRole('button', { name: /^Groceries .*: show its transactions$/ }));
     const dialog = await screen.findByRole('dialog');
     await user.click((await within(dialog).findAllByRole('button', { name: 'Recategorize Hy-Vee' }))[0]!);
 
@@ -216,8 +233,8 @@ describe('category drill-down — what each store cost', () => {
   const openShopping = async (user: ReturnType<typeof userEvent.setup>) => {
     render(<ReportsPage onJumpToDate={noJump} />);
     await user.click(await screen.findByRole('button', { name: 'Run AI analysis' }));
-    await screen.findByRole('button', { name: 'Show Shopping transactions' }, { timeout: 8_000 });
-    await user.click(screen.getByRole('button', { name: 'Show Shopping transactions' }));
+    await screen.findByRole('button', { name: /^Shopping .*: show its transactions$/ }, { timeout: 8_000 });
+    await user.click(screen.getByRole('button', { name: /^Shopping .*: show its transactions$/ }));
     return screen.findByRole('dialog', { name: /^Shopping — / });
   };
 
@@ -263,8 +280,8 @@ describe('category drill-down — what each store cost', () => {
     const user = userEvent.setup();
     render(<ReportsPage onJumpToDate={noJump} />);
     await user.click(await screen.findByRole('button', { name: 'Run AI analysis' }));
-    await screen.findByRole('button', { name: 'Show Groceries transactions' }, { timeout: 8_000 });
-    await user.click(screen.getByRole('button', { name: 'Show Groceries transactions' }));
+    await screen.findByRole('button', { name: /^Groceries .*: show its transactions$/ }, { timeout: 8_000 });
+    await user.click(screen.getByRole('button', { name: /^Groceries .*: show its transactions$/ }));
 
     const dialog = await screen.findByRole('dialog', { name: /^Groceries — / });
     expect(within(dialog).queryByRole('region', { name: 'By store' })).not.toBeInTheDocument();
@@ -275,7 +292,7 @@ describe('category drill-down — what each store cost', () => {
     fakeAi.client = null;
     render(<ReportsPage onJumpToDate={noJump} />);
     // Everything is Uncategorized until the AI runs — the breakdown still names the stores.
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Show Uncategorized transactions' }));
+    await userEvent.setup().click(await screen.findByRole('button', { name: /^Uncategorized .*: show its transactions$/ }));
 
     const stores = within(await screen.findByRole('dialog')).getByRole('region', { name: 'By store' });
     const names = within(stores).getAllByRole('button').map((row) => row.getAttribute('aria-label')?.split(':')[0]);

@@ -213,6 +213,6 @@ describe('App navigation — debt', () => {
     const user = userEvent.setup();
     render(<App />);
     await goTo(user, 'Plan', 'Debt payoff');
-    expect(await screen.findByRole('heading', { name: 'Getting out of debt' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Debt payoff' })).toBeInTheDocument();
   });
 });

@@ -39,10 +39,10 @@ describe('OccurrenceActionDialog', () => {
     render(
       <OccurrenceActionDialog occurrence={occurrence} onEditOccurrence={vi.fn()} onEditSeries={vi.fn()} onClose={vi.fn()} />,
     );
-    expect(screen.getByRole('button', { name: 'Edit this occurrence only' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Edit entire series' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Delete this occurrence only' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Delete entire series' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit only this one' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit all of them' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Skip only this one' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete all of them' })).toBeInTheDocument();
   });
 
   test('deleting this occurrence only stores a skip exception; the rule survives', async () => {
@@ -51,8 +51,8 @@ describe('OccurrenceActionDialog', () => {
     render(
       <OccurrenceActionDialog occurrence={occurrence} onEditOccurrence={vi.fn()} onEditSeries={vi.fn()} onClose={onClose} />,
     );
-    await user.click(screen.getByRole('button', { name: 'Delete this occurrence only' }));
-    await user.click(screen.getByRole('button', { name: 'Delete occurrence' })); // confirm
+    await user.click(screen.getByRole('button', { name: 'Skip only this one' }));
+    await user.click(screen.getByRole('button', { name: 'Skip it' })); // confirm
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(await listExceptions()).toEqual([
@@ -66,8 +66,8 @@ describe('OccurrenceActionDialog', () => {
     render(
       <OccurrenceActionDialog occurrence={occurrence} onEditOccurrence={vi.fn()} onEditSeries={vi.fn()} onClose={vi.fn()} />,
     );
-    await user.click(screen.getByRole('button', { name: 'Delete entire series' }));
-    await user.click(screen.getByRole('button', { name: 'Delete series' }));
+    await user.click(screen.getByRole('button', { name: 'Delete all of them' }));
+    await user.click(screen.getByRole('button', { name: 'Delete all' }));
     await waitFor(async () => expect(await db.recurringRules.count()).toBe(0));
   });
 });
@@ -78,7 +78,7 @@ describe('TransactionModal in editOccurrence mode', () => {
     const onClose = vi.fn();
     render(<TransactionModal mode={{ kind: 'editOccurrence', occurrence }} accounts={[]} onClose={onClose} />);
 
-    expect(screen.getByText(/editing this occurrence only/i)).toBeInTheDocument();
+    expect(screen.getByText(/changing only this date/i)).toBeInTheDocument();
     const amount = screen.getByPlaceholderText('0.00');
     await user.clear(amount);
     await user.type(amount, '1500');

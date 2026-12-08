@@ -90,7 +90,7 @@ export function AccountForm({ account, onSubmit, onCancel }: AccountFormProps) {
         </SelectInput>
       </Field>
       <p className="text-xs text-slate-500">
-        Only accounts that hold money count toward safe to spend and overdraft warnings; debts go to the payoff planner.
+        Only accounts that hold money count toward safe to spend and overdraft warnings; debts go to Plan › Debt payoff.
         Following the balance, the type is re-checked each time the bank reports it.
       </p>
       {error && <p className="text-sm text-rose-600">{error}</p>}

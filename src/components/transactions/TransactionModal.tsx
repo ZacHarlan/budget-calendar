@@ -78,7 +78,7 @@ export function TransactionModal({ mode, accounts, defaultAccountId, onClose }: 
       : null;
 
   const title =
-    mode.kind === 'add' ? 'Add transaction' : mode.kind === 'edit' ? 'Edit transaction' : 'Edit this occurrence';
+    mode.kind === 'add' ? 'Add transaction' : mode.kind === 'edit' ? 'Edit transaction' : 'Edit only this one';
 
   const save = async () => {
     const amountCentsAbs = parseDollarsToCents(amount);
@@ -143,7 +143,7 @@ export function TransactionModal({ mode, accounts, defaultAccountId, onClose }: 
       >
         {mode.kind === 'editOccurrence' && (
           <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            Editing this occurrence only — the recurring series is not changed.
+            Changing only this date — the other dates it repeats on stay as they are.
           </p>
         )}
         <div className="grid grid-cols-2 gap-3">

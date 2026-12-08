@@ -40,7 +40,7 @@ beforeEach(async () => {
   await api('shop-local/run', {});
 });
 
-describe('Plan › Local shopping › Coming up', () => {
+describe('Plan › Shop Local › Coming up', () => {
   test('due in a week and cheaper locally: said with what was paid, stock only as the page said — and onto the list', async () => {
     const user = userEvent.setup();
     render(<ShopLocalPage onOpenSettings={vi.fn()} />);

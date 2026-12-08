@@ -34,7 +34,7 @@ const SECTION_LABELS: Record<SettingsSection, string> = {
   accounts: 'Accounts',
   bank: 'Bank',
   ai: 'AI',
-  chat: 'Chat & Cal',
+  chat: 'Chat', // + the chat's name, which people can change (see `labels`)
   email: 'Email alerts',
   receipts: 'Receipts',
   shop: 'Shop Local',
@@ -97,6 +97,8 @@ function SettingsForm({
   const [chatInstructions, setChatInstructions] = useState(initial.chatInstructions ?? '');
   const calRules = useCalRules();
   const [cal, setCal] = useState<CalSettings>({ ...calRules.defaults, ...initial.cal });
+  /** The chat's section carries its name as saved (not as it's being typed): "Chat & Cal", or whatever they call it. */
+  const labels: Record<SettingsSection, string> = { ...SECTION_LABELS, chat: `Chat & ${initial.cal?.name?.trim() || calRules.defaults.name}` };
   /** Saved only once touched, so an untouched form never writes Cal's defaults. */
   const [calTouched, setCalTouched] = useState(false);
   /** undefined = the default interval. */
@@ -189,7 +191,7 @@ function SettingsForm({
         // `hidden` alone loses to a display class, so the class says it too.
         className={`${section === id ? 'flex' : 'hidden'} min-w-0 flex-col gap-3`}
       >
-        <h3 className="text-base font-semibold text-slate-900">{SECTION_LABELS[id]}</h3>
+        <h3 className="text-base font-semibold text-slate-900">{labels[id]}</h3>
         {children}
       </section>
     );
@@ -205,7 +207,7 @@ function SettingsForm({
       className="flex flex-col gap-4"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
-        <SectionList sections={sections} current={section} onChoose={setSection} />
+        <SectionList sections={sections} labels={labels} current={section} onChoose={setSection} />
 
         <div className="min-w-0 flex-1">
           {panel(
@@ -265,13 +267,14 @@ function SettingsForm({
             <>
               <ChatInstructionsField value={chatInstructions} onChange={edited(setChatInstructions)} />
               <CalFields
+                name={cal.name.trim() || calRules.defaults.name}
                 value={cal}
                 onChange={edited((next: CalSettings) => {
                   setCal(next);
                   setCalTouched(true);
                 })}
               />
-              <CalPicture />
+              <CalPicture name={cal.name.trim() || calRules.defaults.name} />
             </>,
           )}
 
@@ -338,7 +341,17 @@ function SettingsForm({
  * The sections, as tabs: down the side, or across the top (scrolling
  * sideways) in a narrow window. Arrow keys, Home and End move between them.
  */
-function SectionList({ sections, current, onChoose }: { sections: SettingsSection[]; current: SettingsSection; onChoose: (id: SettingsSection) => void }) {
+function SectionList({
+  sections,
+  labels,
+  current,
+  onChoose,
+}: {
+  sections: SettingsSection[];
+  labels: Record<SettingsSection, string>;
+  current: SettingsSection;
+  onChoose: (id: SettingsSection) => void;
+}) {
   const list = useRef<HTMLDivElement>(null);
   const move = (event: KeyboardEvent<HTMLButtonElement>) => {
     const at = sections.indexOf(current);
@@ -379,7 +392,7 @@ function SectionList({ sections, current, onChoose }: { sections: SettingsSectio
             id === current ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
           }`}
         >
-          {SECTION_LABELS[id]}
+          {labels[id]}
         </button>
       ))}
     </div>

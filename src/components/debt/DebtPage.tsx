@@ -170,7 +170,7 @@ export function DebtPage() {
     <main className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <div className="mr-auto min-w-0">
-          <h1 className="text-base font-semibold text-slate-900">Getting out of debt</h1>
+          <h1 className="text-base font-semibold text-slate-900">Debt payoff</h1>
           <p className="text-xs text-slate-500">
             Every minimum is paid each month, and everything left of the budget goes to one debt at a time. When a debt clears, its payment
             rolls on to the next.
@@ -357,7 +357,7 @@ export function DebtPage() {
 
       {debts.length > 0 && (
         <p className="text-xs text-slate-500">
-          Not a debt? Tell the planner (you can change it back under Accounts):{' '}
+          Not a debt? Mark it as an account that holds money (you can change it back under Accounts):{' '}
           {debts.map((debt, i) => (
             <span key={debt.accountId}>
               {i > 0 && ' · '}

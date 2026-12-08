@@ -16,11 +16,14 @@ const MOTIONS: { value: CalMotion; label: string }[] = [
   { value: 'off', label: 'Off' },
 ];
 
-/** Who answers in the chat: Cal's name, how it talks and how much it moves (saved with the form). */
-export function CalFields({ value, onChange }: { value: CalSettings; onChange: (next: CalSettings) => void }) {
+/**
+ * Who answers in the chat: Cal's name, how it talks and how much it moves (saved with the form).
+ * `name` is what to call it on screen — the name being typed, or the default while the box is empty.
+ */
+export function CalFields({ name, value, onChange }: { name: string; value: CalSettings; onChange: (next: CalSettings) => void }) {
   return (
     <fieldset className="flex flex-col gap-2 rounded-lg bg-slate-50 p-3">
-      <legend className="text-sm font-medium text-slate-800">Cal, who answers in the chat</legend>
+      <legend className="text-sm font-medium text-slate-800">{name}, who answers in the chat</legend>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Field label="Name">
           <TextInput value={value.name} maxLength={30} onChange={(e) => onChange({ ...value, name: e.target.value })} />
@@ -46,11 +49,11 @@ export function CalFields({ value, onChange }: { value: CalSettings; onChange: (
       </div>
       <label className="flex items-center gap-2 text-sm text-slate-700">
         <input type="checkbox" checked={value.around ?? true} onChange={(e) => onChange({ ...value, around: e.target.checked })} />
-        Show Cal around the app — a line on the calendar each day, celebrations, and Cal while things wait or go wrong (off: the chat only)
+        Show {name} around the app — a line on the calendar each day, celebrations, and {name} while things wait or go wrong (off: the chat only)
       </label>
       <label className="flex items-center gap-2 text-sm text-slate-700">
         <input type="checkbox" checked={value.signOff ?? false} onChange={(e) => onChange({ ...value, signOff: e.target.checked })} />
-        Sign the Monday email with Cal’s line for the day
+        Sign the Monday email with {name}’s line for the day
       </label>
       <p className="text-xs text-slate-500">
         Style: Warm is friendly with a joke only rarely, Playful a light joke now and then, Plain matter-of-fact. It changes how answers sound, never a
@@ -92,7 +95,7 @@ function Pick({ label, accept, disabled, onPick }: { label: string; accept: stri
  * never sent to the AI. An empty clip shows the still photo; no photo shows
  * a calendar page.
  */
-export function CalPicture() {
+export function CalPicture({ name }: { name: string }) {
   const pictures = useCalMedia();
   const [copied, setCopied] = useState<CalClipSlot | null>(null);
   const [confirmAll, setConfirmAll] = useState(false);
@@ -119,7 +122,7 @@ export function CalPicture() {
 
   return (
     <fieldset className="flex flex-col gap-3 rounded-lg bg-slate-50 p-3">
-      <legend className="text-sm font-medium text-slate-800">Cal’s picture</legend>
+      <legend className="text-sm font-medium text-slate-800">{name}’s picture</legend>
       <p className="text-xs text-slate-500">
         Your photo, and short clips of it, stay on this computer in the app’s database (and its backups). They’re never sent to the AI or anywhere
         else.
@@ -159,7 +162,7 @@ export function CalPicture() {
           Clips: give an image-to-video service your photo and the text for each one, then upload what it makes — MP4 (H.264) or WebM, 10 seconds
           or less, up to 15 MB. Each should start and end on the photo, so it loops without a jump. Any slot left empty shows the still photo.
         </p>
-        <ul aria-label="Cal’s clips" className="mt-2 flex flex-col gap-2">
+        <ul aria-label={`${name}’s clips`} className="mt-2 flex flex-col gap-2">
           {pictures.clipSlots.map(({ slot, label, when, prompt }) => {
             const clip = item(slot);
             return (

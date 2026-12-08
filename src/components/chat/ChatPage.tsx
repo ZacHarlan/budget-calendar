@@ -12,7 +12,7 @@ const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, {
 /**
  * Ask about your own money. Answers come from the AI service set up in
  * Settings, which looks figures up in your data (the app computes them)
- * rather than guessing. Your own instructions for it live in Settings › Chat & Cal,
+ * rather than guessing. Your own instructions for it live in Settings › Chat & <name>,
  * with the rest of the configuration — and so does Cal, who answers: the
  * portrait in the header follows each reply (thinking, its lookups, a
  * reaction to its news), and a reply that arrives while you watch appears
@@ -78,7 +78,7 @@ export function ChatPage({ onOpenSettings }: { onOpenSettings?: () => void }) {
             <h2 className="truncate text-sm font-semibold text-slate-900">{active?.title ?? 'New chat'}</h2>
           </div>
           {onOpenSettings && (
-            <SecondaryButton onClick={onOpenSettings} title="Your instructions for the chat are in Settings › Chat & Cal">
+            <SecondaryButton onClick={onOpenSettings} title={`Your instructions for the chat are in Settings › Chat & ${cal.name}`}>
               Instructions
             </SecondaryButton>
           )}

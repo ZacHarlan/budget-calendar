@@ -235,7 +235,7 @@ describe('Settings › AI › Cal', () => {
     await user.upload(idle().getByLabelText('Upload the Idle clip'), new File([JPEG], 'idle.webm', { type: 'video/webm' }));
     expect(await idle().findByRole('alert')).toHaveTextContent('A clip must be an MP4 (H.264) or WebM video.');
     await user.upload(idle().getByLabelText('Upload the Idle clip'), new File([WEBM], 'long.webm', { type: 'video/webm' }));
-    expect(await idle().findByRole('alert')).toHaveTextContent('That clip runs 12 seconds; Cal’s clips can be 10 seconds at most.');
+    expect(await idle().findByRole('alert')).toHaveTextContent('That clip runs 12 seconds; clips can be 10 seconds at most.');
     await user.upload(idle().getByLabelText('Upload the Idle clip'), new File([WEBM], 'idle.webm', { type: 'video/webm' }));
     expect(await idle().findByText(/Uploaded · 1 KB/)).toBeInTheDocument();
     expect(section.getByText(/^Moving clips \(optional\) · 1 of 5 uploaded/)).toBeInTheDocument();
@@ -267,13 +267,13 @@ describe('Settings › AI › Cal', () => {
     expect(name).toHaveValue('Cal');
     await user.clear(name);
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByText('Give Cal a name.')).toBeInTheDocument();
+    expect(await screen.findByText('Give the chat a name.')).toBeInTheDocument();
 
     await user.type(name, 'Penny');
     await user.selectOptions(cal.getByLabelText('Style'), 'playful');
     await user.selectOptions(cal.getByLabelText('Motion'), 'still');
     // Around the app is on by default, the Monday sign-off off.
-    const aroundBox = cal.getByRole('checkbox', { name: /Show Cal around the app/ });
+    const aroundBox = cal.getByRole('checkbox', { name: /Show Penny around the app/ });
     const signOffBox = cal.getByRole('checkbox', { name: /Sign the Monday email/ });
     expect(aroundBox).toBeChecked();
     expect(signOffBox).not.toBeChecked();

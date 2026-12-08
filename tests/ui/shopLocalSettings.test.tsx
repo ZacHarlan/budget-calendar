@@ -32,7 +32,7 @@ describe('Settings › Shop Local', () => {
     render(<SettingsModal onClose={onClose} section="shop" />);
     const section = await shopLocal();
     expect(section.getByRole('checkbox', { name: /Find local stores that sell what you buy/ })).not.toBeChecked();
-    expect(section.getByText(/Never prices, dates, where you bought it/)).toBeInTheDocument();
+    expect(section.getByText(/never prices, dates, where you bought it/)).toBeInTheDocument();
 
     await user.click(section.getByRole('checkbox', { name: /Find local stores that sell what you buy/ }));
     await user.type(section.getByLabelText('Shopping area'), 'Maple Groves, KS');

@@ -37,8 +37,8 @@ The header has four sections — Calendar, Reports, Plan, Chat — the account f
 - Reports › Subscriptions: steady charges, price rises, and services paid for twice.
 - Reports › Receipts: receipt photos saved to the iCloud Drive "Receipts" folder (from the phone) are read automatically: store, date, items and their categories, matched to the bank charge.
 - Plan › Forecast: month-by-month look ahead; repeating bills and pay found in the history, each can be kept or turned off; a low-point warning; Occasions (birthdays, anniversaries) each with a budget, set aside in a month before it.
-- Plan › Debt payoff: payoff planner (avalanche = highest rate first, snowball = smallest balance first), monthly budget, what-if extra money; interest rates and minimums are editable there.
-- Chat: this conversation. The user's own instructions for it are in Settings › Chat & Cal › Chat instructions.
+- Plan › Debt payoff: the payoff plan (avalanche = highest rate first, snowball = smallest balance first), monthly budget, what-if extra money; interest rates and minimums are editable there.
+- Chat: this conversation. The user's own instructions for it are in Settings › Chat & <your name> › Chat instructions.
 - Accounts come only from the bank: connect a bank or card in SimpleFIN Bridge, then click Sync bank. The scheduled sync (every 12 hours by default) only updates accounts already linked. Older history can be imported from a bank's OFX/QFX file (⋯ › Accounts › Import history). ⋯ › Accounts renames an account, sets its type, or deletes it.
 - Settings: low-balance threshold; AI (the service and its key — the Anthropic API, OpenAI or Amazon Bedrock — the model, chat instructions, the editable prompts for categorizing, the report write-up, the Monday check-in and reading receipts, and categorizing after each sync); email alerts (a Gmail address and app password typed there; recipients added one by one; one email a day at a chosen hour: low balance ahead, bills due tomorrow, overdue bills or pay, subscription changes, and a Monday summary).
 - Demo mode (⋯ menu) switches the whole app to a made-up household, to show it to someone; Back to my data returns.

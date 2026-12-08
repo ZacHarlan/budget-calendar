@@ -54,12 +54,12 @@ beforeEach(async () => {
 
 const tile = (label: string) => screen.getByText(label, { selector: 'p' }).parentElement!;
 
-describe('Plan › Local shopping', () => {
+describe('Plan › Shop Local', () => {
   test('the overview, the split, the opportunities and the businesses agree; each listing as its page showed it; the score explains itself', async () => {
     await household();
     const user = userEvent.setup();
     render(<ShopLocalPage onOpenSettings={vi.fn()} />);
-    expect(await screen.findByRole('heading', { name: 'Local Shopping Opportunities' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Shop Local' })).toBeInTheDocument();
     await waitFor(() => expect(tile('Potential local spending')).toHaveTextContent('$209.97'));
     expect(tile('Spending analyzed')).toHaveTextContent('$222.96');
     expect(tile('Products available locally')).toHaveTextContent('1');
@@ -125,7 +125,7 @@ describe('Plan › Local shopping', () => {
   test('it’s in the header, under Plan', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await goTo(user, 'Plan', 'Local shopping');
-    expect(await screen.findByRole('heading', { name: 'Local Shopping Opportunities' })).toBeInTheDocument();
+    await goTo(user, 'Plan', 'Shop Local');
+    expect(await screen.findByRole('heading', { name: 'Shop Local' })).toBeInTheDocument();
   });
 });

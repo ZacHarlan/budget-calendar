@@ -86,10 +86,9 @@ export function ShopLocalSettings({
         <span>
           <span className="font-medium text-slate-800">Find local stores that sell what you buy</span>
           <span className="block text-xs text-slate-500">
-            Looks for stores near you that carry the products on your receipts and Amazon orders. Stores near you come from OpenStreetMap (free). Products
-            are looked up with Claude&apos;s web search and an Anthropic API key, billed by Anthropic: $10 per 1,000 searches plus the model&apos;s use — a
-            lookup is a few searches. What&apos;s sent: the product&apos;s name, brand, size and barcode, and your town and state. Never prices, dates, where
-            you bought it, or anything about your accounts.
+            Stores come from OpenStreetMap (free). Products are looked up with Claude&apos;s web search on your Anthropic key: about $10 per 1,000
+            searches plus the model&apos;s use, a few searches per product. Only the product (name, brand, size, barcode) and your town and state are
+            sent — never prices, dates, where you bought it, or your accounts.
           </span>
         </span>
       </label>

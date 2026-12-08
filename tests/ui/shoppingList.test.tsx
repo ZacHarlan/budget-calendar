@@ -34,7 +34,7 @@ beforeEach(async () => {
   await api('shop-local/run', {});
 });
 
-describe('Plan › Local shopping › the shopping list', () => {
+describe('Plan › Shop Local › the shopping list', () => {
   test('add it, see the stop beside what it cost before; a later charge there is asked about — Yes, and it counts as acted on', async () => {
     const user = userEvent.setup();
     const first = render(<ShopLocalPage onOpenSettings={vi.fn()} />);

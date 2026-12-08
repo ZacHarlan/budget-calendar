@@ -1014,7 +1014,7 @@ export interface ShopLocalSummary {
 
 /**
  * Something bought regularly, due again soon, with a cheaper local price
- * (Plan › Local shopping › Coming up, and one line in the daily email).
+ * (Plan › Shop Local › Coming up, and one line in the daily email).
  */
 export interface LocalDeal {
   /** Stable: said once per product and due date. */
@@ -1074,7 +1074,7 @@ export interface ShoppingStop {
   unpriced: number;
 }
 
-/** The local shopping list as Plan › Local shopping shows it. */
+/** The local shopping list as Plan › Shop Local shows it. */
 export interface ShoppingListView {
   stops: ShoppingStop[];
   /** On the list, but no local store found for it. */

@@ -44,7 +44,7 @@ const SECTIONS: { id: string; label: string; pages: Page[] }[] = [
     pages: [
       { view: 'forecast', label: 'Forecast' },
       { view: 'debt', label: 'Debt payoff' },
-      { view: 'local', label: 'Local shopping' },
+      { view: 'local', label: 'Shop Local' },
     ],
   },
   { id: 'chat', label: 'Chat', pages: [{ view: 'chat', label: 'Chat' }] },

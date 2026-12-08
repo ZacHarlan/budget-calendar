@@ -50,9 +50,9 @@ export function RecurringManager({ accounts, onEditRule, onNewRule, onClose }: R
   if (deleting) {
     return (
       <ConfirmDialog
-        title="Delete entire series"
-        message={`Delete "${deleting.description}" and all of its projected occurrences? This cannot be undone.`}
-        confirmLabel="Delete series"
+        title="Delete recurring transaction"
+        message={`Delete "${deleting.description}" and every date it repeats on? This can’t be undone.`}
+        confirmLabel="Delete"
         onCancel={() => setDeleting(null)}
         onConfirm={async () => {
           await mutations.removeRule(deleting.id!);

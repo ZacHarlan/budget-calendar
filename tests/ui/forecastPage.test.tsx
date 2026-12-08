@@ -170,7 +170,7 @@ describe('ForecastPage — which accounts', () => {
     const accountId = (await db.accounts.toArray())[0]!.id!;
     await createAccount({ name: 'Visa', startingBalanceCents: -1_400_000, startingBalanceDate: todayISO(), createdAt: new Date().toISOString() });
     render(<ForecastPage filter="all" />);
-    expect(await screen.findByText(/a net-worth view/)).toBeInTheDocument();
+    expect(await screen.findByText(/All accounts together, debts included/)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('Lowest point ahead', { selector: 'p' })).toBeInTheDocument());
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
 

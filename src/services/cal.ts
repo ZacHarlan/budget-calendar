@@ -19,9 +19,9 @@ export const CAL_NAME_PATTERN = /^[\p{L}\p{N} .'’-]+$/u;
 /** Why a name can't be used, in the user's words; null when it can. */
 export function calNameProblem(name: string): string | null {
   const trimmed = name.trim();
-  if (!trimmed) return 'Give Cal a name.';
-  if (trimmed.length > MAX_CAL_NAME) return `Cal’s name can be ${MAX_CAL_NAME} characters at most.`;
-  if (!CAL_NAME_PATTERN.test(trimmed)) return 'Use letters, numbers and spaces in Cal’s name.';
+  if (!trimmed) return 'Give the chat a name.';
+  if (trimmed.length > MAX_CAL_NAME) return `The chat’s name can be ${MAX_CAL_NAME} characters at most.`;
+  if (!CAL_NAME_PATTERN.test(trimmed)) return 'Use letters, numbers and spaces in the chat’s name.';
   return null;
 }
 
@@ -76,7 +76,7 @@ export function sniffMedia(bytes: Uint8Array): CalMediaType | null {
 export function mediaProblem(slot: CalMediaSlot, type: CalMediaType | null, size: number): string | null {
   if (size === 0) return 'That file is empty.';
   if (slot === 'photo') {
-    if (!type || !type.startsWith('image/')) return 'Cal’s photo must be a JPEG, PNG or WebP picture.';
+    if (!type || !type.startsWith('image/')) return 'The photo must be a JPEG, PNG or WebP picture.';
     if (size > MAX_PHOTO_BYTES) return 'That photo is over 10 MB.';
     return null;
   }

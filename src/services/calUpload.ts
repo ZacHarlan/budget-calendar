@@ -21,6 +21,6 @@ export async function prepareCalFile(slot: CalMediaSlot, file: File): Promise<Bl
   }
   const seconds = await clipSeconds(file);
   if (seconds === null) throw new CalUploadProblem('That clip couldn’t be played here. Try an MP4 (H.264) or WebM video.');
-  if (seconds > MAX_CLIP_SECONDS + 0.25) throw new CalUploadProblem(`That clip runs ${Math.round(seconds)} seconds; Cal’s clips can be ${MAX_CLIP_SECONDS} seconds at most.`);
+  if (seconds > MAX_CLIP_SECONDS + 0.25) throw new CalUploadProblem(`That clip runs ${Math.round(seconds)} seconds; clips can be ${MAX_CLIP_SECONDS} seconds at most.`);
   return new Blob([file], { type: type! });
 }

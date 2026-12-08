@@ -38,7 +38,7 @@ beforeEach(async () => {
 describe('BankSyncModal', () => {
   test('opening the modal never contacts the bank (SimpleFIN has a daily request budget)', async () => {
     render(<BankSyncModal accounts={[]} onClose={vi.fn()} />);
-    await screen.findByRole('button', { name: 'Fetch from bank' });
+    await screen.findByRole('button', { name: 'Check bank' });
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(simplefinUpstream.calls).toHaveLength(0);
   });
@@ -50,7 +50,7 @@ describe('BankSyncModal', () => {
     });
     render(<BankSyncModal accounts={await db.accounts.toArray()} onClose={vi.fn()} />);
 
-    await user.click(screen.getByRole('button', { name: 'Fetch from bank' }));
+    await user.click(screen.getByRole('button', { name: 'Check bank' }));
     const checking = await screen.findByRole('combobox', { name: 'Sync My Bank – Checking into' });
     expect(checking).toHaveValue('create');
     // A bank account not seen before is marked New and is added unless told otherwise.
@@ -60,7 +60,7 @@ describe('BankSyncModal', () => {
     await user.selectOptions(screen.getByRole('combobox', { name: 'Sync My Bank – Savings into' }), `link:${existingId}`);
     await user.click(screen.getByRole('button', { name: 'Sync' }));
 
-    expect(await screen.findByText(/1 imported, 0 duplicates skipped, 1 pending ignored/)).toBeInTheDocument();
+    expect(await screen.findByText(/1 new, 0 already here, 1 pending \(they come in once they clear\)/)).toBeInTheDocument();
     expect(simplefinUpstream.calls).toHaveLength(1);
 
     await waitFor(async () => expect(await db.accounts.count()).toBe(2));
@@ -77,7 +77,7 @@ describe('BankSyncModal', () => {
       createdAt: new Date().toISOString(),
     });
     render(<BankSyncModal accounts={await db.accounts.toArray()} onClose={vi.fn()} />);
-    await user.click(screen.getByRole('button', { name: 'Fetch from bank' }));
+    await user.click(screen.getByRole('button', { name: 'Check bank' }));
 
     const picker = await screen.findByRole('combobox', { name: 'Sync My Bank – Checking into' });
     const name = screen.getByText('My Bank – Checking');
@@ -100,7 +100,7 @@ describe('BankSyncModal', () => {
     const user = userEvent.setup();
     writeFileSync((await getTestBackend()).envPath, '');
     render(<BankSyncModal accounts={[]} onClose={vi.fn()} />);
-    await user.click(screen.getByRole('button', { name: 'Fetch from bank' }));
+    await user.click(screen.getByRole('button', { name: 'Check bank' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Connect it in Settings › Bank/);
   });
 });
@@ -122,12 +122,12 @@ describe('BankSyncModal — categorizing after the sync', () => {
     };
     const user = userEvent.setup();
     render(<BankSyncModal accounts={[]} onClose={vi.fn()} />);
-    await user.click(screen.getByRole('button', { name: 'Fetch from bank' }));
+    await user.click(screen.getByRole('button', { name: 'Check bank' }));
     await screen.findByRole('combobox', { name: 'Sync My Bank – Checking into' });
     await user.click(screen.getByRole('button', { name: 'Sync' }));
 
     // Done syncing while the model is still thinking.
-    expect(await screen.findByText(/1 imported/)).toBeInTheDocument();
+    expect(await screen.findByText(/1 new, 0 already here/)).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(/Categorizing the new transactions in the background/);
 
     release();

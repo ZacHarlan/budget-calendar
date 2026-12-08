@@ -48,7 +48,7 @@ describe('App', () => {
     render(<App />);
     await fromMenu(user, 'Accounts');
     await user.click(await screen.findByRole('button', { name: 'Add from bank' }));
-    expect(await screen.findByRole('button', { name: 'Fetch from bank' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Check bank' })).toBeInTheDocument();
   });
 
   describe('account filter remembers the last pick', () => {

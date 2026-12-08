@@ -44,7 +44,7 @@ const periodRange = (period: LocalPeriod, today: ISODate, custom: { from: ISODat
 const LAST = Number.POSITIVE_INFINITY;
 
 /**
- * Plan › Local shopping: the figures for a period (every one worked out on the
+ * Plan › Shop Local: the figures for a period (every one worked out on the
  * server, src/services/shopLocal.ts), the local businesses, the trend — and
  * the product list's search, sort and filters. Reading never looks anything
  * up; "Look it up" and "Look up now" do, within the month's cap.
@@ -127,7 +127,7 @@ export function useShopLocalPage(): {
         setTrend(nextTrend);
         setError(null);
       },
-      (caught: unknown) => alive && setError(caught instanceof Error ? caught.message : 'Could not load Local Shopping Opportunities.'),
+      (caught: unknown) => alive && setError(caught instanceof Error ? caught.message : 'Shop Local couldn’t load. Try again.'),
     );
     return () => {
       alive = false;

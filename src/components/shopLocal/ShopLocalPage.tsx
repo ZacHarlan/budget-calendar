@@ -27,7 +27,7 @@ const OWNERSHIPS: StoreOwnership[] = ['independent', 'local-chain', 'regional', 
 const SPLIT_COLORS = { actual: '#059669', alternative: '#4f46e5', none: '#cbd5e1' };
 
 /**
- * Plan › Local shopping — Local Shopping Opportunities. Every figure comes
+ * Plan › Shop Local — Local Shopping Opportunities. Every figure comes
  * from the server (src/services/shopLocal.ts); the page only shows them, in
  * six parts: the overview, the spending split, the best opportunities,
  * repeat purchases, the local businesses, and progress. Opportunities (what
@@ -44,7 +44,7 @@ export function ShopLocalPage({ onOpenSettings, demo = false }: { onOpenSettings
   const header = (
     <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
       <div className="mr-auto min-w-0">
-        <h1 className="text-base font-semibold text-slate-900">Local Shopping Opportunities</h1>
+        <h1 className="text-base font-semibold text-slate-900">Shop Local</h1>
         <p className="text-xs text-slate-500">
           Stores near you that sell what you buy — from your receipts and Amazon orders. Matches are checked on the stores’ own pages; nothing is assumed.
         </p>
@@ -356,7 +356,7 @@ export function ShopLocalPage({ onOpenSettings, demo = false }: { onOpenSettings
       {/* 6. Progress */}
       <Card title="Your local shopping, month by month">
         <p className="mb-2 text-xs text-slate-500">
-          Bought locally is what you actually spent at stores with local evidence; with a local alternative uses today’s listings. Estimates and actual spending are never mixed.
+          Bought locally is what you spent at stores shown to be local; a local alternative is judged from today’s store pages. The two are never mixed.
         </p>
         {page.list && page.list.actedOn.count > 0 && (
           <p className="mb-2 text-sm text-emerald-700">

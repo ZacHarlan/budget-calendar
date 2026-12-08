@@ -70,10 +70,10 @@ export function SubscriptionsPage({ filter }: { filter: AccountFilter }) {
                   <button
                     type="button"
                     onClick={() => undoCancel(subscription)}
-                    aria-label={`We signed up again: ${name(subscription)}`}
+                    aria-label={`I signed up again: ${name(subscription)}`}
                     className="rounded px-2 py-1 text-xs font-medium text-slate-600 hover:bg-rose-100"
                   >
-                    We signed up again
+                    I signed up again
                   </button>
                 </div>
               </li>
@@ -196,10 +196,10 @@ export function SubscriptionsPage({ filter }: { filter: AccountFilter }) {
                         <button
                           type="button"
                           onClick={() => cancel(subscription)}
-                          aria-label={`We cancelled it: ${name(subscription)}`}
+                          aria-label={`I cancelled it: ${name(subscription)}`}
                           className="whitespace-nowrap rounded px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100"
                         >
-                          We cancelled it
+                          I cancelled it
                         </button>
                       )}
                     </td>
@@ -252,10 +252,9 @@ export function SubscriptionsPage({ filter }: { filter: AccountFilter }) {
       )}
 
       <p className="text-xs text-slate-500">
-        A subscription is the same price charged on a steady rhythm (every 2 weeks to yearly) by a streaming, phone, internet, insurance, fitness,
-        entertainment or car service, or by a well-known subscription service. Utilities are left out: budget billing changes are not price rises.
-        Price rises, overlaps and a charge after you cancelled are emailed once when email alerts are on. A charge that posts within a few days of the
-        day you say you cancelled is taken as made before it, since banks post a day or more late.
+        A subscription is the same price on a steady rhythm (every 2 weeks to yearly) from a streaming, phone, internet, insurance, fitness,
+        entertainment or car service, or a well-known subscription. Utilities aren’t included. With email alerts on, a price rise, an overlap or a
+        charge after you cancel is emailed once. A charge within a few days of cancelling counts as made before it, since banks post late.
       </p>
     </div>
   );

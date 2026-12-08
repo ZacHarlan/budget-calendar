@@ -64,11 +64,11 @@ describe('SubscriptionsPage', () => {
     expect(screen.queryByRole('region', { name: 'Price went up' })).not.toBeInTheDocument();
   });
 
-  test('“We cancelled it” takes it out of the totals and overlaps at once, lists it as cancelled, and Undo brings it back', async () => {
+  test('“I cancelled it” takes it out of the totals and overlaps at once, lists it as cancelled, and Undo brings it back', async () => {
     const user = userEvent.setup();
     render(<SubscriptionsPage filter="all" />);
     await screen.findByText('$251.76'); // a year, both together
-    await user.click(screen.getByRole('button', { name: 'We cancelled it: Paramount+' }));
+    await user.click(screen.getByRole('button', { name: 'I cancelled it: Paramount+' }));
 
     expect(await screen.findByText('$107.88')).toBeInTheDocument(); // Peacock alone
     expect(within(screen.getByRole('region', { name: 'Subscriptions' })).getAllByRole('row')).toHaveLength(2); // header + Peacock
@@ -85,8 +85,8 @@ describe('SubscriptionsPage', () => {
     expect((await getSettings()).cancelledSubscriptions).toEqual([]);
 
     // Both cancelled: nothing running — not "none found".
-    await user.click(screen.getByRole('button', { name: 'We cancelled it: Paramount+' }));
-    await user.click(await screen.findByRole('button', { name: 'We cancelled it: Peacock' }));
+    await user.click(screen.getByRole('button', { name: 'I cancelled it: Paramount+' }));
+    await user.click(await screen.findByRole('button', { name: 'I cancelled it: Peacock' }));
     expect(await screen.findByText('Nothing running right now.')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: /Cancelled \(2\)/ })).toBeInTheDocument();
   });
@@ -94,7 +94,7 @@ describe('SubscriptionsPage', () => {
   test('a charge after cancelling is called out — signed up again, or that charge was expected', async () => {
     const user = userEvent.setup();
     const first = render(<SubscriptionsPage filter="all" />);
-    await user.click(await screen.findByRole('button', { name: 'We cancelled it: Peacock' }));
+    await user.click(await screen.findByRole('button', { name: 'I cancelled it: Peacock' }));
     await waitFor(async () => expect((await getSettings()).cancelledSubscriptions).toHaveLength(1));
     first.unmount();
     // Said to be cancelled ten days ago — but Peacock charged today.
@@ -115,7 +115,7 @@ describe('SubscriptionsPage', () => {
 
     await tenDaysAgo();
     render(<SubscriptionsPage filter="all" />);
-    await user.click(within(await screen.findByRole('region', { name: 'Charged after you cancelled' })).getByRole('button', { name: 'We signed up again: Peacock' }));
+    await user.click(within(await screen.findByRole('region', { name: 'Charged after you cancelled' })).getByRole('button', { name: 'I signed up again: Peacock' }));
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Charged after you cancelled' })).not.toBeInTheDocument());
     expect((await getSettings()).cancelledSubscriptions).toEqual([]);
   });

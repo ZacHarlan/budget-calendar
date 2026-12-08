@@ -115,7 +115,7 @@ describe('the first-run welcome', () => {
     expect(screen.queryByLabelText('Sync linked accounts automatically')).not.toBeInTheDocument();
     await user.type(screen.getByLabelText('Setup token'), `${TOKEN}{Enter}`);
     await user.click(await screen.findByRole('button', { name: 'Choose accounts' }));
-    expect(await screen.findByRole('button', { name: 'Fetch from bank' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Check bank' })).toBeInTheDocument();
   });
 
   test('Gmail set up in the welcome turns the daily email on (unless unticked)', async () => {

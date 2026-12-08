@@ -94,6 +94,25 @@ describe('Settings sections', () => {
     expect(tab('General')).toHaveFocus();
   });
 
+  test('the chat goes by the name it was given: its section, its fields and its picture', async () => {
+    await saveSettings({ lowBalanceThresholdCents: 25_000, cal: { name: 'Penny', style: 'warm', motion: 'still' } });
+    const user = userEvent.setup();
+    render(<SettingsModal onClose={vi.fn()} section="chat" />);
+    expect(await screen.findByRole('tab', { name: 'Chat & Penny' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('heading', { name: 'Chat & Penny' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Penny, who answers in the chat' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Penny’s picture' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /^Show Penny around the app/ })).toBeInTheDocument();
+    expect(screen.queryByText(/\bCal\b/)).not.toBeInTheDocument();
+
+    // While the name is being typed the fields follow it; the section keeps the saved name until Save.
+    const name = within(screen.getByRole('group', { name: 'Penny, who answers in the chat' })).getByRole('textbox', { name: 'Name' });
+    await user.clear(name);
+    await user.type(name, 'Sol');
+    expect(screen.getByRole('group', { name: 'Sol, who answers in the chat' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Chat & Penny' })).toBeInTheDocument();
+  });
+
   test('opens at the section it is asked for', async () => {
     render(<SettingsModal onClose={vi.fn()} section="email" />);
     await screen.findByRole('tablist', { name: 'Settings sections' });

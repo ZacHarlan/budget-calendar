@@ -203,10 +203,9 @@ export function ForecastPage({ filter }: { filter: AccountFilter }) {
             {overdraftRelevant
               ? ''
               : filter === 'all'
-                ? 'All accounts together, debts included — a net-worth view. Pick a checking account in the header to see overdraft risk. '
-                : 'This account is owed (a card, loan or line of credit): its balance is what is left to pay, so a low point is not an overdraft. '}
-            What is expected in and out, based on what actually repeats in your history. Tick an item to include it; the figures update as you
-            choose, then add them to the calendar to see them there too.
+                ? 'All accounts together, debts included. Pick a checking account in the header to see overdraft risk. '
+                : 'This account is owed, so its balance is what’s left to pay — a low point isn’t an overdraft. '}
+            What’s expected in and out, from what repeats in your history. Tick an item to count it, then add it to the calendar.
           </p>
         </div>
         <label className="flex items-center gap-2 text-sm text-slate-600">
@@ -309,8 +308,11 @@ export function ForecastPage({ filter }: { filter: AccountFilter }) {
                 <span className="inline-block h-2 w-3 rounded-sm" style={{ backgroundColor: SPENDING_COLOR }} />
                 Expected out
               </span>
-              <span className="text-slate-500">In and Out include the averages that have no fixed date — about {money(irregular.incomeCentsPerMonth)}/month of irregular income and{' '}
-                {money(irregular.spendCentsPerMonth)}/month of everyday spending — groceries, meals, shopping — averaged from the last 90 days, because bills alone would show a surplus you never see. Occasions count on their own days, not in that average. Cards &amp; transfers are card and loan payments and moves between your own accounts: not spending, but they move the balance, so Net = In − Out + Cards &amp; transfers. This month adds what already happened (so far) to what is still expected from tomorrow on.</span>
+              <span className="text-slate-500">
+                In and Out include about {money(irregular.incomeCentsPerMonth)}/month of irregular income and {money(irregular.spendCentsPerMonth)}/month of
+                everyday spending (groceries, meals, shopping), averaged over the last 90 days. Cards &amp; transfers are card payments and moves between your
+                accounts: Net = In − Out + Cards &amp; transfers. This month = so far + still expected.
+              </span>
             </p>
           </Card>
 

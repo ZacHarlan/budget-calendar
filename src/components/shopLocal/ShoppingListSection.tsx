@@ -6,7 +6,7 @@ import { useMoney } from '../ui/useMoney';
 import { mapLink } from './labels';
 
 /**
- * Plan › Local shopping › Your local shopping list: the stops (the fewest
+ * Plan › Shop Local › Your local shopping list: the stops (the fewest
  * stores that carry it all), each with its items, a subtotal from the
  * stores' pages beside what the same items cost before, and a map — then
  * "Did you buy it there?" for a later charge at a stop, and what was bought.

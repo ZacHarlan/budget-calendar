@@ -132,7 +132,7 @@ export function RecurringRuleForm({ accounts, existingRule, defaultAccountId, on
   );
 
   return (
-    <Modal title={existingRule ? 'Edit recurring series' : 'New recurring transaction'} onClose={onClose}>
+    <Modal title={existingRule ? 'Edit recurring transaction' : 'New recurring transaction'} onClose={onClose}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -261,7 +261,7 @@ export function RecurringRuleForm({ accounts, existingRule, defaultAccountId, on
 
         <div className="mt-2 flex justify-end gap-2">
           <SecondaryButton onClick={onClose}>Cancel</SecondaryButton>
-          <PrimaryButton type="submit">{existingRule ? 'Save series' : 'Create'}</PrimaryButton>
+          <PrimaryButton type="submit">{existingRule ? 'Save' : 'Create'}</PrimaryButton>
         </div>
       </form>
     </Modal>

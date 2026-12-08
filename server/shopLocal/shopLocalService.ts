@@ -576,7 +576,7 @@ export function createShopLocalService({ db, repos, geocoder, stores, pages, pro
      * then worked out in src/services/shopLocal.ts. Reads only; never looks
      * anything up.
      */
-    /** Plan › Local shopping › Coming up: reads only. */
+    /** Plan › Shop Local › Coming up: reads only. */
     comingUp: () => comingUp(today()),
 
     /** The daily email's lines: the same deals, when Settings › Shop Local says to mention them. */

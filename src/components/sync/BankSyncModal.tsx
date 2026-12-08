@@ -29,8 +29,8 @@ type Step =
  */
 const HISTORY_OPTIONS = [
   { label: 'Last 14 days', days: 14 },
-  { label: 'Last 45 days (recommended max)', days: 45 },
-  { label: 'Last 90 days (first-time backfill)', days: 89 },
+  { label: 'Last 45 days (usually enough)', days: 45 },
+  { label: 'Last 90 days (first time)', days: 89 },
 ];
 
 const choiceValue = (choice: SimplefinLinkChoice): string =>
@@ -93,7 +93,7 @@ export function BankSyncModal({ accounts, onClose }: BankSyncModalProps) {
     try {
       setStep(await work());
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Bank sync failed.');
+      setError(caught instanceof Error ? caught.message : 'The bank sync didn’t work. Try again.');
     } finally {
       setBusy(false);
     }
@@ -107,18 +107,18 @@ export function BankSyncModal({ accounts, onClose }: BankSyncModalProps) {
     });
 
   return (
-    <Modal title="Sync bank (SimpleFIN)" onClose={onClose} wide={step.name === 'choose'}>
+    <Modal title="Sync bank" onClose={onClose} wide={step.name === 'choose'}>
       <div className="flex flex-col gap-3">
         {step.name === 'start' && (
           <>
             <p className="text-sm text-slate-600">
-              Brings in new transactions and current balances from your bank. Transactions already here are skipped, and
-              linked accounts also sync by themselves in the background.
+              Brings in new transactions and today’s balances. First it checks your bank and shows what it found; nothing is saved until
+              you choose Sync. Linked accounts also sync by themselves.
             </p>
             {status?.lastRun && (
               <p className="text-xs text-slate-500">{lastSyncText(status.lastRun)}</p>
             )}
-            <Field label="History to fetch">
+            <Field label="How far back to look">
               <SelectInput value={historyDays} onChange={(e) => setHistoryDays(Number(e.target.value))}>
                 {HISTORY_OPTIONS.map((option) => (
                   <option key={option.days} value={option.days}>
@@ -127,14 +127,14 @@ export function BankSyncModal({ accounts, onClose }: BankSyncModalProps) {
                 ))}
               </SelectInput>
             </Field>
-            <p className="text-xs text-slate-500">SimpleFIN allows about 24 fetches per day.</p>
+            <p className="text-xs text-slate-500">Your bank connection (SimpleFIN) allows about 24 checks a day.</p>
           </>
         )}
 
         {step.name === 'choose' && (
           <>
             {step.preview.accounts.length === 0 ? (
-              <p className="text-sm text-slate-600">SimpleFIN returned no accounts for this connection.</p>
+              <p className="text-sm text-slate-600">Your bank connection has no accounts to bring in.</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {step.preview.accounts.map((remote) => {
@@ -148,7 +148,7 @@ export function BankSyncModal({ accounts, onClose }: BankSyncModalProps) {
                         <p className="min-w-0 break-words text-sm font-medium text-slate-900">{label}</p>
                         <p className="text-xs text-slate-500">
                           {isNew && <span className="mr-1 rounded bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">New</span>}
-                          {remote.transactionCount} transactions fetched
+                          {remote.transactionCount} {remote.transactionCount === 1 ? 'transaction' : 'transactions'} found
                         </p>
                       </div>
                       <SelectInput
@@ -167,7 +167,7 @@ export function BankSyncModal({ accounts, onClose }: BankSyncModalProps) {
                             Into: {account.name}
                           </option>
                         ))}
-                        <option value="skip">Don't sync</option>
+                        <option value="skip">Leave it out</option>
                       </SelectInput>
                     </li>
                   );
@@ -182,8 +182,8 @@ export function BankSyncModal({ accounts, onClose }: BankSyncModalProps) {
               </ul>
             )}
             <p className="text-xs text-slate-500">
-              Synced accounts take the bank's reported balance as their starting balance. A bank row with the same amount as a
-              transaction you typed in or imported, within three days, is treated as that transaction — never counted twice.
+              A synced account’s balance is the one your bank reports. A bank transaction with the same amount as one you typed in or imported,
+              within three days, is taken to be that one — never counted twice.
             </p>
           </>
         )}
@@ -194,9 +194,8 @@ export function BankSyncModal({ accounts, onClose }: BankSyncModalProps) {
             <ul className="flex flex-col gap-1 text-sm text-slate-700">
               {step.result.accounts.map((account) => (
                 <li key={account.simplefinId}>
-                  <span className="font-medium text-slate-900">{account.accountName}</span>: {account.imported}{' '}
-                  imported, {account.skippedDuplicates} duplicates skipped
-                  {account.skippedPending > 0 ? `, ${account.skippedPending} pending ignored` : ''}
+                  <span className="font-medium text-slate-900">{account.accountName}</span>: {account.imported} new, {account.skippedDuplicates} already here
+                  {account.skippedPending > 0 ? `, ${account.skippedPending} pending (they come in once they clear)` : ''}
                 </li>
               ))}
             </ul>
@@ -213,7 +212,7 @@ export function BankSyncModal({ accounts, onClose }: BankSyncModalProps) {
 
         {busy && (
           <CalNote pose="thinking" role="status" className="text-sm text-slate-600">
-            {step.name === 'choose' ? 'Syncing your accounts…' : 'Fetching from your bank…'}
+            {step.name === 'choose' ? 'Syncing your accounts…' : 'Checking your bank…'}
           </CalNote>
         )}
         {error && (
@@ -226,7 +225,7 @@ export function BankSyncModal({ accounts, onClose }: BankSyncModalProps) {
           <SecondaryButton onClick={onClose}>{step.name === 'done' ? 'Close' : 'Cancel'}</SecondaryButton>
           {step.name === 'start' && (
             <PrimaryButton onClick={() => void fetchAccounts()} disabled={busy}>
-              {busy ? 'Fetching…' : 'Fetch from bank'}
+              {busy ? 'Checking…' : 'Check bank'}
             </PrimaryButton>
           )}
           {step.name === 'choose' && (

@@ -49,7 +49,7 @@ describe('Cal around the app', () => {
     simplefinUpstream.handler = async () => new Response('', { status: 403 });
     const user = userEvent.setup();
     render(<BankSyncModal accounts={[]} onClose={vi.fn()} />);
-    await user.click(await screen.findByRole('button', { name: 'Fetch from bank' }));
+    await user.click(await screen.findByRole('button', { name: 'Check bank' }));
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(/SimpleFIN denied access/);
     expect(alert).toHaveAttribute('data-cal-pose', 'concerned');
@@ -66,7 +66,7 @@ describe('Cal around the app', () => {
     app.unmount();
 
     const modal = render(<BankSyncModal accounts={[]} onClose={vi.fn()} />);
-    await user.click(await screen.findByRole('button', { name: 'Fetch from bank' }));
+    await user.click(await screen.findByRole('button', { name: 'Check bank' }));
     const alert = await screen.findByRole('alert');
     expect(alert).not.toHaveAttribute('data-cal-pose');
     expect(document.querySelector('[data-cal-pose]')).toBeNull();

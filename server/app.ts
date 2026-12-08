@@ -446,7 +446,7 @@ export function createApp({ db, repos, bankSync, reports, alerts, gmail, ai, cha
   });
   app.post(
     '/api/cal/media/:slot',
-    bodyLimit({ maxSize: Math.max(MAX_PHOTO_BYTES, MAX_CLIP_BYTES), onError: (c) => c.json({ code: 'too-large', message: 'That file is too big for Cal’s picture.' }, 413) }),
+    bodyLimit({ maxSize: Math.max(MAX_PHOTO_BYTES, MAX_CLIP_BYTES), onError: (c) => c.json({ code: 'too-large', message: 'That file is too big for the chat’s picture.' }, 413) }),
     async (c) => {
       if (demo) return c.json(notInDemo, 403);
       const slot = slotOf(c.req.param('slot'));

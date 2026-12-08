@@ -5,7 +5,7 @@ import { SecondaryButton } from '../ui/formControls';
 import { useMoney } from '../ui/useMoney';
 
 /**
- * Plan › Local shopping › Coming up: something bought regularly, due again
+ * Plan › Shop Local › Coming up: something bought regularly, due again
  * within a week, that a local store's page priced below what was paid last
  * time — the same line the daily email gives. In stock only when the page
  * said so.

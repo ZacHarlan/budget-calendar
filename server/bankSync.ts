@@ -143,7 +143,7 @@ export function createBankSync({ db, repos, envPath, fetchImpl, now = Date.now, 
 
     async syncFetched(choices: Record<string, SimplefinLinkChoice>): Promise<SimplefinSyncResult> {
       if (!fetched || now() - fetched.at > FETCH_TTL_MS) {
-        throw new SimplefinError(409, 'fetch-first', 'The fetched bank data expired — fetch from the bank again.');
+        throw new SimplefinError(409, 'fetch-first', 'What the bank sent has expired — click Check bank again.');
       }
       const { set } = fetched;
       const { outcome, runId } = await recordRun('manual', async () => {

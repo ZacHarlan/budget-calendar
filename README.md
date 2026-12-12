@@ -55,8 +55,8 @@ On the calendar, a day with more entries than fit shows **+N more**, which opens
 Pull transactions straight from your bank through [SimpleFIN Bridge](https://beta-bridge.simplefin.org/).
 
 1. At SimpleFIN Bridge (about $15 a year, paid to them), connect your bank and create a setup token.
-2. In **Settings → Bank**, paste the token and click **Connect**. The app trades the single-use token for a connection right away (one request to SimpleFIN) and keeps only the connection, in the settings file on your computer; a token that doesn't work saves nothing. Then click **Sync bank → Fetch from bank**.
-3. Bank accounts not seen before are marked **New** and are added as new accounts; pick **Don't sync** for any you don't want (remembered), or an existing account to sync one into. Click **Sync**.
+2. In **Settings → Bank**, paste the token and click **Connect**. The app trades the single-use token for a connection right away (one request to SimpleFIN) and keeps only the connection, in the settings file on your computer; a token that doesn't work saves nothing. Then click **Sync bank → Check bank**.
+3. Bank accounts not seen before are marked **New** and are added as new accounts; pick **Leave it out** for any you don't want (remembered), or an existing account to sync one into. Click **Sync**.
 
 **Adding a card or account later** (say a new credit card): sign in to [SimpleFIN Bridge](https://beta-bridge.simplefin.org/), add the bank as a new connection, then click **Sync bank → Check bank → Sync** here. Pick **Last 90 days** the first time to bring in its history. The automatic sync never adds accounts, so this one manual sync is needed.
 
@@ -66,10 +66,10 @@ Behavior worth knowing:
 - **Re-syncs are idempotent**: rows are keyed by the bank's transaction id. A bank row with the same amount as a transaction you typed in or imported, within three days of it, is treated as that transaction (one for one, closest date first), so a payment you entered ahead of time isn't counted again when the bank posts it.
 - **The bank's balance wins**: each sync sets the account's starting balance / as-of date to the balance the bank reports; earlier days are back-computed from it.
 - **Pending transactions are ignored until they post**, which for card purchases usually takes one to three business days. SimpleFIN Bridge also refreshes from each bank only about once a day. So the last day or two are often missing from the calendar: that's the bank feed catching up, not lost data.
-- Loans and credit cards arrive with negative balances — choose **Don't sync** for accounts you don't want in the "All combined" balance.
+- Loans and credit cards arrive with negative balances — choose **Leave it out** for accounts you don't want in the "All combined" balance.
 - **Account type follows the bank**: an account whose balance is owed is treated as a debt (Plan → Debt payoff), one that holds money as a deposit account (safe to spend, overdraft warnings). It's re-checked after every sync from the account's last three months of balances, not one day's — a card linked while paid off becomes a debt once it's used, but checking that's overdrawn for a bad week stays checking. To decide yourself, open **Accounts → Edit → Type**; your choice then sticks.
 - **Automatic sync**: once an account is linked, the app re-syncs linked accounts every 12 hours while it's running (in the menu bar or tray counts), counted from the last sync of any kind (so a manual sync resets the clock); it checks whether one is due every 15 minutes. Choose how often in **Settings → Bank** (every 6 or 12 hours, once a day, or off); it applies from the next check, no restart. It never creates accounts on its own — new bank accounts wait for you in the Sync bank dialog, which also shows the last run.
-- SimpleFIN allows roughly 24 fetches per day and recommends ranges of 45 days or less, so the app asks your bank only when you click **Check bank** or for the scheduled sync — never on page load.
+- SimpleFIN allows roughly 24 checks a day and recommends ranges of 45 days or less, so the app asks your bank only when you click **Check bank** or for the scheduled sync — never on page load.
 
 ## Older history (OFX import)
 

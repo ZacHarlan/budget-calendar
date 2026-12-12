@@ -259,6 +259,15 @@ describe('Settings › AI › Cal', () => {
     await waitFor(() => expect(summary.closest('details')!.open).toBe(true));
   });
 
+  test('a renamed chat: its photo is described by the new name, not Cal', async () => {
+    await withCal({ name: 'Penny' });
+    await stored({ photo: JPEG });
+    render(<SettingsModal onClose={vi.fn()} section="chat" />);
+    const section = within(await screen.findByRole('group', { name: 'Penny’s picture' }));
+    expect(await section.findByRole('img', { name: 'Penny’s photo' })).toBeInTheDocument();
+    expect(section.queryByRole('img', { name: /Cal/ })).not.toBeInTheDocument();
+  });
+
   test('name, style and motion are saved with the form; a name that can’t be used is not', async () => {
     const user = userEvent.setup();
     render(<SettingsModal onClose={vi.fn()} section="chat" />);

@@ -130,7 +130,7 @@ export function CalPicture({ name }: { name: string }) {
 
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex h-16 w-16 overflow-hidden rounded-full bg-indigo-50">
-          {photo ? <img src={pictures.urlOf('photo', photo.version)} alt="Cal’s photo" className="h-full w-full object-cover" /> : <CalIcon className="h-full w-full p-2" />}
+          {photo ? <img src={pictures.urlOf('photo', photo.version)} alt={`${name}’s photo`} className="h-full w-full object-cover" /> : <CalIcon className="h-full w-full p-2" />}
         </span>
         <div className="flex flex-col gap-1">
           <p className="text-sm text-slate-800">{photo ? 'Your photo' : 'No photo yet — a calendar page shows instead.'}</p>

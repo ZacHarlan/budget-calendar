@@ -171,7 +171,7 @@
     "id": "simplefin-bank-sync",
     "category": "functional",
     "description": "Bank sync via SimpleFIN, server-side: the API server claims the one-time setup token from .env, stores the access URL back into .env, and talks to SimpleFIN so credentials never reach browser code. The Sync bank modal maps each bank account to a new/existing account (or skips it); posted transactions import with id-based + (date, amount) dedup; the account balance re-anchors to the bank's reported balance.",
-    "verification": "Put a setup token in .env (SIMPLEFIN_SETUP_TOKEN), click Sync bank → Fetch from bank: bank accounts list with a target dropdown each; Sync shows per-account imported/duplicate/pending counts and .env now holds SIMPLEFIN_ACCESS_URL with the token cleared. Sync again: 0 imported. Automated: tests/server/simplefin.test.ts, tests/server/simplefinSync.test.ts, tests/server/bankSyncAndJobs.test.ts, tests/ui/bankSyncModal.test.tsx.",
+    "verification": "Put a setup token in .env (SIMPLEFIN_SETUP_TOKEN), click Sync bank → Check bank: bank accounts list with a target dropdown each; Sync shows per-account imported/duplicate/pending counts and .env now holds SIMPLEFIN_ACCESS_URL with the token cleared. Sync again: 0 imported. Automated: tests/server/simplefin.test.ts, tests/server/simplefinSync.test.ts, tests/server/bankSyncAndJobs.test.ts, tests/ui/bankSyncModal.test.tsx.",
     "priority": 28,
     "passes": true
   },

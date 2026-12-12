@@ -51,7 +51,7 @@ describe('bank sync orchestration', () => {
     const timed = createBankSync({ ...backend, fetchImpl: simplefinUpstream.handler, now: () => clock });
     await timed.fetchPreview(new URLSearchParams());
     clock += 31 * 60_000;
-    await expect(timed.syncFetched({})).rejects.toMatchObject({ code: 'fetch-first' });
+    await expect(timed.syncFetched({})).rejects.toMatchObject({ code: 'fetch-first', message: expect.stringMatching(/click Check bank again/) });
   });
 
   test('a failed run is recorded with a credential-free message', async () => {

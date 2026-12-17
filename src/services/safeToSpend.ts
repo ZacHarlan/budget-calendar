@@ -54,7 +54,7 @@ export function safeToSpend(input: SafeToSpendInput): SafeToSpend {
   }
 
   const analysis = input.analysis ?? analyzeHistory(input);
-  const { forecast } = projectPlan(analysis, { accountIds: deposits, months: 3, committedOnly: true, ignoredKeys: input.ignoredKeys, withOverdue: false });
+  const { forecast } = projectPlan(analysis, { accountIds: deposits, months: 3, committedOnly: true, ignoredKeys: input.ignoredKeys, cancelled: input.cancelled, withOverdue: false });
 
   const ruleById = new Map([...analysis.rules, ...analysis.proposals.map((item) => item.rule)].map((rule) => [rule.id, rule]));
   const pay = forecast.occurrences.filter((o) => {

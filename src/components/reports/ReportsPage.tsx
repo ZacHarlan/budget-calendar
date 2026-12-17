@@ -101,17 +101,28 @@ function MonthlyTable({ aggregates }: { aggregates: AiAggregates }) {
   );
 }
 
-/** Inline fix for a wrong merchant name / category. It is about the KIND of transaction, so it covers every one like it. */
+/**
+ * Inline fix for a wrong merchant name / category. It is about the KIND of transaction, so it covers every one like it —
+ * or only the ones of this exact amount, when one kind of bank text covers two things (a card app's fee and the money loaded onto it).
+ */
 function CorrectionForm({ transaction, categories, onDone }: { transaction: NamedTransaction; categories: string[]; onDone: (message: string | null) => void }) {
   const { correct, saving, error } = useCategoryCorrection();
+  const { abs: money } = useMoney();
   // Starts from the name actually shown, so correcting a row the AI never learned isn't a blank box.
   const [merchant, setMerchant] = useState(transaction.displayMerchant);
   const [category, setCategory] = useState(transaction.effectiveCategory ?? '');
+  const [sameAmount, setSameAmount] = useState(false);
   const options = category && !categories.includes(category) ? [category, ...categories] : categories;
+  const amount = money(transaction.amountCents);
 
   const save = async () => {
-    const result = await correct(transaction.id!, merchant.trim(), category);
-    if (result) onDone(`Saved: ${merchant.trim()} is now ${category} — applies to all ${result.matchingTransactions} transactions like it, and future ones.`);
+    const result = await correct(transaction.id!, merchant.trim(), category, sameAmount);
+    if (!result) return;
+    onDone(
+      sameAmount
+        ? `Saved: ${amount} ones like this are now ${category} — ${result.matchingTransactions} so far, and future ones.`
+        : `Saved: ${merchant.trim()} is now ${category} — applies to all ${result.matchingTransactions} transactions like it, and future ones.`,
+    );
   };
 
   return (
@@ -123,10 +134,12 @@ function CorrectionForm({ transaction, categories, onDone }: { transaction: Name
       }}
       className="flex flex-wrap items-end gap-2 bg-slate-50 px-2 py-2"
     >
-      <label className="min-w-[12rem] flex-1 text-xs text-slate-500">
-        Merchant
-        <TextInput aria-label="Merchant name" value={merchant} onChange={(e) => setMerchant(e.target.value)} maxLength={80} autoFocus />
-      </label>
+      {!sameAmount && (
+        <label className="min-w-[12rem] flex-1 text-xs text-slate-500">
+          Merchant
+          <TextInput aria-label="Merchant name" value={merchant} onChange={(e) => setMerchant(e.target.value)} maxLength={80} autoFocus />
+        </label>
+      )}
       <label className="text-xs text-slate-500">
         Category
         <SelectInput aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -137,8 +150,22 @@ function CorrectionForm({ transaction, categories, onDone }: { transaction: Name
       </label>
       <PrimaryButton type="submit" disabled={saving || !merchant.trim() || !category}>{saving ? 'Saving…' : 'Save'}</PrimaryButton>
       <SecondaryButton onClick={() => onDone(null)}>Cancel</SecondaryButton>
+      <fieldset className="flex w-full flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700">
+        <legend className="sr-only">Which transactions</legend>
+        <label className="flex items-center gap-1.5">
+          <input type="radio" name="correction-scope" checked={!sameAmount} onChange={() => setSameAmount(false)} />
+          Every one like this
+        </label>
+        <label className="flex items-center gap-1.5">
+          <input type="radio" name="correction-scope" checked={sameAmount} onChange={() => setSameAmount(true)} />
+          Only ones for exactly {amount}
+        </label>
+      </fieldset>
       <p className="w-full text-xs text-slate-500">
-        Bank text: <span className="text-slate-700">{transaction.description}</span>. The fix applies to every transaction like this one and the AI will not change it back.
+        Bank text: <span className="text-slate-700">{transaction.description}</span>.{' '}
+        {sameAmount
+          ? 'Use this when the same bank text covers two things, like a fee and money moved. The AI will not change it back.'
+          : 'The fix applies to every transaction like this one and the AI will not change it back.'}
       </p>
       {error && <p role="alert" className="w-full text-xs text-rose-700">{error}</p>}
     </form>

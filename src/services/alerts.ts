@@ -7,6 +7,7 @@ import { isPlanned } from './occasions';
 import { debtsFrom, defaultBudgetCents, planPayoff } from './payoff';
 import { calGreeting } from './calGreeting';
 import { analyzeHistory, kindOf, projectPlan } from './planForecast';
+import { cancelledSeriesOf } from './cancellations';
 import { safeToSpend } from './safeToSpend';
 import { findSubscriptions, perCharge } from './subscriptions';
 
@@ -92,13 +93,15 @@ export function buildDigest(input: DigestInput): AlertDigest {
 
   // One pass over the history; every view below is a cheap projection of it.
   const analysis = analyzeHistory({ accounts, transactions, rules, exceptions, today });
-  const plan = projectPlan(analysis, { months: 2, accountIds: watchedIds, ignoredKeys });
+  // A subscription the user cancelled is never "due" or "missing" again.
+  const cancelled = cancelledSeriesOf(input.cancelledSubscriptions ?? []);
+  const plan = projectPlan(analysis, { months: 2, accountIds: watchedIds, ignoredKeys, cancelled });
   const lowest = (days: { date: ISODate; balanceCents: number }[]) =>
     days.reduce<{ date: ISODate; balanceCents: number } | null>((low, day) => (!low || day.balanceCents < low.balanceCents ? day : low), null);
   // Each account that holds money on its own.
   const perAccount = cash.map((account) => {
     // Only the balances are needed here: the overdue scan is done once, for all watched accounts, above.
-    const days = projectPlan(analysis, { months: 2, accountIds: new Set([account.id!]), ignoredKeys, withOverdue: false }).forecast.days;
+    const days = projectPlan(analysis, { months: 2, accountIds: new Set([account.id!]), ignoredKeys, cancelled, withOverdue: false }).forecast.days;
     return {
       account,
       todayCents: days.find((day) => day.date === today)?.balanceCents ?? 0,
@@ -179,7 +182,7 @@ export function buildDigest(input: DigestInput): AlertDigest {
   const isMonday = fromISODate(today).getDay() === 1;
   if (!input.forceWeekly && (!settings.weekly || !isMonday)) return { alerts };
 
-  const spendable = safeToSpend({ accounts, transactions, rules, exceptions, today, thresholdCents, accountIds: cashIds, ignoredKeys, analysis });
+  const spendable = safeToSpend({ accounts, transactions, rules, exceptions, today, thresholdCents, accountIds: cashIds, ignoredKeys, cancelled, analysis });
   const debts = debtsFrom(accounts, transactions, today);
   // The Debt tab's default budget, so the email and the tab name the same month.
   const payoff = debts.length > 0 ? planPayoff(debts, defaultBudgetCents(debts), 'avalanche', today) : null;
@@ -211,6 +214,7 @@ export function buildDigest(input: DigestInput): AlertDigest {
           today,
           thresholdCents,
           ignoredKeys,
+          cancelled,
         }).text,
       },
     }),

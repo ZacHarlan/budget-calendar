@@ -10,7 +10,7 @@ import type {
 } from '../src/types';
 import { parseEnv } from './envFile';
 import { ACCESS_URL_KEY, connectSimplefin, disconnectSimplefin, fetchAccountSet, SETUP_TOKEN_KEY, SimplefinError } from './simplefin';
-import { defaultSimplefinChoices, previewSimplefin, syncSimplefinAccounts } from './simplefinSync';
+import { defaultSimplefinChoices, previewSimplefin, simplefinWarnings, syncSimplefinAccounts } from './simplefinSync';
 import { existsSync, readFileSync } from 'node:fs';
 
 /**
@@ -77,7 +77,12 @@ export function createBankSync({ db, repos, envPath, fetchImpl, now = Date.now, 
 
   let fetched: { set: SimplefinAccountSet; at: number } | null = null;
 
-  async function recordRun<T extends { imported: number; message?: string }>(
+  /**
+   * Runs one sync and records it. `bankWarnings` — what the bank itself said
+   * (set.errors / errlist), apart from the run's own notes — is kept in its
+   * own column so the app can show it on screen (server/attention.ts).
+   */
+  async function recordRun<T extends { imported: number; message?: string; bankWarnings: string[] }>(
     trigger: SimplefinSyncRun['trigger'],
     work: () => Promise<T>,
   ): Promise<{ outcome: T; runId: number }> {
@@ -86,14 +91,14 @@ export function createBankSync({ db, repos, envPath, fetchImpl, now = Date.now, 
       [trigger],
     );
     const runId = rows[0]!.id;
-    const finish = (status: string, imported: number, message?: string) =>
+    const finish = (status: string, imported: number, message?: string, bankWarnings: string[] = []) =>
       db.query(
-        'UPDATE simplefin_sync_runs SET finished_at = now(), status = $2, imported = $3, message = $4 WHERE id = $1',
-        [runId, status, imported, message ?? null],
+        'UPDATE simplefin_sync_runs SET finished_at = now(), status = $2, imported = $3, message = $4, bank_warnings = $5::text[] WHERE id = $1',
+        [runId, status, imported, message ?? null, bankWarnings],
       );
     try {
       const outcome = await work();
-      await finish('ok', outcome.imported, outcome.message);
+      await finish('ok', outcome.imported, outcome.message, outcome.bankWarnings);
       return { outcome, runId };
     } catch (error) {
       // SimplefinError messages are credential-free by construction; anything else is not trusted.
@@ -126,7 +131,7 @@ export function createBankSync({ db, repos, envPath, fetchImpl, now = Date.now, 
       // Waited for here: the morning email that follows should see the categories.
       const after = await followUp(result.importedDescriptions);
       const message = [...result.warnings, ...(after ? [after.note] : [])].join(' | ').slice(0, 1_000);
-      return { imported, message: message || undefined };
+      return { imported, message: message || undefined, bankWarnings: simplefinWarnings(set) };
     });
     return outcome;
   }
@@ -148,7 +153,7 @@ export function createBankSync({ db, repos, envPath, fetchImpl, now = Date.now, 
       const { set } = fetched;
       const { outcome, runId } = await recordRun('manual', async () => {
         const synced = await syncSimplefinAccounts(repos, set, choices);
-        return { ...synced, imported: totalImported(synced) };
+        return { ...synced, imported: totalImported(synced), bankWarnings: simplefinWarnings(set) };
       });
       fetched = null;
 
@@ -206,6 +211,19 @@ export function createBankSync({ db, repos, envPath, fetchImpl, now = Date.now, 
           },
         }),
       };
+    },
+
+    /**
+     * The most recent sync that finished (one still running says nothing yet):
+     * whether it failed, and what the bank itself said on it. No request to SimpleFIN.
+     */
+    async lastFinishedRun(): Promise<{ status: 'ok' | 'error'; message?: string; bankWarnings: string[] } | null> {
+      const { rows } = await db.query<{ status: 'ok' | 'error'; message: string | null; bank_warnings: string[] | null }>(
+        `SELECT status, message, bank_warnings FROM simplefin_sync_runs WHERE status <> 'running' ORDER BY id DESC LIMIT 1`,
+      );
+      const last = rows[0];
+      if (!last) return null;
+      return { status: last.status, ...(last.message ? { message: last.message } : {}), bankWarnings: last.bank_warnings ?? [] };
     },
 
     /** Epoch ms of the most recent run of any kind, or null. */

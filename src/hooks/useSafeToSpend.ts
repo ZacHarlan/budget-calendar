@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { AccountFilter, SafeToSpend } from '../types';
 import { addMonthsISO, monthEndISO, monthStartISO, todayISO } from '../services/dateUtils';
+import { cancelledSeries } from '../services/cancellations';
 import { safeToSpend } from '../services/safeToSpend';
 import { useForecastInputs, useHistoryAnalysis } from './useForecast';
 import { useSettings } from './useSettings';
@@ -17,6 +18,7 @@ export function useSafeToSpend(filter: AccountFilter, enabled = true): SafeToSpe
   const { settings, loaded } = useSettings();
   const analysis = useHistoryAnalysis(state, today);
   const ignored = useMemo(() => new Set(settings.ignoredRecurring ?? []), [settings.ignoredRecurring]);
+  const cancelled = useMemo(() => cancelledSeries({ cancelledSubscriptions: settings.cancelledSubscriptions }), [settings.cancelledSubscriptions]);
 
   return useMemo(() => {
     if (!enabled || !analysis || !loaded) return null;
@@ -26,7 +28,8 @@ export function useSafeToSpend(filter: AccountFilter, enabled = true): SafeToSpe
       thresholdCents: settings.lowBalanceThresholdCents,
       accountIds: filter === 'all' ? undefined : new Set(filter),
       ignoredKeys: ignored,
+      cancelled,
       analysis,
     });
-  }, [enabled, analysis, state, loaded, settings.lowBalanceThresholdCents, filter, today, ignored]);
+  }, [enabled, analysis, state, loaded, settings.lowBalanceThresholdCents, filter, today, ignored, cancelled]);
 }

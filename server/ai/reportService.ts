@@ -174,14 +174,49 @@ export function createReportService({ db, ai: provider, now = Date.now }: Report
      * — past and future — and the model can never overwrite it. Rows that had
      * the OLD AI category written onto them (Apply categories) follow along;
      * a category the user chose themselves is never touched.
+     *
+     * `sameAmount`: only transactions of exactly this one's amount — when one
+     * kind of bank text covers two things (a card app's fee and the money
+     * loaded onto the card). That amount then keeps its own category, whatever
+     * the kind's says, until corrected again from a row of that amount.
      */
-    async correct(transactionId: number, merchant: string, category: string): Promise<AiCorrectionResult> {
-      const found = await db.query<{ description: string }>('SELECT description FROM transactions WHERE id = $1', [transactionId]);
+    async correct(transactionId: number, merchant: string, category: string, options: { sameAmount?: boolean } = {}): Promise<AiCorrectionResult> {
+      const found = await db.query<{ description: string; amount_cents: string }>('SELECT description, amount_cents FROM transactions WHERE id = $1', [transactionId]);
       if (!found.rows[0]) throw new AiError('not-found', 'That transaction no longer exists.');
       const key = descriptionKey(found.rows[0].description);
+      const amount = Number(found.rows[0].amount_cents);
+      const sameKey = `${descriptionKeySql('description')} = $1`;
+      // A row of an amount with its own rule (category_amount_rules) follows that rule, not the kind.
+      const noAmountRule = 'NOT EXISTS (SELECT 1 FROM category_amount_rules r WHERE r.description_key = $1 AND r.amount_cents = transactions.amount_cents)';
+
+      if (options.sameAmount) {
+        // Only this amount of this kind: its own rule, written onto its rows (server/ai/amountRules.ts). Rows
+        // still carrying what the AI or an earlier rule put there follow; a category the user chose stays.
+        return db.transaction(async (tx) => {
+          const before = await tx.query<{ category: string }>(
+            `SELECT category FROM ai_description_categories WHERE description_key = $1
+             UNION ALL SELECT category FROM category_amount_rules WHERE description_key = $1 AND amount_cents = $2`,
+            [key, amount],
+          );
+          await tx.query(
+            `INSERT INTO category_amount_rules (description_key, amount_cents, category) VALUES ($1, $2, $3)
+             ON CONFLICT (description_key, amount_cents) DO UPDATE SET category = EXCLUDED.category, updated_at = now()`,
+            [key, amount, category],
+          );
+          const matching = await tx.query<{ n: number }>(`SELECT count(*)::integer AS n FROM transactions WHERE ${sameKey} AND amount_cents = $2`, [key, amount]);
+          const updated = await tx.query(
+            `UPDATE transactions SET category = $3 WHERE ${sameKey} AND amount_cents = $2
+               AND (category IS NULL OR btrim(category) = '' OR category = ANY($4::text[])) RETURNING id`,
+            [key, amount, category, before.rows.map((row) => row.category)],
+          );
+          return { matchingTransactions: matching.rows[0]!.n, updatedTransactions: updated.rows.length };
+        });
+      }
 
       return db.transaction(async (tx) => {
         const previous = await tx.query<{ category: string }>('SELECT category FROM ai_description_categories WHERE description_key = $1', [key]);
+        // Corrected from a row whose amount had its own rule: that amount goes back to following the kind.
+        const folded = await tx.query<{ category: string }>('DELETE FROM category_amount_rules WHERE description_key = $1 AND amount_cents = $2 RETURNING category', [key, amount]);
         await tx.query(
           `INSERT INTO ai_description_categories (description_key, merchant, category, confidence, model, corrected_by_user, updated_at)
            VALUES ($1, $2, $3, 1, 'user', true, now())
@@ -189,16 +224,13 @@ export function createReportService({ db, ai: provider, now = Date.now }: Report
              SET merchant = EXCLUDED.merchant, category = EXCLUDED.category, confidence = 1, corrected_by_user = true, updated_at = now()`,
           [key, merchant, category],
         );
-        const matching = await tx.query<{ n: number }>(
-          `SELECT count(*)::integer AS n FROM transactions WHERE ${descriptionKeySql('description')} = $1`,
-          [key],
-        );
-        const updated = previous.rows[0]
-          ? await tx.query(
-              `UPDATE transactions SET category = $2 WHERE ${descriptionKeySql('description')} = $1 AND category = $3 RETURNING id`,
-              [key, category, previous.rows[0].category],
-            )
-          : { rows: [] };
+        const matching = await tx.query<{ n: number }>(`SELECT count(*)::integer AS n FROM transactions WHERE ${sameKey} AND ${noAmountRule}`, [key]);
+        // Rows that had the old AI category (or the folded rule's) written onto them follow the fix.
+        const old = [...previous.rows, ...folded.rows].map((row) => row.category);
+        const updated =
+          old.length > 0
+            ? await tx.query(`UPDATE transactions SET category = $2 WHERE ${sameKey} AND category = ANY($3::text[]) AND ${noAmountRule} RETURNING id`, [key, category, old])
+            : { rows: [] };
         return { matchingTransactions: matching.rows[0]!.n, updatedTransactions: updated.rows.length };
       });
     },

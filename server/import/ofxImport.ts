@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { Account, AccountKind, EnrichedTransaction, ImportBatch, ISODate, OfxImportResult, OfxPreview } from '../../src/types';
 import { addDaysISO, dayIndex, todayISO } from '../../src/services/dateUtils';
+import { applyAmountRules } from '../ai/amountRules';
 import type { AfterImport } from '../bankSync';
 import type { Db } from '../db/client';
 import type { Repos } from '../repos';
@@ -141,6 +142,7 @@ export function createOfxImporter({ db, repos, afterImport }: { db: Db; repos: R
         if (!create && !existing) continue;
         const sorted = sortOut(statement, create ? [] : (byAccount.get(existing!.id!) ?? []));
         let imported = 0;
+        const added: number[] = [];
         let account = existing ?? { id: 0, ...newAccountFrom(statement) };
         await db.transaction(async (tx) => {
           if (create) {
@@ -166,8 +168,10 @@ export function createOfxImporter({ db, repos, afterImport }: { db: Db; repos: R
             if (rows[0]) {
               imported += 1;
               fresh.push(row.description);
+              added.push(rows[0].id);
             }
           }
+          await applyAmountRules(tx, added);
           if (imported === 0) await tx.query('DELETE FROM import_batches WHERE id = $1', [batch]);
         });
         result.accounts.push({

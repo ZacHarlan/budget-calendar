@@ -10,6 +10,7 @@ import type {
   RecurringException,
   RecurringRule,
 } from '../types';
+import { endStoppedRules, stoppedSeries } from './cancellations';
 import { addDaysISO, daysBetween } from './dateUtils';
 import { buildForecast } from './forecast';
 import { nameTransactions } from './merchantTotals';
@@ -53,6 +54,13 @@ export interface ForecastPlanInput {
   accountIds?: ReadonlySet<number>;
   /** Proposals the user turned off (their series keys): listed, never projected. */
   ignoredKeys?: ReadonlySet<string>;
+  /**
+   * Payees the user cancelled (Subscriptions › I cancelled it): series key →
+   * the day (services/cancellations.ts). Neither a saved rule nor a proposal
+   * for one is projected past its last charge, and its past payments are not
+   * averaged in as irregular — they won't come back.
+   */
+  cancelled?: ReadonlyMap<string, ISODate>;
   /** Leave out the averaged, undated part — what is actually scheduled, nothing more. */
   committedOnly?: boolean;
   /** Skip the overdue scan (a caller that only wants the balances). Default: included. */
@@ -136,19 +144,20 @@ export function analyzeHistory(input: Pick<ForecastPlanInput, 'accounts' | 'tran
 
 export function projectPlan(
   analysis: HistoryAnalysis,
-  options: Pick<ForecastPlanInput, 'months' | 'accountIds' | 'ignoredKeys' | 'committedOnly' | 'withOverdue' | 'whatIf'>,
+  options: Pick<ForecastPlanInput, 'months' | 'accountIds' | 'ignoredKeys' | 'cancelled' | 'committedOnly' | 'withOverdue' | 'whatIf'>,
 ): ForecastPlan {
-  const { months, accountIds, ignoredKeys, committedOnly = false, withOverdue = true, whatIf = [] } = options;
+  const { months, accountIds, ignoredKeys, cancelled, committedOnly = false, withOverdue = true, whatIf = [] } = options;
   const { today } = analysis;
   const inView = <T extends { accountId: number }>(rows: T[]) => (accountIds ? rows.filter((row) => accountIds.has(row.accountId)) : rows);
 
   const accounts = accountIds ? analysis.accounts.filter((account) => account.id !== undefined && accountIds.has(account.id)) : analysis.accounts;
   const transactions = inView(analysis.transactions);
-  const rules = inView(analysis.rules);
+  const stopped = cancelled ? stoppedSeries(cancelled, analysis.transactions) : new Map<string, ISODate>();
+  const rules = endStoppedRules(inView(analysis.rules), analysis.matcher.seriesOf, stopped);
   const detected = inView(analysis.proposals);
-  const projected = ignoredKeys ? detected.filter((item) => !ignoredKeys.has(item.key)) : detected;
+  const projected = detected.filter((item) => !ignoredKeys?.has(item.key) && !stopped.has(item.key));
 
-  const explained = new Set([...analysis.savedSeries, ...projected.map((item) => item.key)]);
+  const explained = new Set([...analysis.savedSeries, ...projected.map((item) => item.key), ...stopped.keys()]);
   // Occasions and savings goals are projected on their own days; what they cost in the lookback comes out of the everyday average.
   const lookbackStart = addDaysISO(today, -IRREGULAR_LOOKBACK_DAYS + 1);
   const planned = occasionSpendWithin(rules, lookbackStart, today) + goalSpendWithin(rules, lookbackStart, today);

@@ -291,7 +291,7 @@ const linkChoice = z.discriminatedUnion('kind', [
 
 export const syncRequest = z.object({ choices: z.record(text(200), linkChoice) });
 
-export const correctionRequest = z.object({ transactionId: id, merchant: text(80).trim().min(1), category: text(200).trim().min(1) });
+export const correctionRequest = z.object({ transactionId: id, merchant: text(80).trim().min(1), category: text(200).trim().min(1), sameAmount: z.boolean().optional() });
 
 /** POST /api/import/ofx/*: the file's text, and (to import) which account each statement goes into. */
 export const ofxPreviewRequest = z.object({ text: z.string().min(1).max(20_000_000) });

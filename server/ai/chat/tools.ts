@@ -17,6 +17,7 @@ import { budgetMonth } from '../../../src/services/budgets';
 import { addDaysISO, daysBetween, isValidISODate, monthStartISO } from '../../../src/services/dateUtils';
 import { formatCents, parseDollarsToCents } from '../../../src/services/money';
 import { creditFloats, debtsFrom, defaultBudgetCents, planPayoff, unconnectedLenders } from '../../../src/services/payoff';
+import { cancelledSeries } from '../../../src/services/cancellations';
 import { analyzeHistory, type HistoryAnalysis, kindOf, projectPlan } from '../../../src/services/planForecast';
 import { planGoals } from '../../../src/services/goals';
 import { isPlanned, planOccasions } from '../../../src/services/occasions';
@@ -268,6 +269,7 @@ export function createToolbox(data: ChatData) {
   let analysis: HistoryAnalysis | null = null;
   const analyzed = () => (analysis ??= analyzeHistory({ accounts: data.accounts, transactions: data.transactions, rules: data.rules, exceptions: data.exceptions, today }));
   const ignoredKeys = new Set(data.settings.ignoredRecurring ?? []);
+  const cancelled = cancelledSeries(data.settings);
   const categories = new Set(data.transactions.map((tx) => tx.effectiveCategory ?? UNCATEGORIZED));
   /** Bad news this reply's lookups found (Cal's mood: good news is never smiled over then). */
   const found = new Set<Concern>();
@@ -416,7 +418,7 @@ export function createToolbox(data: ChatData) {
   function forecast(input: z.infer<typeof SCHEMAS.forecast>) {
     const months = input.months ?? 3;
     const accounts = resolveAccounts(input.account, 'holds-money');
-    const plan = projectPlan(analyzed(), { months, accountIds: accounts.ids, ignoredKeys });
+    const plan = projectPlan(analyzed(), { months, accountIds: accounts.ids, ignoredKeys, cancelled });
     const { forecast: result } = plan;
     const soon = addDaysISO(today, 30);
     if (plan.overdue.length > 0) found.add('overdue');
@@ -431,6 +433,7 @@ export function createToolbox(data: ChatData) {
           thresholdCents: data.settings.lowBalanceThresholdCents,
           accountIds: accounts.ids,
           ignoredKeys,
+          cancelled,
           analysis: analyzed(),
         })
       : null;

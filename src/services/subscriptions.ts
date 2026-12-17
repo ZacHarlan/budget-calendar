@@ -57,7 +57,7 @@ const MAX_SILENT_CYCLES = 3.5;
 /** Longer than the longest rhythm: no track spans a silence like this, whatever its rhythm. */
 const MAX_SILENT_DAYS = 400;
 /** A charge posted this soon after the day a subscription was cancelled was made before it: banks post a day or more late. */
-const LATE_POSTING_DAYS = 3;
+export const LATE_POSTING_DAYS = 3;
 /** A price rise is news for this long after its first charge. */
 const RECENT_CHANGE_DAYS = 60;
 const SUBSCRIPTION_CATEGORIES: ReadonlySet<string> = new Set([

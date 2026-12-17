@@ -169,17 +169,17 @@ export function useCategoryTransactions(
 
 /** Corrects the AI's merchant/category for a transaction's kind; the fix covers every matching transaction and sticks. */
 export function useCategoryCorrection(): {
-  correct: (transactionId: number, merchant: string, category: string) => Promise<AiCorrectionResult | null>;
+  correct: (transactionId: number, merchant: string, category: string, sameAmount?: boolean) => Promise<AiCorrectionResult | null>;
   saving: boolean;
   error: string | null;
 } {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const correct = useCallback(async (transactionId: number, merchant: string, category: string) => {
+  const correct = useCallback(async (transactionId: number, merchant: string, category: string, sameAmount = false) => {
     setSaving(true);
     setError(null);
     try {
-      return await correctAiCategory(transactionId, merchant, category);
+      return await correctAiCategory(transactionId, merchant, category, sameAmount);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not save the correction.');
       return null;

@@ -216,6 +216,7 @@ export function SubscriptionsPage({ filter }: { filter: AccountFilter }) {
           <summary id={cancelledHeading} className="cursor-pointer font-semibold text-slate-900">
             Cancelled ({cancelled.length})
           </summary>
+          <p className="mt-1 text-xs text-slate-500">Their charges are off the calendar and the forecast.</p>
           <ul className="mt-2 flex flex-col gap-1 text-slate-600">
             {cancelled.map((subscription) => (
               <li key={subscription.key} className="flex items-center gap-2">

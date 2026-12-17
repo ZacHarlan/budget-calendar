@@ -6,6 +6,7 @@ import { formatFullDate, formatMonthYear, formatShortDate } from '../../services
 import { useMoney } from '../ui/useMoney';
 import { Bar, Card, INCOME_COLOR, SPENDING_COLOR, StatTile } from '../ui/dataDisplay';
 import { PrimaryButton, SelectInput } from '../ui/formControls';
+import { ForecastAccuracyCard } from './ForecastAccuracyCard';
 import { GoalsCard } from './GoalsCard';
 import { OccasionsCard } from './OccasionsCard';
 import { WhatIfCard } from './WhatIfCard';
@@ -180,7 +181,7 @@ export function ForecastPage({ filter }: { filter: AccountFilter }) {
   const [months, setMonths] = useState(6);
   // What-ifs live here and nowhere else: gone when the page closes, never saved.
   const [whatIf, setWhatIf] = useState<WhatIfItem[]>([]);
-  const { loading, error, detected, included, toggle, savedRuleCount, irregular, forecast, comparison, overdraftRelevant, overdue, saving, save } =
+  const { loading, error, detected, included, toggle, savedRuleCount, irregular, forecast, comparison, overdraftRelevant, overdue, accuracy, saving, save } =
     useForecast(months, filter, whatIf);
   const { settings } = useSettings();
   const [saved, setSaved] = useState<number | null>(null);
@@ -315,6 +316,8 @@ export function ForecastPage({ filter }: { filter: AccountFilter }) {
               </span>
             </p>
           </Card>
+
+          <ForecastAccuracyCard accuracy={accuracy} />
 
           <WhatIfCard items={whatIf} onChange={setWhatIf} comparison={comparison} threshold={overdraftRelevant ? threshold : null} />
 

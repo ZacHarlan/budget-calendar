@@ -15,6 +15,7 @@ import type { OfxImporter } from './import/ofxImport';
 import { OfxError } from './import/ofx';
 import type { AiProvider } from './ai/models';
 import { BackupRefused, type Backups } from './backup';
+import { createAttention } from './attention';
 import { ReceiptUploadRefused } from './receipts/receiptService';
 import { ProductRefused } from './receipts/products';
 import { type ShopLocalService, ShopLocalRefused } from './shopLocal/shopLocalService';
@@ -65,6 +66,7 @@ import { aiConnectionRemoveRequest, aiConnectionRequest, aiPromptsRequest, budge
  *     /stores/:id/ownership { ownership } — Shop Local (those POSTs 403 in the demo)
  *   GET/POST /api/shop-local/list, POST /list/:id/bought|remove|answer, /products/:id/feedback, /listings/:id/flag — the shopping list and the user's say; GET /api/shop-local/coming-up — bought regularly, due soon, cheaper locally
  *   GET  /api/backup/status | /api/backup (download)   POST /api/backup/restore (the file as the body)   Settings › Your data — 403 in the demo
+ *   GET  /api/attention               what has stopped working (email, AI key, bank, backups) — read from what's known, no outside call; none in the demo
  *   GET  /api/health | /api/status   (status: the database kind and row counts, for agent-status.sh)
  */
 
@@ -203,6 +205,11 @@ export function createApp({ db, repos, bankSync, reports, alerts, gmail, ai, cha
     desktop.setOpenAtLogin(on);
     return c.json({ desktop: true, openAtLogin: on, notifications: notifies });
   });
+
+  // The notice under the header: what has stopped working, each with the Settings section that fixes it.
+  // Hit on every page load and window focus, so it only reads (server/attention.ts). The demo has no bank, email or jobs.
+  const attention = createAttention({ repos, alerts, bankSync, ai, backups });
+  app.get('/api/attention', async (c) => c.json({ problems: demo ? [] : await attention.problems() }));
 
   app.get('/api/backup/status', (c) =>
     c.json(backups && !demo ? backups.status() : { supported: false, reason: demo ? 'The demo’s made-up data isn’t backed up.' : 'Backups aren’t available here.' }),
@@ -495,8 +502,8 @@ export function createApp({ db, repos, bankSync, reports, alerts, gmail, ai, cha
   app.post('/api/ai/apply-categories', async (c) => c.json(await reports.applyCategories()));
 
   app.post('/api/ai/corrections', async (c) => {
-    const { transactionId, merchant, category } = correctionRequest.parse(await c.req.json().catch(() => null));
-    return c.json(await reports.correct(transactionId, merchant, category));
+    const { transactionId, merchant, category, sameAmount } = correctionRequest.parse(await c.req.json().catch(() => null));
+    return c.json(await reports.correct(transactionId, merchant, category, { sameAmount }));
   });
 
   app.get('/api/alerts/status', async (c) => c.json(await alerts.status()));

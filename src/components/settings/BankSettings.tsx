@@ -97,6 +97,15 @@ export function BankSettings({
           </span>
         </div>
       )}
+      {status?.connected && (
+        <p className="text-xs text-slate-500">
+          When your bank says a connection needs attention, sign in to{' '}
+          <a href={BRIDGE_URL} target="_blank" rel="noreferrer" className="font-medium text-indigo-700 underline">
+            SimpleFIN Bridge
+          </a>{' '}
+          and reconnect that bank there.
+        </p>
+      )}
 
       {onChooseAccounts && status?.connected && (
         <div className="flex flex-wrap items-center gap-2">

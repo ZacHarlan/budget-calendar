@@ -41,19 +41,21 @@ export interface CalHousehold {
   thresholdCents: number;
   /** Proposals the user turned off: never expected. */
   ignoredKeys?: ReadonlySet<string>;
+  /** Payees the user cancelled (services/cancellations.ts): never expected again. */
+  cancelled?: ReadonlyMap<string, ISODate>;
 }
 
 const signed = (cents: number) => `${cents < 0 ? '−' : ''}${formatCentsAbs(cents)}`;
 
 export function calGreeting(household: CalHousehold): { kind: GreetingKind; text: string } {
-  const { accounts, today, thresholdCents, ignoredKeys } = household;
+  const { accounts, today, thresholdCents, ignoredKeys, cancelled } = household;
   const analysis = analyzeHistory({ accounts, transactions: household.transactions, rules: household.rules, exceptions: household.exceptions, today });
 
   // A balance about to run low: each account that holds money on its own (savings never hides checking).
   const lows = accounts
     .filter((account) => account.id !== undefined && kindOf(account) === 'deposit')
     .flatMap((account) => {
-      const days = projectPlan(analysis, { months: 1, accountIds: new Set([account.id!]), ignoredKeys, withOverdue: false }).forecast.days.filter(
+      const days = projectPlan(analysis, { months: 1, accountIds: new Set([account.id!]), ignoredKeys, cancelled, withOverdue: false }).forecast.days.filter(
         (day) => day.date > today && day.date <= addDaysISO(today, LOW_WITHIN_DAYS),
       );
       const low = days.reduce<{ date: ISODate; balanceCents: number } | null>((lowest, day) => (!lowest || day.balanceCents < lowest.balanceCents ? day : lowest), null);
@@ -71,7 +73,7 @@ export function calGreeting(household: CalHousehold): { kind: GreetingKind; text
     };
   }
 
-  const plan = projectPlan(analysis, { months: 1, ignoredKeys });
+  const plan = projectPlan(analysis, { months: 1, ignoredKeys, cancelled });
   const overdue = plan.overdue[0];
   if (overdue) return { kind: 'overdue', text: overdue.kind === 'bill' ? `${overdue.description} hasn't gone out yet.` : `${overdue.description} hasn't arrived yet.` };
 

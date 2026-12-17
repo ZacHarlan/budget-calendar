@@ -25,6 +25,7 @@ import { SubscriptionsPage } from './components/subscriptions/SubscriptionsPage'
 import { CalendarGrid } from './components/calendar/CalendarGrid';
 import { CalGreeting } from './components/cal/CalGreeting';
 import { AppHeader } from './components/layout/AppHeader';
+import { AttentionNotice } from './components/layout/AttentionNotice';
 import { DayDetailPanel } from './components/calendar/DayDetailPanel';
 import { LegacyDataBanner } from './components/migration/LegacyDataBanner';
 import { Welcome } from './components/onboarding/Welcome';
@@ -173,6 +174,8 @@ function AppShell({ demo, onToggleDemo }: { demo: boolean; onToggleDemo: () => v
         <LegacyDataBanner />
       )}
       <GmailReturnBanner onOpenSettings={() => setModal({ type: 'settings', section: 'email' })} />
+      {/* What has stopped working (email, AI key, bank, backups), each with a way to the Settings section that fixes it. The demo has none. */}
+      {!demo && <AttentionNotice onOpenSettings={(section) => setModal({ type: 'settings', section })} />}
 
       {view === 'spending' || view === 'budgets' || view === 'burndown' || view === 'networth' || view === 'year' ? (
         <ReportsPage

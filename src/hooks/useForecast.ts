@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Account, AccountFilter, DetectedRecurring, EnrichedTransaction, ForecastResult, IrregularEstimate, OverdueItem, RecurringException, RecurringRule, WhatIfComparison, WhatIfItem } from '../types';
+import type { Account, AccountFilter, DetectedRecurring, EnrichedTransaction, ForecastAccuracy, ForecastAccuracyMonth, ForecastResult, IrregularEstimate, OverdueItem, RecurringException, RecurringRule, WhatIfComparison, WhatIfItem, ISODate } from '../types';
 import { createRules, listAccounts, listExceptions, listRules, listTransactionsThrough } from '../services/dataService';
 import { addMonthsISO, monthEndISO, monthStartISO, todayISO } from '../services/dateUtils';
+import { cancelledSeries } from '../services/cancellations';
+import { createBacktest, summarizeAccuracy } from '../services/forecastAccuracy';
 import { analyzeHistory, type HistoryAnalysis, kindOf, projectPlan } from '../services/planForecast';
 import { compareWhatIf, whatIfRules } from '../services/whatIf';
 import { useDataVersion } from './useDataVersion';
@@ -52,6 +54,51 @@ export function useHistoryAnalysis(state: ForecastState, today: string): History
 }
 
 /**
+ * How right the forecast has been (services/forecastAccuracy.ts) for the same
+ * accounts and turned-off proposals the page shows. Each month judged is a
+ * whole history analysis — about as costly as the page's own — so it starts
+ * after the page has drawn and judges one month per task, letting the page
+ * paint and respond in between. Null while checking.
+ */
+function useForecastAccuracy(
+  state: ForecastState,
+  analysis: HistoryAnalysis | null,
+  today: string,
+  accountIds: ReadonlySet<number> | undefined,
+  ignored: ReadonlySet<string>,
+  cancelled: ReadonlyMap<string, ISODate>,
+): ForecastAccuracy | 'failed' | null {
+  const source = useMemo(() => ({ analysis, accountIds, ignored, cancelled }), [analysis, accountIds, ignored, cancelled]);
+  const [done, setDone] = useState<{ source: typeof source; accuracy: ForecastAccuracy | 'failed' } | null>(null);
+
+  useEffect(() => {
+    const { analysis: named } = source;
+    if (!named) return undefined;
+    let timer: ReturnType<typeof setTimeout>;
+    let backtest: ReturnType<typeof createBacktest> | null = null;
+    const months: ForecastAccuracyMonth[] = [];
+    const step = () => {
+      try {
+        // The rows the page already named (naming is the costly part of reading the history).
+        backtest ??= createBacktest({ ...state, transactions: named.transactions, today, accountIds: source.accountIds, ignoredKeys: source.ignored, cancelled: source.cancelled });
+        const next = backtest.months[months.length];
+        if (next !== undefined) months.push(backtest.judge(next));
+        if (months.length < backtest.months.length) timer = setTimeout(step, 0);
+        else setDone({ source, accuracy: summarizeAccuracy(months) });
+      } catch (caught) {
+        // The rest of the page stands without it; the card says so in plain words.
+        console.warn('Forecast accuracy check failed:', caught);
+        setDone({ source, accuracy: 'failed' });
+      }
+    };
+    timer = setTimeout(step, 0);
+    return () => clearTimeout(timer);
+  }, [source, state, today]);
+
+  return done?.source === source ? done.accuracy : null;
+}
+
+/**
  * The forward look for the accounts in view: what recurs, and what that
  * means for the months ahead. Detection is a proposal, never a commitment —
  * proposals are projected so their effect is visible before anything is
@@ -78,6 +125,8 @@ export function useForecast(
   overdraftRelevant: boolean;
   /** Bills and pay that should have happened by now and have not. */
   overdue: OverdueItem[];
+  /** How right the forecast was over the last whole months; null while it is checked, 'failed' if it could not be. */
+  accuracy: ForecastAccuracy | 'failed' | null;
   saving: boolean;
   save: () => Promise<number>;
 } {
@@ -90,10 +139,11 @@ export function useForecast(
 
   const accountIds = useMemo(() => (filter === 'all' ? undefined : new Set(filter)), [filter]);
   const ignored = useMemo(() => new Set(settings.ignoredRecurring ?? []), [settings.ignoredRecurring]);
+  const cancelled = useMemo(() => cancelledSeries({ cancelledSubscriptions: settings.cancelledSubscriptions }), [settings.cancelledSubscriptions]);
 
   // Detection runs once per load; ticking a box only re-projects.
   const analysis = useHistoryAnalysis(state, today);
-  const plan = useMemo(() => (analysis ? projectPlan(analysis, { months, accountIds, ignoredKeys: ignored }) : null), [analysis, months, accountIds, ignored]);
+  const plan = useMemo(() => (analysis ? projectPlan(analysis, { months, accountIds, ignoredKeys: ignored, cancelled }) : null), [analysis, months, accountIds, ignored, cancelled]);
 
   // What-ifs go on an account in view — one that holds money when there is one (where a payment would come from).
   const whatIfAccount = useMemo(() => {
@@ -102,9 +152,12 @@ export function useForecast(
   }, [state.accounts, accountIds]);
   const comparison = useMemo(() => {
     if (!analysis || !plan || whatIf.length === 0 || whatIfAccount === undefined) return null;
-    const withWhatIf = projectPlan(analysis, { months, accountIds, ignoredKeys: ignored, withOverdue: false, whatIf: whatIfRules(whatIf, whatIfAccount) });
+    const withWhatIf = projectPlan(analysis, { months, accountIds, ignoredKeys: ignored, cancelled, withOverdue: false, whatIf: whatIfRules(whatIf, whatIfAccount) });
     return compareWhatIf(plan.forecast, withWhatIf.forecast);
-  }, [analysis, plan, whatIf, whatIfAccount, months, accountIds, ignored]);
+  }, [analysis, plan, whatIf, whatIfAccount, months, accountIds, ignored, cancelled]);
+
+  // Never the what-ifs: the forecast is judged as it stands.
+  const accuracy = useForecastAccuracy(state, analysis, today, accountIds, ignored, cancelled);
 
   const detected = plan?.detected ?? [];
   const included = useMemo(() => new Set(detected.map((item) => item.key).filter((key) => !ignored.has(key))), [detected, ignored]);
@@ -152,6 +205,7 @@ export function useForecast(
     comparison,
     overdraftRelevant: plan?.overdraftRelevant ?? false,
     overdue: plan?.overdue ?? [],
+    accuracy,
     saving,
     save,
   };

@@ -31,6 +31,7 @@ export {
 
 export { getSettings, saveSettings } from '../db/settingsRepo';
 export { getBackupStatus, backupDownloadUrl, restoreBackup } from '../db/backupRepo';
+export { getAttention } from '../db/attentionRepo';
 
 export { getSimplefinStatus, fetchSimplefinPreview, syncSimplefin, waitForCategorizing, connectBank, disconnectBank } from '../db/simplefinRepo';
 

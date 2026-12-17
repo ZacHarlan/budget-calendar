@@ -1,5 +1,6 @@
 import { addDaysISO, addMonthsISO, monthEndISO, monthStartISO } from '../../../src/services/dateUtils';
 import { debtsFrom } from '../../../src/services/payoff';
+import { cancelledSeries } from '../../../src/services/cancellations';
 import { analyzeHistory, projectPlan } from '../../../src/services/planForecast';
 import { computeAggregates } from '../aggregates';
 import { UNCATEGORIZED } from '../categories';
@@ -31,6 +32,7 @@ export function suggestQuestions(data: ChatData): string[] {
   const plan = projectPlan(analyzeHistory({ accounts: data.accounts, transactions: data.transactions, rules: data.rules, exceptions: data.exceptions, today }), {
     months: 1,
     ignoredKeys: new Set(data.settings.ignoredRecurring ?? []),
+    cancelled: cancelledSeries(data.settings),
   });
   const billsSoon = plan.forecast.occurrences.some((occurrence) => occurrence.amountCents < 0 && occurrence.date <= soon);
   const ahead = billsSoon ? 'What bills are due in the next two weeks?' : 'What is safe to spend until my next paycheck?';

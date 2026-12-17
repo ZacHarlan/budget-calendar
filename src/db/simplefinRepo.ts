@@ -5,7 +5,7 @@ import type {
   SimplefinSyncResult,
 } from '../types';
 import { apiRequest } from './http';
-import { notifyDataChanged } from './changeBus';
+import { notifyDataChanged, notifySettingsChanged } from './changeBus';
 
 /**
  * Bank sync endpoints. The server holds the SimpleFIN credentials and runs
@@ -17,13 +17,18 @@ export function getSimplefinStatus(): Promise<SimplefinStatus> {
 }
 
 /** Settings › Bank: the server claims the setup token at once (one SimpleFIN request) and keeps only the access URL. */
-export function connectBank(token: string): Promise<SimplefinStatus> {
-  return apiRequest('POST', 'simplefin/connection', { token });
+export async function connectBank(token: string): Promise<SimplefinStatus> {
+  const status = await apiRequest<SimplefinStatus>('POST', 'simplefin/connection', { token });
+  // Settings readers re-read (the bank notice under the header among them).
+  notifySettingsChanged();
+  return status;
 }
 
 /** Settings › Bank: forgets the connection here (revoking it at SimpleFIN is the person's step). */
-export function disconnectBank(): Promise<SimplefinStatus> {
-  return apiRequest('POST', 'simplefin/connection/remove');
+export async function disconnectBank(): Promise<SimplefinStatus> {
+  const status = await apiRequest<SimplefinStatus>('POST', 'simplefin/connection/remove');
+  notifySettingsChanged();
+  return status;
 }
 
 /**

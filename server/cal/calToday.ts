@@ -1,5 +1,6 @@
 import { calOf } from '../../src/services/cal';
 import { type Celebration, calCelebrations, calGreeting } from '../../src/services/calGreeting';
+import { cancelledSeries } from '../../src/services/cancellations';
 import { addDaysISO, todayISO } from '../../src/services/dateUtils';
 import type { ISODate } from '../../src/types';
 import type { Db } from '../db/client';
@@ -40,7 +41,7 @@ export function createCalToday({ db, repos, today = todayISO }: { db: Db; repos:
       ]);
       let greeting = kept?.date === day ? kept.text : undefined;
       if (greeting === undefined && accounts.length > 0) {
-        greeting = calGreeting({ accounts, transactions, rules, exceptions, today: day, thresholdCents: settings.lowBalanceThresholdCents, ignoredKeys: new Set(settings.ignoredRecurring ?? []) }).text;
+        greeting = calGreeting({ accounts, transactions, rules, exceptions, today: day, thresholdCents: settings.lowBalanceThresholdCents, ignoredKeys: new Set(settings.ignoredRecurring ?? []), cancelled: cancelledSeries(settings) }).text;
         await put(DAY_KEY, { date: day, text: greeting });
       }
       const shown = new Set(seen ?? []);

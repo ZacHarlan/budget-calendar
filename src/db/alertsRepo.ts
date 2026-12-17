@@ -1,5 +1,6 @@
 import type { AlertRunOutcome, AlertStatus, GmailStatus, UnsavedAlertSettings } from '../types';
 import { apiRequest } from './http';
+import { notifySettingsChanged } from './changeBus';
 
 /**
  * Email alerts. The server holds the Gmail grant and sends the mail; the
@@ -10,14 +11,21 @@ export function getAlertStatus(): Promise<AlertStatus> {
   return apiRequest('GET', 'alerts/status');
 }
 
-/** Sends a test email now, on explicit user action — from the unsaved settings when given (nothing is saved). */
-export function sendTestAlert(unsaved?: UnsavedAlertSettings): Promise<AlertRunOutcome> {
-  return apiRequest('POST', 'alerts/test', unsaved ?? {});
+/**
+ * Sends a test email now, on explicit user action — from the unsaved settings when given (nothing is saved).
+ * Settings readers are told: whether it went out decides the "couldn't be sent" notice (useAttention).
+ */
+export async function sendTestAlert(unsaved?: UnsavedAlertSettings): Promise<AlertRunOutcome> {
+  const outcome = await apiRequest<AlertRunOutcome>('POST', 'alerts/test', unsaved ?? {});
+  notifySettingsChanged();
+  return outcome;
 }
 
 /** Sends from this Gmail address with a Google app password from now on (stored on the server, never returned). */
-export function saveGmailAppPassword(address: string, appPassword: string): Promise<{ gmail: GmailStatus }> {
-  return apiRequest('POST', 'alerts/gmail/app-password', { address, appPassword });
+export async function saveGmailAppPassword(address: string, appPassword: string): Promise<{ gmail: GmailStatus }> {
+  const result = await apiRequest<{ gmail: GmailStatus }>('POST', 'alerts/gmail/app-password', { address, appPassword });
+  notifySettingsChanged();
+  return result;
 }
 
 /** Sends one saved budget's email now, on explicit user action (not remembered as sent). */
@@ -32,4 +40,5 @@ export async function startGmailConnect(options: { demo: boolean }): Promise<str
 
 export async function disconnectGmail(): Promise<void> {
   await apiRequest('POST', 'alerts/gmail/disconnect');
+  notifySettingsChanged();
 }

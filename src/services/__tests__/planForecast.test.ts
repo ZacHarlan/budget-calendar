@@ -160,4 +160,44 @@ describe('analyzeHistory + projectPlan', () => {
     expect(projectPlan(analysis, { months: 3, accountIds: new Set([1]) })).toEqual(planForecast({ ...base, accountIds: new Set([1]) }));
     expect(projectPlan(analysis, { months: 3 })).toEqual(planForecast(base));
   });
+
+  describe('a payee the user cancelled (Subscriptions › I cancelled it)', () => {
+    const streamyKey = planForecast(base).detected.find((item) => item.description === 'Streamy')!.key;
+    const streamyRule = (): RecurringRule => ({ ...planForecast(base).detected.find((item) => item.description === 'Streamy')!.rule, id: 9, createdAt: '' });
+    const card = new Set([2]);
+    const bills = (plan: ReturnType<typeof planForecast>) => plan.forecast.months.reduce((sum, month) => sum + month.recurringExpenseCents, 0);
+
+    test('a saved rule for it is no longer projected, on any month', () => {
+      const saved = { ...base, rules: [streamyRule()], accountIds: card };
+      expect(bills(planForecast(saved))).toBeGreaterThan(0);
+      const cancelled = planForecast({ ...saved, cancelled: new Map([[streamyKey, addDaysISO(TODAY, -2)]]) });
+      expect(bills(cancelled)).toBe(0);
+      // Its past charges are not turned into an everyday average instead: they will not come back.
+      expect(cancelled.irregular.spendCentsPerMonth).toBe(0);
+      expect(cancelled.overdue).toEqual([]);
+    });
+
+    test('a proposal for it is no longer projected', () => {
+      const plan = planForecast({ ...base, accountIds: card, cancelled: new Map([[streamyKey, TODAY]]) });
+      expect(bills(plan)).toBe(0);
+      expect(plan.irregular.spendCentsPerMonth).toBe(0);
+    });
+
+    test('charged again after cancelling, it is still running and still projected', () => {
+      // Cancelled 20 days ago, charged 5 days ago: the cancellation did not take.
+      const plan = planForecast({ ...base, rules: [streamyRule()], accountIds: card, cancelled: new Map([[streamyKey, addDaysISO(TODAY, -20)]]) });
+      expect(bills(plan)).toBeGreaterThan(0);
+    });
+
+    test('a charge posted within a few days of cancelling was made before it', () => {
+      // Cancelled 6 days ago; the charge 5 days ago posted late — still cancelled.
+      const plan = planForecast({ ...base, rules: [streamyRule()], accountIds: card, cancelled: new Map([[streamyKey, addDaysISO(TODAY, -6)]]) });
+      expect(bills(plan)).toBe(0);
+    });
+
+    test('other payees are untouched', () => {
+      const plan = planForecast({ ...base, accountIds: new Set([1]), cancelled: new Map([[streamyKey, TODAY]]) });
+      expect(plan.forecast.months.some((month) => month.recurringIncomeCents > 0)).toBe(true);
+    });
+  });
 });

@@ -12,6 +12,7 @@ import type {
   TransactionSearchResult,
 } from '../src/types';
 import { inferAccountKind } from '../src/services/accountKind';
+import { applyAmountRules } from './ai/amountRules';
 import { descriptionKeySql } from './ai/descriptionKey';
 import type { Db, Queryable } from './db/client';
 
@@ -201,6 +202,7 @@ export interface NewTransaction extends Omit<Transaction, 'id'> {
 }
 
 async function insertTransactions(db: Queryable, txs: NewTransaction[], onConflict = ''): Promise<void> {
+  const inserted: number[] = [];
   for (let start = 0; start < txs.length; start += INSERT_CHUNK) {
     const chunk = txs.slice(start, start + INSERT_CHUNK);
     const params: unknown[] = [];
@@ -212,12 +214,14 @@ async function insertTransactions(db: Queryable, txs: NewTransaction[], onConfli
       const n = params.length - 9;
       return `(COALESCE($${n}::integer, nextval(pg_get_serial_sequence('transactions', 'id'))::integer), $${n + 1}, $${n + 2}::date, $${n + 3}, $${n + 4}, $${n + 5}, $${n + 6}, $${n + 7}, $${n + 8}::text::jsonb, COALESCE($${n + 9}::timestamptz, now()))`;
     });
-    await db.query(
+    const { rows } = await db.query<{ id: number }>(
       `INSERT INTO transactions (id, account_id, date, description, amount_cents, category, source, import_hash, bank_meta, created_at)
-       VALUES ${tuples.join(', ')} ${onConflict}`,
+       VALUES ${tuples.join(', ')} ${onConflict} RETURNING id`,
       params,
     );
+    inserted.push(...rows.map((row) => row.id));
   }
+  await applyAmountRules(db, inserted);
 }
 
 /** Repositories plus the server-only queries the bank sync and jobs need. */
@@ -340,14 +344,16 @@ export function createRepos(db: Db): Repos {
       );
       return rows.map(toEnriched);
     },
-    createTransaction: async (tx) => {
-      const { rows } = await db.query<{ id: number }>(
-        `INSERT INTO transactions (account_id, date, description, amount_cents, category, source, import_hash, created_at)
-         VALUES ($1, $2::date, $3, $4, $5, $6, $7, COALESCE($8::timestamptz, now())) RETURNING id`,
-        [tx.accountId, tx.date, tx.description, tx.amountCents, tx.category ?? null, tx.source, tx.importHash ?? null, timestampOrNull(tx.createdAt)],
-      );
-      return rows[0]!.id;
-    },
+    createTransaction: (tx) =>
+      db.transaction(async (q) => {
+        const { rows } = await q.query<{ id: number }>(
+          `INSERT INTO transactions (account_id, date, description, amount_cents, category, source, import_hash, created_at)
+           VALUES ($1, $2::date, $3, $4, $5, $6, $7, COALESCE($8::timestamptz, now())) RETURNING id`,
+          [tx.accountId, tx.date, tx.description, tx.amountCents, tx.category ?? null, tx.source, tx.importHash ?? null, timestampOrNull(tx.createdAt)],
+        );
+        await applyAmountRules(q, [rows[0]!.id]);
+        return rows[0]!.id;
+      }),
     updateTransaction: (id, changes) => updateById(db, 'transactions', id, changes, TRANSACTION_UPDATES),
     deleteTransaction: async (id) => {
       await db.query('DELETE FROM transactions WHERE id = $1', [id]);

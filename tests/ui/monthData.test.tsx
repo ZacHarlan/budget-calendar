@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { useMonthData } from '../../src/hooks/useMonthData';
 import { createAccount } from '../../src/db/accountRepo';
 import { createRule } from '../../src/db/recurringRepo';
+import { getSettings, saveSettings } from '../../src/db/settingsRepo';
 import { bulkCreateTransactions } from '../../src/db/transactionRepo';
 import { addDaysISO, addMonthsISO, monthStartISO, todayISO } from '../../src/services/dateUtils';
+import { nameTransactions, seriesKeyOf } from '../../src/services/merchantTotals';
 import { db } from '../support/testDb';
 
 const today = todayISO();
@@ -43,6 +45,21 @@ describe('useMonthData', () => {
     const { result } = renderHook(() => useMonthData(monthStartISO(due), 'all'));
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(occurrencesOn(result.current.days, due)).toHaveLength(1);
+  });
+
+  test('a subscription the user cancelled is not projected; signing up again brings it back', async () => {
+    // The Subscriptions page keys a subscription by its payee series and first charge.
+    const [named] = nameTransactions([{ id: 1, accountId: checking, date: addMonthsISO(due, -3), description: 'PHONE CO AUTOPAY', amountCents: -8_000, source: 'simplefin', createdAt: '' }]);
+    const key = `${seriesKeyOf(named!)}#${addMonthsISO(due, -3)}`;
+    await saveSettings({ ...(await getSettings()), cancelledSubscriptions: [{ key, on: today }] });
+    const cancelled = renderHook(() => useMonthData(monthStartISO(due), 'all'));
+    await waitFor(() => expect(cancelled.result.current.loading).toBe(false));
+    await waitFor(() => expect(occurrencesOn(cancelled.result.current.days, due)).toEqual([]));
+
+    await saveSettings({ ...(await getSettings()), cancelledSubscriptions: [] });
+    const again = renderHook(() => useMonthData(monthStartISO(due), 'all'));
+    await waitFor(() => expect(again.result.current.loading).toBe(false));
+    await waitFor(() => expect(occurrencesOn(again.result.current.days, due)).toHaveLength(1));
   });
 
   test('the balance is cash (and warnings apply) only when no card or loan is in view', async () => {

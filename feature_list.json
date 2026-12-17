@@ -622,5 +622,37 @@
     "verification": "Open it: this year's tiles equal Reports › Spending's totals for Jan 1 through today and say 'the same days of' last year; pick last year: 'All of <year>', twelve months, a December-to-December debt line. With history starting mid-way through the earlier year there is no comparison. Automated: src/services/__tests__/yearInReview.test.ts, tests/ui/yearInReview.test.tsx (the page's figures against GET /api/ai/summary).",
     "priority": 84,
     "passes": true
+  },
+  {
+    "id": "cancelled-subscriptions-off-the-calendar",
+    "category": "functional",
+    "description": "Subscriptions › I cancelled it takes the subscription's next charges off the calendar and every forecast (forecast page, safe to spend, alerts, Cal's greeting, the chat), whether a saved repeating entry or a detected one projected them; its past charges are not averaged in as everyday spending. Undo or I signed up again brings them back. A charge well after cancelling means it is still running and is projected again.",
+    "verification": "Save a yearly or monthly entry for a subscription, press I cancelled it: the calendar and the forecast no longer show its next charge, and the Cancelled list says so; Undo restores it. Automated: src/services/__tests__/cancellations.test.ts, src/services/__tests__/planForecast.test.ts (a payee the user cancelled), tests/ui/monthData.test.tsx.",
+    "priority": 86,
+    "passes": true
+  },
+  {
+    "id": "correction-for-one-amount",
+    "category": "functional",
+    "description": "Recategorize on the Reports page offers Every one like this or Only ones for exactly $X: the second gives that amount of that kind of bank text its own category (a card app's fee vs the money loaded onto the card), on the rows there now and on every new one from bank sync, bank-file import, bulk insert or typed in. A whole-kind correction then skips that amount; made from a row of that amount it folds it back. A category the user chose on one transaction is never overwritten.",
+    "verification": "Two amounts under one bank text: correct one with Only ones for exactly $X — only those rows move, and a new row of that amount arrives with it; correct the kind — the other amounts follow, the ruled amount stays. Automated: tests/server/amountCorrections.test.ts, tests/ui/reportsPage.test.tsx (one amount).",
+    "priority": 87,
+    "passes": true
+  },
+  {
+    "id": "attention-notices",
+    "category": "functional",
+    "description": "When something the app depends on has stopped working, a slim notice under the header says so in plain words, each problem with a button that opens the Settings section that fixes it and Hide (for this visit only; nothing stored in the browser). Sources (GET /api/attention, reads only what the app already knows, never the model, SimpleFIN or Gmail): the latest daily/test email failed while the email is on; the AI service turned its key down on the last model call (remembered in memory at the one place every model call goes through, cleared by the next call that works or a new key); the last bank sync failed, or the bank itself said a connection needs attention (kept apart in simplefin_sync_runs.bank_warnings); automatic backups not made for 3 days while the app was trying, or a Postgres server the app cannot back up. None in the demo. Asked on page load, settings saves, data changes and window focus; never on a timer.",
+    "verification": "With Gmail refusing the app password, the scheduled email fails and the notice says so with Open email settings; a test email that goes out clears it. A bank sync whose answer carries \"Connection to … may need attention\" shows that sentence (no code) with Open bank settings; a sync without it clears it. A refused AI key shows with Open AI settings until a call works or a new key is saved. Demo: none. Automated: tests/server/attention.test.ts, tests/ui/attentionNotice.test.tsx.",
+    "priority": 85,
+    "passes": true
+  },
+  {
+    "id": "forecast-accuracy",
+    "category": "functional",
+    "description": "Plan › Forecast › How right was the forecast?: for each of the last 3 complete months, the forecast as it stood the day before the month began (the one composition, analyzeHistory → projectPlan, over the history up to that day, accounts re-anchored to their real balance then, the saved rules that existed then, the page's accounts in view and turned-off proposals) beside what happened (the real running balance): expected end, actual end, off by, both low points, and one sentence with the average miss. A month with an account in view connected after it began is not checked, and says so. Worked out in the browser after the page draws, one month at a time; nothing stored, no model.",
+    "verification": "Open Plan › Forecast: the card shows 'Checking…' then three rows (the last three whole months) and 'Over the last 3 months the forecast was within $X of the real month-end balance on average.' With a card connected this month, every row says 'Not checked: an account was connected later'. Automated: src/services/__tests__/forecastAccuracy.test.ts (a perfectly regular household right to the cent on every day of a year; a surprise is a miss for its month alone; connected later; rules saved today don't drop bills from earlier months), tests/ui/forecastAccuracy.test.tsx (through the header's Plan › Forecast).",
+    "priority": 88,
+    "passes": true
   }
 ]

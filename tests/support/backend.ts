@@ -239,7 +239,7 @@ export function getTestBackend(): Promise<TestBackend> {
 }
 
 export async function resetTestBackend(): Promise<void> {
-  const { db, reports, bankSync, chat, receipts, shopLocal, envPath } = await getTestBackend();
+  const { db, reports, bankSync, chat, receipts, shopLocal, envPath, ai } = await getTestBackend();
   // Never truncate under background work: a report run, categorizing after a sync, a chat reply.
   await reports.whenIdle();
   await bankSync.whenIdle();
@@ -254,6 +254,7 @@ export async function resetTestBackend(): Promise<void> {
   for (const name of readdirSync(receiptsInbox.dir)) rmSync(join(receiptsInbox.dir, name), { recursive: true, force: true });
   receiptsInbox.commands.length = 0;
   reports.clearAutoCategorizeBackoff();
+  ai.clearKeyRefused();
   // Every table but the migration log — so a table added later is never left holding one test's rows for the next.
   const { rows: tables } = await db.query<{ tablename: string }>(`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'schema_migrations'`);
   await db.exec(`TRUNCATE ${tables.map((table) => `"${table.tablename}"`).join(', ')} RESTART IDENTITY CASCADE`);

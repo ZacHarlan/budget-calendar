@@ -510,6 +510,24 @@ export type BackupStatus =
     }
   | { supported: false; reason: string };
 
+/** What a notice about something that stopped working is about. */
+export type AttentionArea = 'email' | 'ai' | 'bank' | 'backup';
+/** The Settings section where each kind of problem is put right (a subset of the Settings dialog's sections). */
+export type AttentionSection = 'email' | 'ai' | 'bank' | 'data';
+
+/**
+ * Something the app depends on has stopped working (GET /api/attention):
+ * shown under the header with a button to the Settings section that fixes it.
+ */
+export interface AttentionProblem {
+  /** Stable per kind of problem ("email", "bank-warning"…), so hiding one lasts while it stays the same kind. */
+  id: string;
+  area: AttentionArea;
+  /** Plain words, ending with what to do. */
+  message: string;
+  section: AttentionSection;
+}
+
 export interface SimplefinStatus {
   /** True once .env holds a setup token or an access URL. */
   configured: boolean;
@@ -1557,6 +1575,34 @@ export interface WhatIfItem {
   /** Signed cents: money out negative, money in positive. */
   amountCents: number;
   date: ISODate;
+}
+
+/**
+ * One past month of the forecast's backtest (services/forecastAccuracy.ts):
+ * what the forecast would have said on `asOf` (the day before the month began)
+ * beside what happened. Not judgeable when an account in view was connected
+ * after `asOf`, or there was no history yet.
+ */
+export type ForecastAccuracyMonth =
+  | {
+      /** "YYYY-MM" */
+      month: string;
+      asOf: ISODate;
+      judgeable: true;
+      expectedEndCents: number;
+      actualEndCents: number;
+      /** Actual − expected: positive when the month ended better than forecast. */
+      offByCents: number;
+      expectedLowCents: number;
+      actualLowCents: number;
+    }
+  | { month: string; asOf: ISODate; judgeable: false; reason: 'connected-later' | 'no-history' };
+
+export interface ForecastAccuracy {
+  /** Oldest first. */
+  months: ForecastAccuracyMonth[];
+  /** The average size of the month-end miss over the judgeable months; null when none could be judged. */
+  averageOffCents: number | null;
 }
 
 /** The plan as it stands beside the plan with the what-ifs. */

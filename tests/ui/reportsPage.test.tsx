@@ -181,6 +181,33 @@ describe('ReportsPage', () => {
     expect(await screen.findByRole('note')).toHaveTextContent(/corrected a category after this analysis was written/);
   }, 20_000);
 
+  test('Recategorize can cover only one amount: the other amounts of the same bank text stay where they were', async () => {
+    fakeAi.client = scriptedAi;
+    const user = userEvent.setup();
+    render(<ReportsPage onJumpToDate={noJump} />);
+    await user.click(await screen.findByRole('button', { name: 'Run AI analysis' }));
+    await screen.findByText('Groceries were your only spending this period.', {}, { timeout: 8_000 });
+
+    await user.click(await screen.findByRole('button', { name: /^Groceries .*: show its transactions$/ }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click((await within(dialog).findAllByRole('button', { name: 'Recategorize Hy-Vee' }))[0]!);
+    const form = within(dialog).getByRole('form', { name: 'Correct merchant and category' });
+    const only = within(form).getByRole('radio', { name: /^Only ones for exactly \$(120|80)\.00$/ });
+    const amount = only.closest('label')!.textContent!.match(/\$\d+\.\d\d/)![0];
+    await user.click(only);
+    // One kind's name is shared by every amount, so it isn't asked for here.
+    expect(within(form).queryByRole('textbox', { name: 'Merchant name' })).not.toBeInTheDocument();
+    await user.selectOptions(within(form).getByRole('combobox', { name: 'Category' }), 'Healthcare');
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+
+    expect(await within(dialog).findByRole('status')).toHaveTextContent(`${amount} ones like this are now Healthcare — 1 so far`);
+    await waitFor(() => expect(dialog).toHaveTextContent('1 transaction'));
+    const rows = await db.transactions.toArray();
+    const [chosen, other] = amount === '$120.00' ? [-12_000, -8_000] : [-8_000, -12_000];
+    expect(rows.find((row) => row.amountCents === chosen)?.category).toBe('Healthcare');
+    expect(rows.find((row) => row.amountCents === other)?.category).toBeUndefined();
+  }, 20_000);
+
   test('filtering by month is instant and NEVER calls the model', async () => {
     const calls: string[] = [];
     fakeAi.client = { ...scriptedAi, callTool: (request) => { calls.push(request.tool.name); return scriptedAi.callTool(request); } };

@@ -79,10 +79,11 @@ export async function applyAiCategories(): Promise<{ updated: number }> {
 
 /**
  * Corrects what the AI learned about this transaction's kind (its merchant
- * name and category). Applies to every matching transaction and sticks.
+ * name and category). Applies to every matching transaction and sticks —
+ * or, with `sameAmount`, only to those of exactly this one's amount.
  */
-export async function correctAiCategory(transactionId: number, merchant: string, category: string): Promise<AiCorrectionResult> {
-  const result = await apiRequest<AiCorrectionResult>('POST', 'ai/corrections', { transactionId, merchant, category });
+export async function correctAiCategory(transactionId: number, merchant: string, category: string, sameAmount = false): Promise<AiCorrectionResult> {
+  const result = await apiRequest<AiCorrectionResult>('POST', 'ai/corrections', { transactionId, merchant, category, ...(sameAmount && { sameAmount }) });
   notifyDataChanged();
   return result;
 }

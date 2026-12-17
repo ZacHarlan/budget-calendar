@@ -36,6 +36,8 @@ type Kind = 'daily' | 'before-update' | 'before-restore';
 /** How many of each kind of automatic backup are kept. */
 export const KEEP = 7;
 const DAY_MS = 24 * 3_600_000;
+/** With no daily backup for this long (and the app trying), the app says so on screen. */
+export const STALE_AFTER_DAYS = 3;
 const FILE = /^(daily|before-update|before-restore)-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})\.tar\.gz$/;
 
 const stamp = (ms: number) => new Date(ms).toISOString().slice(0, 19).replace(/:/g, '-');
@@ -44,6 +46,12 @@ export type Backups = ReturnType<typeof createBackups>;
 
 export function createBackups({ db, backupsDir, now = Date.now }: { db: Db; backupsDir: string; now?: () => number }) {
   const supported = isDumpable(db);
+  /**
+   * The scheduler has asked for the daily backup since the app started. Until
+   * it has, an old last backup means only that the app wasn't open — the first
+   * check after opening makes one — so nothing is said about it.
+   */
+  let dailyTried = false;
 
   function list(): { name: string; kind: Kind; at: number; bytes: number }[] {
     let names: string[];
@@ -93,9 +101,26 @@ export function createBackups({ db, backupsDir, now = Date.now }: { db: Db; back
 
     /** Once a day: the daily backup, unless one was made in the last 24 hours. */
     async ensureDaily(): Promise<string | null> {
+      try {
+        const latest = list().find((backup) => backup.kind === 'daily');
+        if (latest && now() - latest.at < DAY_MS) return null;
+        return await write('daily');
+      } finally {
+        dailyTried = true;
+      }
+    },
+
+    /**
+     * What to tell the person (no I/O beyond listing the folder): 'unsupported'
+     * on a Postgres server (its own tools back it up), 'stale' when the app has
+     * tried since it started and still has no daily backup from the last
+     * STALE_AFTER_DAYS days, else null.
+     */
+    attention(): 'unsupported' | 'stale' | null {
+      if (!supported) return 'unsupported';
+      if (!dailyTried) return null;
       const latest = list().find((backup) => backup.kind === 'daily');
-      if (latest && now() - latest.at < DAY_MS) return null;
-      return write('daily');
+      return latest && now() - latest.at < STALE_AFTER_DAYS * DAY_MS ? null : 'stale';
     },
 
     /** Before an update's new migrations change the tables: a backup of the data as it was (not for a new, empty database). */

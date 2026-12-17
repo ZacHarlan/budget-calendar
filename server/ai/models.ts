@@ -3,7 +3,7 @@ import OpenAI from 'openai';
 import type { AiModelList, AiPromptTexts, AiProviderName, AiStatus } from '../../src/types';
 import { isClaudeModelId, isOpenAiChatModelId, modelDisplayName, modelForProvider, sortModelIds } from '../../src/services/aiModels';
 import { AI_KEYS, AI_PROVIDERS, aiConfigured, type AiConfig } from '../env';
-import { ANTHROPIC_API_URL, anthropicKeyHeaders, NOT_CONNECTED, NOT_CONNECTED_IN_DEMO, type AiClient } from './client';
+import { AiError, ANTHROPIC_API_URL, anthropicKeyHeaders, NOT_CONNECTED, NOT_CONNECTED_IN_DEMO, type AiClient } from './client';
 import { OPENAI_API_URL, openAiHeaders } from './openaiClient';
 
 /** A service's model list changes rarely; asking once per ten minutes is plenty (and it costs nothing). */
@@ -58,6 +58,13 @@ const capitalized = (text: string) => `${text[0]!.toUpperCase()}${text.slice(1)}
  */
 export function createAiProvider({ loadConfig, chosen, createClient, saveConfig, fetchImpl = fetch, now = Date.now }: AiProviderDeps) {
   let listed: { at: number; key: string; ids: string[] } | null = null;
+  /**
+   * The connection (service, region, key) the service turned down on the last
+   * real model call, for the on-screen notice (server/attention.ts). Kept in
+   * memory only; cleared by the next call that works, by Settings saving or
+   * removing a connection — and it stops applying once the key in .env changes.
+   */
+  let refusedConnection: string | null = null;
   /** The SDKs hand their fetch a URL or Request as well as a string. */
   const sdkFetch = (input: string | URL | Request, init?: RequestInit) => fetchImpl(typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url, init);
   const credential = (config: AiConfig) => config.keys[config.provider];
@@ -134,10 +141,46 @@ export function createAiProvider({ loadConfig, chosen, createClient, saveConfig,
       region: config.region,
       model: effectiveModel(config, choice.model),
     });
-    return { client, prompts: choice.prompts };
+    return { client: watched(client, cacheKey(config)), prompts: choice.prompts };
+  }
+
+  /** The same client, noting whether the service accepted the key (every model call passes through here). */
+  function watched(client: AiClient, connection: string): AiClient {
+    const watch = <T>(call: Promise<T>): Promise<T> =>
+      call.then(
+        (result) => {
+          refusedConnection = null;
+          return result;
+        },
+        (error: unknown) => {
+          if (error instanceof AiError && error.code === 'auth') refusedConnection = connection;
+          throw error;
+        },
+      );
+    return {
+      model: client.model,
+      callTool: (request) => watch(client.callTool(request)),
+      ...(client.converse && { converse: (request) => watch(client.converse!(request)) }),
+    };
   }
 
   return {
+    /**
+     * The service in use turned its key down on the last model call, and that
+     * key is still the one saved: its name ("Amazon Bedrock"), else null. No
+     * request is made to find out.
+     */
+    keyRefused(): string | null {
+      if (refusedConnection === null) return null;
+      const config = loadConfig();
+      return aiConfigured(config) && cacheKey(config) === refusedConnection ? SERVICE_NAMES[config.provider] : null;
+    },
+
+    /** Forgets a refused key (a new connection was saved; the test backend between tests). */
+    clearKeyRefused(): void {
+      refusedConnection = null;
+    },
+
     /** The service has a key (no I/O; nothing is checked against it). */
     configured(): boolean {
       return aiConfigured(loadConfig());
@@ -206,6 +249,7 @@ export function createAiProvider({ loadConfig, chosen, createClient, saveConfig,
       if (!Array.isArray(checked) && checked.refused) return { status: await describe(), saved: false, problem: checked.problem };
 
       saveConfig(values);
+      refusedConnection = null;
       // The check's listing is the model picker's too (when the checked service is the one in use).
       listed = Array.isArray(checked) && !keep ? { at: now(), key: cacheKey(candidate), ids: checked } : null;
       const status = await describe();
@@ -218,6 +262,7 @@ export function createAiProvider({ loadConfig, chosen, createClient, saveConfig,
       const before = loadConfig();
       saveConfig({ [AI_KEYS[provider]]: '', ...(before.provider === provider && { [AI_KEYS.provider]: '' }) });
       listed = null;
+      refusedConnection = null;
       return describe();
     },
   };

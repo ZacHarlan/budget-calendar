@@ -10,6 +10,7 @@ import type {
   RecurringRule,
 } from '../types';
 import { computeDailySummaries } from '../services/balance';
+import { cancelledSeries, endStoppedRules, stoppedSeries } from '../services/cancellations';
 import { buildDescriptionContext, parseDescription } from '../services/descriptionParser';
 import {
   addDaysISO,
@@ -31,6 +32,7 @@ import { kindOf } from '../services/planForecast';
 import { projectFutureOccurrences } from '../services/recurrence';
 import { inFilter } from '../services/accountFilter';
 import { useDataVersion } from './useDataVersion';
+import { useSettings } from './useSettings';
 
 interface MonthDataState {
   accounts: Account[];
@@ -97,9 +99,13 @@ export function useMonthData(monthAnchor: ISODate, filter: AccountFilter): Month
   }, [version, gridEnd, selection]);
 
   // Which real payments belong to which rule: needs every row named, so it is worked out once per load.
-  const matcher = useMemo(
-    () => createPaymentMatcher({ rules: state.rules, transactions: nameTransactions(state.transactions), today }),
-    [state.rules, state.transactions, today],
+  const named = useMemo(() => nameTransactions(state.transactions), [state.transactions]);
+  const matcher = useMemo(() => createPaymentMatcher({ rules: state.rules, transactions: named, today }), [state.rules, named, today]);
+  // A subscription the user cancelled is not on the calendar past its last charge (services/cancellations.ts).
+  const { settings } = useSettings();
+  const projectedRules = useMemo(
+    () => endStoppedRules(state.rules, matcher.seriesOf, stoppedSeries(cancelledSeries({ cancelledSubscriptions: settings.cancelledSubscriptions }), named)),
+    [state.rules, matcher, named, settings.cancelledSubscriptions],
   );
 
   return useMemo(() => {
@@ -108,7 +114,7 @@ export function useMonthData(monthAnchor: ISODate, filter: AccountFilter): Month
     // Project from tomorrow through grid end — occurrences between today and
     // a far-future displayed month still affect that month's running balance.
     // A bill already paid a few days early is not projected again.
-    const occurrences = matcher.reconcile(projectFutureOccurrences(state.rules, state.exceptions, today, addDaysISO(today, 1), gridEnd));
+    const occurrences = matcher.reconcile(projectFutureOccurrences(projectedRules, state.exceptions, today, addDaysISO(today, 1), gridEnd));
 
     const summaries = computeDailySummaries({
       accounts: filteredAccounts,
@@ -153,5 +159,5 @@ export function useMonthData(monthAnchor: ISODate, filter: AccountFilter): Month
 
     const cashView = filteredAccounts.length > 0 && filteredAccounts.every((account) => kindOf(account) === 'deposit');
     return { days, weeks, today, loading: !state.loaded, cashView };
-  }, [state, matcher, filter, gridStart, gridEnd, monthStart, today]);
+  }, [state, matcher, projectedRules, filter, gridStart, gridEnd, monthStart, today]);
 }

@@ -32,3 +32,8 @@ needs `test.projects` in place of `environmentMatchGlobs`.
 Verified: `npm run typecheck`; `npm test` (158 files, 1453 tests);
 `npm run build`; desktop bundle and electron-builder; Gitleaks, Semgrep,
 and OSV-Scanner all clean. No advisory was left without a fix.
+
+Pull-request CI then failed the Mac installer: electron-builder skips
+signing on pull requests, so the ad-hoc signature never landed and
+`verifyMacSignature` failed. Builds with no certificate now set
+`CSC_FOR_PULL_REQUEST=true` so the Mac app is still ad-hoc signed.

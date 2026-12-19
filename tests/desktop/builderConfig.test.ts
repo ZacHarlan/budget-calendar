@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { builderConfig, dropEmptySigning, verifyMacSignature } from '../../electron-builder.config.mjs';
+import { allowAdHocSignOnPullRequest, builderConfig, dropEmptySigning, verifyMacSignature } from '../../electron-builder.config.mjs';
 
 describe('the installers’ settings (electron-builder.config.mjs)', () => {
   test('on its own: a Mac dmg + zip, ad-hoc signed, and a Windows installer — published nowhere, so no update feed', () => {
@@ -11,6 +11,15 @@ describe('the installers’ settings (electron-builder.config.mjs)', () => {
     expect(config.publish).toBeUndefined();
     expect(config.extraMetadata.budgetCalendar.updates).toEqual({ mac: false, win: true });
     expect(config.asarUnpack).toContain('node_modules/@electric-sql/pglite/**/*');
+  });
+
+  test('REGRESSION: a pull request with no certificate still ad-hoc signs the Mac app', () => {
+    // electron-builder skips signing on pull requests by default, which leaves
+    // Electron's linker signature; codesign --verify then fails and CI cannot
+    // pack the installer. A real certificate stays off a pull-request build.
+    expect(allowAdHocSignOnPullRequest({})).toEqual({ CSC_FOR_PULL_REQUEST: 'true' });
+    expect(allowAdHocSignOnPullRequest({ CSC_LINK: 'base64-p12' })).toEqual({ CSC_LINK: 'base64-p12' });
+    expect(allowAdHocSignOnPullRequest({ CSC_FOR_PULL_REQUEST: 'false' })).toEqual({ CSC_FOR_PULL_REQUEST: 'false' });
   });
 
   test('REGRESSION: without a certificate the Mac app is still signed ad hoc — left unsigned, a downloaded copy says it is "damaged"', () => {

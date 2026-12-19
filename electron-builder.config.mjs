@@ -61,6 +61,21 @@ export function dropEmptySigning(env) {
   return env;
 }
 
+/**
+ * electron-builder skips code signing on pull requests unless
+ * CSC_FOR_PULL_REQUEST is set. That skip is meant to keep a real
+ * certificate off a fork's build. With no certificate the Mac app still
+ * needs its ad-hoc signature, or codesign --verify fails and CI cannot
+ * pack the installer.
+ *
+ * @param {Record<string, string | undefined>} env
+ */
+export function allowAdHocSignOnPullRequest(env) {
+  const signing = Boolean(env.CSC_LINK?.trim()) || Boolean(env.CSC_NAME?.trim());
+  if (!signing && env.CSC_FOR_PULL_REQUEST === undefined) env.CSC_FOR_PULL_REQUEST = 'true';
+  return env;
+}
+
 /** @param {Record<string, string | undefined>} env */
 export function builderConfig(env) {
   const given = (key) => Boolean(env[key]?.trim());
@@ -99,4 +114,4 @@ export function builderConfig(env) {
   };
 }
 
-export default builderConfig(dropEmptySigning(process.env));
+export default builderConfig(allowAdHocSignOnPullRequest(dropEmptySigning(process.env)));

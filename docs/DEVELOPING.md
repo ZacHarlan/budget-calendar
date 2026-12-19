@@ -30,7 +30,7 @@ The first run creates `.env` from `.env.example` and keeps your data in `data/` 
 
 ## Releases
 
-Every push runs **CI** (`.github/workflows/ci.yml`) on a Mac and on Windows: the type check, the whole test suite, and then the installers are built and thrown away — with the signing settings present but empty, exactly as a release without a certificate has them — so a release is never the first to find out that an installer doesn't build. (An empty `CSC_LINK` used to stop the Mac build; `dropEmptySigning` in `electron-builder.config.mjs` now treats empty signing settings as not given.) Tests get 30 seconds each, because GitHub's machines are several times slower than a desk computer.
+Every push and pull request runs **CI** (`.github/workflows/ci.yml`) on a Mac and on Windows: the type check, the whole test suite, and then the installers are built and thrown away — with the signing settings present but empty, exactly as a release without a certificate has them — so a release is never the first to find out that an installer doesn't build. (An empty `CSC_LINK` used to stop the Mac build; `dropEmptySigning` in `electron-builder.config.mjs` now treats empty signing settings as not given. A pull request with no certificate still ad-hoc signs, because electron-builder otherwise skips signing on pull requests and the Mac signature check then fails.) Tests get 30 seconds each, because GitHub's machines are several times slower than a desk computer.
 
 Releases are made from the public copy of this repository (`scripts/export-public.sh`), under the owner's personal GitHub account — never a work account.
 

@@ -1,0 +1,4 @@
+# Fingerprints of known findings to skip, one per line:
+#   commit:file:rule:startLine
+# Prefer a dated allowlist in .gitleaks.toml when the match is an invented
+# fixture. CI reads this file from the base revision of a pull request or push.

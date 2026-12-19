@@ -30,3 +30,7 @@ coverage/
 
 # Agents' git worktrees (whole copies of the repo)
 .claude/worktrees/
+
+# Local copies of the pinned security scanners, and their reduced reports.
+.security-tools/
+security-results/

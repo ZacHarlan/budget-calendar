@@ -59,6 +59,7 @@ The files to find first. Every other file, and the detail behind these, is in [`
 | `init.sh` / `agent-status.sh` / `quality-sweep.sh` | Bootstrap / state dump / drift sweep |
 | `feature_list.json` | Feature registry = work queue + verification checklist |
 | `scripts/privateTerms.mjs` | Personal-data guard: no term from the gitignored `.private-terms` may appear in the repo |
+| `.github/workflows/security-scan.yml` | Gitleaks, OSV-Scanner, and Semgrep on pull requests, pushes to main, and manual runs |
 | `src/types/index.ts` | Canonical shared types (ISODate strings, integer cents) and the `RepoApi` client/server contract |
 | `server/migrations/*.sql` | The schema. Forward-only: never edit an applied file, add `NNN_name.sql` |
 | `server/server.ts` | `startServer(…)`: database, API, jobs (+ built app) for dev, `npm start` and the desktop app |

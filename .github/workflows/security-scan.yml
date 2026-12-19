@@ -1,0 +1,138 @@
+# Secret scanning (Gitleaks), dependency scanning (OSV-Scanner), and SAST
+# (Semgrep). Free, open-source CLIs only: pinned release binaries checked
+# against SHA-256, and Semgrep from PyPI. No paid actions, no app tokens,
+# no organisation secrets.
+#
+# Scanner jobs stay at contents: read. The report job publishes reduced
+# findings as check runs named "Gitleaks Findings", "OSV-Scanner Findings",
+# and "Semgrep Findings". Existing CI and Release workflows are unchanged.
+name: Security scan
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: security-scan-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install Gitleaks
+        run: node scripts/security/install.mjs gitleaks
+      - name: Scan commits for secrets
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: node scripts/security/run-gitleaks.mjs
+      - name: Upload reduced Gitleaks findings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gitleaks-findings
+          path: security-results/gitleaks-findings.json
+          if-no-files-found: warn
+
+  osv:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install OSV-Scanner
+        run: node scripts/security/install.mjs osv-scanner
+      - name: Scan committed lockfiles
+        run: node scripts/security/run-osv.mjs
+      - name: Upload reduced OSV-Scanner findings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: osv-findings
+          path: security-results/osv-findings.json
+          if-no-files-found: warn
+
+  semgrep:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install Semgrep
+        run: python3 -m pip install --disable-pip-version-check 'semgrep==1.190.0'
+      - name: Scan the codebase
+        env:
+          SEMGREP_SEND_METRICS: 'off'
+        run: node scripts/security/run-semgrep.mjs
+      - name: Upload reduced Semgrep findings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: semgrep-findings
+          path: security-results/semgrep-findings.json
+          if-no-files-found: warn
+
+  report:
+    needs: [gitleaks, osv, semgrep]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: gitleaks-findings
+          path: security-results
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: osv-findings
+          path: security-results
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: semgrep-findings
+          path: security-results
+      - name: Publish findings tables and check runs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GITLEAKS_JOB: ${{ needs.gitleaks.result }}
+          OSV_JOB: ${{ needs.osv.result }}
+          SEMGREP_JOB: ${{ needs.semgrep.result }}
+        run: node scripts/security/publish-report.mjs

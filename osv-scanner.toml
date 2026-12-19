@@ -1,0 +1,8 @@
+# Dated, reasoned ignores for OSV-Scanner. CI applies this file to every
+# committed lockfile. An ignore without an id, a reason, and an expiry date
+# fails the scan.
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# effectiveUntil = 2027-03-01
+# reason = "Why this advisory does not apply, and when the ignore expires."

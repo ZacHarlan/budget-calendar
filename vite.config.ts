@@ -22,18 +22,41 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    environment: 'node',
-    environmentMatchGlobs: [
-      ['src/components/**', 'jsdom'],
-      ['src/hooks/**', 'jsdom'],
-      ['tests/ui/**', 'jsdom'],
-    ],
     setupFiles: ['tests/setup.ts'],
     // Agents' git worktrees live in .claude/worktrees/ — copies of the whole repo whose tests aren't ours to run.
-    exclude: [...configDefaults.exclude, '.claude/**'],
+    exclude: [...configDefaults.exclude, '.claude/**', 'dist/**', 'dist-server/**', 'dist-desktop/**', 'release/**'],
     // GitHub's Mac and Windows machines are several times slower than a desk computer: the first CI run
     // failed four tests that open a database and run every migration, each a second or so past the 5 s default.
     testTimeout: 30_000,
     hookTimeout: 30_000,
+    // Vitest 4 replaced environmentMatchGlobs with projects.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          environment: 'node',
+          include: [
+            'src/services/**/*.test.ts',
+            'src/db/**/*.test.ts',
+            'server/**/*.test.ts',
+            'desktop/**/*.test.ts',
+            'tests/architecture/**/*.test.ts',
+            'tests/db/**/*.test.ts',
+            'tests/desktop/**/*.test.ts',
+            'tests/scripts/**/*.test.ts',
+            'tests/server/**/*.test.ts',
+          ],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'jsdom',
+          environment: 'jsdom',
+          include: ['src/components/**/*.test.{ts,tsx}', 'src/hooks/**/*.test.{ts,tsx}', 'tests/ui/**/*.test.{ts,tsx}'],
+        },
+      },
+    ],
   },
 });

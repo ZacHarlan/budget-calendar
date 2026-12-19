@@ -20,3 +20,15 @@ dependency findings will fail the new OSV job until the lockfile is updated
 or a dated, reasoned ignore is added.
 
 Next: review the OSV findings and decide which packages to upgrade.
+
+## 2026-12-19 — Upgrade vulnerable packages
+
+Upgraded direct and transitive dependencies so OSV-Scanner is clean:
+Hono, `@hono/node-server`, Nodemailer 10, Zod, Electron 44.13.3, Vite 6,
+Vitest 4, PostCSS, esbuild, and electron-builder; npm overrides for
+`@electron/asar`, glob, minimatch 9/10, semver 7, and tar. Vitest 4
+needs `test.projects` in place of `environmentMatchGlobs`.
+
+Verified: `npm run typecheck`; `npm test` (158 files, 1453 tests);
+`npm run build`; desktop bundle and electron-builder; Gitleaks, Semgrep,
+and OSV-Scanner all clean. No advisory was left without a fix.

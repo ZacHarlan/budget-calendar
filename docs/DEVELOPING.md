@@ -26,7 +26,7 @@ The first run creates `.env` from `.env.example` and keeps your data in `data/` 
 - **Try it from a checkout:** `npm run desktop` builds everything and opens it. A copy run like this (or on any `BUDGET_HOME` folder) never registers itself to open at login and never looks for updates.
 - **Installers:** `npm run desktop:dist` makes a Mac `.dmg` and `.zip` (or, on Windows, an installer) in `release/`, using `electron-builder.config.mjs`. Without a signing certificate the Mac app is signed ad hoc (`identity: '-'`, no hardened runtime): macOS can't say who made it, so the first open is allowed in System Settings › Privacy & Security › **Open Anyway**. Left fully unsigned, a downloaded copy says it's "damaged" with no way past it but Terminal, so every Mac build checks its signature (`codesign --verify --deep --strict`, the `afterSign` hook `verifyMacSignature`) before packing or uploading, and stops if it doesn't hold. Windows shows a SmartScreen warning (**More info → Run anyway**); it stays unsigned by choice.
 - Started from a terminal that sets `ELECTRON_RUN_AS_NODE` (VS Code's does), Electron runs as plain Node and fails on its own imports; clear it first: `env -u ELECTRON_RUN_AS_NODE npm run desktop`.
-- Electron is pinned (`electron@44.5.1`); it no longer downloads itself on install, so after `npm ci` run `node node_modules/electron/install.js` before `npm run desktop` (electron-builder fetches its own copy for installers).
+- Electron is pinned (`electron@44.13.3`); it no longer downloads itself on install, so after `npm ci` run `node node_modules/electron/install.js` before `npm run desktop` (electron-builder fetches its own copy for installers).
 
 ## Releases
 

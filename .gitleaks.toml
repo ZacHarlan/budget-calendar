@@ -1,0 +1,21 @@
+# Extends Gitleaks' default rules. CI reads this file from the base revision
+# of a pull request or push, so a change here cannot weaken the scan that
+# reviews it.
+title = "Budget Calendar"
+
+[extend]
+useDefault = true
+
+# Invented keys in tests — never real credentials. Both the path and the
+# value must match, so the same strings outside tests/ are still findings.
+[[allowlists]]
+description = "Invented API keys used only in tests"
+condition = "AND"
+paths = ['''(?:^|/)tests/.*''']
+regexTarget = "match"
+regexes = [
+  '''sk-test-[0-9]+''',
+  '''saved-key-[0-9]+''',
+  '''ABSKbedrockkey[0-9]+(?:\+/=)?''',
+  '''ABSKsavedbedrockkey[0-9]+''',
+]

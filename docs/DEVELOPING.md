@@ -40,6 +40,8 @@ Releases are made from the public copy of this repository (`scripts/export-publi
 
 **CI** (`.github/workflows/ci.yml`) runs the type check and the whole suite on a Mac and on Windows on every push.
 
+**Security scan** (`.github/workflows/security-scan.yml`) runs on every pull request, every push to `main`, and when started by hand. It uses free, pinned tools only: Gitleaks for secrets in the commits the pull request or push added (merge commits included), OSV-Scanner for every committed lockfile, and the open-source Semgrep CLI for the TypeScript, React, server, and desktop code. Scanner jobs can only read the repository; a separate report job publishes tables and the check runs **Gitleaks Findings**, **OSV-Scanner Findings**, and **Semgrep Findings**. Gitleaks reads `.gitleaks.toml` and `.gitleaksignore` from the base revision, and published secret findings keep only the rule, file, line, and commit. Dependency ignores go in `osv-scanner.toml` and must name a reason and an expiry date. No paid GitHub Advanced Security, Gitleaks action, or Semgrep app token is used.
+
 **Mac signing and notarizing** need the Apple Developer Program ($99 a year). With it, add these repository secrets and the Release workflow signs, notarizes and turns on Mac updates by itself: `MAC_CERTIFICATE_P12_BASE64` (the Developer ID Application certificate, exported as .p12, base64), `MAC_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`. Without them the Mac app is signed ad hoc only and doesn't update itself (updates need a Developer ID signature); people download each new version instead. Windows is unsigned by choice and updates itself.
 
 ## Configuring by hand

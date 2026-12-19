@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-server/
+dist-desktop/
+data/
+backups/
+logs/
+coverage/
+.vite/
+release/
+.git/
